@@ -1,0 +1,52 @@
+# Troubleshooting
+
+## A target is gone or was renamed
+
+Nothing breaks. A repository that was deleted or made private returns no data; the sampler skips it and carries on with the rest. Its rows already in the database stay, and since no new sample arrives, its last value carries on unchanged in every query.
+
+The sampler stores every repository under the name the target list gives it. When a repository is renamed, update its explicit `owner/repo` entry; the new name then starts a series of its own. A bare owner is listed afresh on every run and picks up the new name by itself, again as a new series.
+
+## The numbers show a gap, then a jump
+
+The most likely cause is an exhausted API budget. When the account's 5000 requests per hour run out during a run, the remaining repositories get no answer and read as unchanged until their next successful sample, which then carries the whole difference. Check the budget:
+
+```sh
+gh api rate_limit --jq '.resources.core | "\(.remaining)/\(.limit), reset \(.reset | todate)"'
+```
+
+If it is regularly close to zero, run the sampler less often, shorten the target list, or move other tools off the account. [[Scheduling]] shows how to estimate the cost of a run.
+
+## `ERROR: ... not found - has the sampler run yet?`
+
+`gh-stats` did not find the database. Either the sampler has not completed a run yet, or the two tools look in different places: `gh-stats` does not derive the path from `GH_STATS_DIR`. Set `GH_STATS_DB` for both, best in [`gh-stats.env`](Configuration#variables).
+
+## The machine hangs during a sampler run
+
+Every API request is its own HTTPS connection, and expanding whole owners turns a run into a burst of many short-lived connections. That is harmless in itself, but it can bring out a latent bug in an **out-of-tree kernel module in the network path**, such as a netfilter hook that does work per connection or per packet. Such modules taint the kernel and do not always keep up with the internals of the running kernel, and a sudden churn of connections is exactly the load that exposes their bugs.
+
+One confirmed case is [`netatop`](https://www.atoptool.nl/netatop.php), the per-process network add-on of `atop`. During a sampler run it caused a `general protection fault` in the context of the `gh` process, froze the kernel and took the machine down until a manual reset. The sampler was the trigger, not the cause.
+
+The same risk applies to other out-of-tree traffic accounting modules, to antivirus, EDR, VPN or DPI agents with a netfilter component in the kernel, and to out-of-tree network drivers under load. The in-tree netfilter (`nf_conntrack`, `nftables`, `iptables`) is not in this class. The worst a burst does there is fill the connection tracking table (`nf_conntrack: table full, dropping packet`), which is a matter of sizing, not a fault.
+
+To check a host:
+
+```sh
+cat /proc/sys/kernel/tainted
+lsmod
+```
+
+A non-zero taint value means some module taints the kernel; look in `lsmod` for anything in the network path that is not part of the kernel.
+
+If you need per-process network statistics, use the eBPF-based successor **`netatop-bpf`**, which needs no kernel module and does not taint the kernel. Otherwise remove or blacklist the offending module, or keep the target list and the sampling frequency modest.
+
+## A chart is too wide
+
+Every bucket is one column, and with `--by` every bucket holds one bar per group plus a gap. Widen the bucket (`--plot=6h` instead of `--plot=1h`), shorten the range, or narrow the selection. The result is cached, so the same call after widening the terminal returns at once; see [[Time series and charts]].
+
+## A chart still shows old data
+
+`--table` and `--plot` results are cached for 15 minutes by default, and a relative range like `3d` is frozen for that time. Add `--no-cache`, or lower `GH_STATS_CACHE_TTL`.
+
+## The App Store no longer answers
+
+The App Store bans an IP address for an hour when its catalogue is fetched too often. `gh-appstore-targets` keeps using its cached copy in that case and tries again on its next run. Fetch at most a few times a day, or switch to the `appdata` or `ebtb` source, which make no requests at all; see [[Monitoring the App Store]].

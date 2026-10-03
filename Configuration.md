@@ -1,0 +1,75 @@
+# Configuration
+
+The sampler needs one thing: a list of what to watch. Everything else has a built-in default, and any default can be changed in one site config file or in the environment.
+
+## The target list: `/etc/gh-stats/targets.json`
+
+```json
+{
+  "targets": [
+    "ernolf",
+    "nextcloud-releases/server",
+    "nextcloud-releases/desktop"
+  ]
+}
+```
+
+Only the `targets` array is read; any other key is ignored, so keys like `_doc` can carry notes, as in [`targets.sample.json`](https://github.com/ernolf/gh-stats/blob/main/etc/targets.sample.json). Each entry is one of two forms, and both can be mixed freely:
+
+* **A bare owner**, a user or an organisation, such as `"ernolf"` or `"nextcloud-releases"`. The sampler expands it on every run to all of that owner's non-archived repositories (`gh repo list <owner> --no-archived`), so new repositories are picked up without touching the list.
+* **An explicit `"owner/repo"`**, such as `"nextcloud-releases/desktop"`. It is used as it is.
+
+There is deliberately no include or exclude filter at this level. The sampler collects, and [`gh-stats`](Querying) filters at query time.
+
+> [!TIP]
+> **Collect broadly.** The target list decides what gets collected, not what you look at later. Anything sampled can be narrowed down or left out in a query; anything never sampled is gone, because GitHub only exposes the counter as it is now. Listing a whole owner instead of a handful of its repositories costs a few more API requests per run and, because only changes are stored, next to nothing on disk. Mind the API budget, though: [[Scheduling]] shows how to estimate it.
+
+### Drop-in files: `/etc/gh-stats/targets.d/*.json`
+
+Besides the main file, the sampler reads every `*.json` in `/etc/gh-stats/targets.d/`. A drop-in has the same `{"targets": [...]}` shape. Its entries are appended to the main list and the whole list is de-duplicated, first occurrence wins.
+
+This keeps a generated list apart from the hand-curated one: [`gh-appstore-targets`](Monitoring-the-App-Store) writes `targets.d/appstore.json`, and `targets.json` stays yours.
+
+Both sources are optional. `targets.json` need not exist when the drop-ins supply targets, and the drop-in directory need not exist when `targets.json` does. The sampler stops with an error only when the two together yield no target at all.
+
+Overlap is harmless. If an owner is listed whole and some of its repositories also appear as explicit pairs, for instance from the App Store drop-in, the sampler expands the owner first and then de-duplicates, so each repository is sampled once per run.
+
+## The site config: `/etc/gh-stats/gh-stats.env`
+
+A variable exported in a shell lasts for that session, and cron starts every job from a bare environment. For settings that should stick, every tool sources the optional file `/etc/gh-stats/gh-stats.env` on startup. Without the file nothing changes and the built-in defaults apply.
+
+The file is a plain shell fragment: one `KEY=value` per line, `#` starts a comment. The repository ships [`gh-stats.env.sample`](https://github.com/ernolf/gh-stats/blob/main/etc/gh-stats.env.sample) with every variable commented out at its default; copy it and uncomment what you change.
+
+The order of precedence is
+
+**built-in default < `gh-stats.env` < environment**
+
+so a value set in the cron drop-in, exported in the shell or put in front of a single call still beats the file. That makes it easy to override a pinned value for one run:
+
+```sh
+GH_STATS_CACHE_TTL=60 gh-stats --plot 2d --repo=twofactor_oath
+```
+
+To keep the file somewhere else, point `GH_STATS_ENV` at it.
+
+## Variables
+
+### Sampler and query tool
+
+| Variable | Default | Used by | Meaning |
+|---|---|---|---|
+| `GH_STATS_CONFIG` | `/etc/gh-stats/targets.json` | sampler | the main target list |
+| `GH_STATS_TARGETS_DIR` | `/etc/gh-stats/targets.d` | sampler | the drop-in directory |
+| `GH_STATS_DIR` | `/var/lib/gh-stats` | sampler | state directory, created if missing |
+| `GH_STATS_DB` | `${GH_STATS_DIR}/downloads.sqlite` in the sampler, `/var/lib/gh-stats/downloads.sqlite` in `gh-stats` | sampler, `gh-stats` | the database |
+| `GH_BIN` | `/usr/bin/gh` | sampler, `nc-appsdiag` | the `gh` binary |
+| `SQLITE_BIN` | `/usr/bin/sqlite3` | sampler, `gh-stats`, `gh-appstore-targets`, `nc-appslist` | the `sqlite3` binary |
+| `GH_STATS_CACHE_TTL` | `900` | `gh-stats` | lifetime of a cached `--table` or `--plot` result, in seconds |
+| `GH_STATS_PLOT_HEIGHT` | `16` | `gh-stats` | chart height in rows |
+
+> [!NOTE]
+> `gh-stats` does not derive the database path from `GH_STATS_DIR`. When you move the state directory, set `GH_STATS_DB` as well, best in `gh-stats.env`, so the sampler and the query tool keep reading the same file.
+
+### App Store and app diagnostics
+
+The `APPSTORE_*` variables of `gh-appstore-targets` are listed in [[Monitoring the App Store]]; the `NC_APPSDIAG_*` and `APPLIST_*` variables of `nc-appsdiag` and `nc-appslist` in [[App diagnostics]]. They all belong in the same `gh-stats.env`.

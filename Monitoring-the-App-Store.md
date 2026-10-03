@@ -1,0 +1,67 @@
+# Monitoring the App Store
+
+The Nextcloud App Store publishes one catalogue, `apps.json`, with every app and every release and the download URL of each. `gh-appstore-targets` reads that catalogue, picks every app whose releases are downloaded from GitHub, and writes them as a [drop-in](Configuration#drop-in-files-etcgh-statstargetsdjson) the sampler merges with its own list. The download numbers of the whole store can then be watched without listing a single repository by hand, and the list follows the store as apps come and go.
+
+The result goes to `/etc/gh-stats/targets.d/appstore.json`, written atomically. Your `targets.json` is never touched.
+
+## What ends up in the list
+
+* **Only apps that release on GitHub.** The download counter is GitHub's. Apps hosted elsewhere (GitLab, Codeberg, own servers) are skipped, and so are the few that link a file under `/raw/` or `/blob/` instead of attaching it to a GitHub release, because those files carry no counter.
+* **Each app as an explicit `owner/repo`.** That is precise and does not pull in an owner's unrelated repositories.
+* **Whole owners where that is the better fit.** `nextcloud-releases` publishes so many apps that a single bare owner is shorter and is what you want anyway, so it is emitted whole by default (`APPSTORE_WHOLE_OWNERS`). Every other owner, including `nextcloud` with its own apps, stays a list of pairs, which keeps the organisation's many non-app repositories out.
+* **Only active apps.** An `owner/repo` is kept only if its newest release in the catalogue is from `APPSTORE_SINCE_YEAR` or later, by default **last year**, so the window moves forward with the calendar. Whole owners are not subject to this cutoff; the sampler expands them itself.
+
+The whole owners come first, then the pairs, sorted so that an owner's repositories stay together and the list reads alphabetically. Depending on the cutoff year this is a few hundred repositories, which matters for the [API budget](Scheduling#the-api-budget).
+
+## Where `apps.json` comes from
+
+The evaluation is the same for everyone; only the way the catalogue is obtained differs. `APPSTORE_SOURCE` picks one of three, and only the first one touches the network:
+
+| `APPSTORE_SOURCE` | How the catalogue is obtained | Needs |
+|---|---|---|
+| `download` (default) | Fetches `https://apps.nextcloud.com/api/v1/apps.json` and caches it. The next fetch sends `If-None-Match`, so an unchanged catalogue costs a `304` and no transfer. | network access |
+| `appdata` | Reads a Nextcloud instance's own copy under `<datadir>/appdata_<instanceid>/appstore/apps.json`. | a local Nextcloud |
+| `ebtb` | Reads the copy kept by the [ebtb](https://github.com/ernolf/ebtb#nc-apps) `nc-apps` tool, found through its `apps.db` because the file name changes on every refresh. | `nc-apps` in use |
+
+> [!CAUTION]
+> The App Store's `apps.json` endpoint is **strictly rate-limited**. Fetching it too often earns your IP address a ban of one hour (a Fail2Ban jail on the App Store's side). With `download`, fetch it a few times a day at most and let the ETag cache do its work. `gh-appstore-targets` already treats a rate-limit reply or any other error as "keep the cached copy" and tries again on its next run. If you run a Nextcloud instance or `nc-apps` anyway, prefer `appdata` or `ebtb`: their copy is kept current for you, and they add no requests of their own.
+
+For `appdata`, either set `APPSTORE_APPDATA_FILE` to the file, or set `APPSTORE_OCC` to a working `occ` call such as `sudo -u www-data php /var/www/nextcloud/occ`, and the path is derived from the instance's `datadir` and `instanceid`.
+
+## Variables
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `APPSTORE_SOURCE` | `download` | `download`, `appdata` or `ebtb` |
+| `APPSTORE_TARGETS_FILE` | `/etc/gh-stats/targets.d/appstore.json` | where the list is written |
+| `APPSTORE_WHOLE_OWNERS` | `nextcloud-releases` | owners emitted whole instead of as pairs, separated by spaces or commas |
+| `APPSTORE_SINCE_YEAR` | last year | drop an `owner/repo` whose newest release is older than this year |
+| `APPSTORE_URL` | `https://apps.nextcloud.com/api/v1/apps.json` | `download`: the catalogue URL |
+| `APPSTORE_CACHE` | `/var/lib/gh-stats/apps.json` | `download`: the cached catalogue, with its ETag beside it as `.etag` |
+| `APPSTORE_INCLUDE_ENTERPRISE` | `true` | `download`: include enterprise-only apps (`?include_enterprise=true`) |
+| `APPSTORE_APPDATA_FILE` | empty | `appdata`: the path of `apps.json` |
+| `APPSTORE_OCC` | empty | `appdata`: an `occ` command to derive the path from, when the file is not set |
+| `APPSTORE_EBTB_DB` | empty | `ebtb`: the path of the `nc-apps` `apps.db` |
+
+They belong in [`gh-stats.env`](Configuration#the-site-config-etcgh-statsgh-statsenv) with the rest.
+
+## Running it
+
+```sh
+R=https://raw.githubusercontent.com/ernolf/gh-stats/main/bin
+sudo curl -fL "$R/gh-appstore-targets" -o /usr/local/bin/gh-appstore-targets && sudo chmod 0755 /usr/local/bin/gh-appstore-targets
+```
+
+Run it on a schedule of its own, at a minute that does not collide with the sampler. The catalogue changes slowly, so once or a few times a day is enough. The run itself is a local `jq` pass; the only real cost is the fetch with the `download` source. A drop-in `/etc/cron.d/gh-stats-appstore`:
+
+```cron
+PATH=/usr/local/bin:/usr/bin:/bin
+
+# rebuild the App Store target list every night at 04:10
+10 4 * * * root /usr/local/bin/gh-appstore-targets >/dev/null 2>&1
+```
+
+It reports on stderr how many targets it wrote and from which source.
+
+> [!IMPORTANT]
+> The whole store adds a few hundred repositories to every sampler run. Measure a run afterwards (see [[Scheduling]]) and check the interval against the [API budget](Scheduling#the-api-budget): at a little over two requests per repository, the store alone takes a large part of the hourly budget at a half-hourly interval.

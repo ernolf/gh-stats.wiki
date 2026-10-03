@@ -1,0 +1,64 @@
+# Data model
+
+Everything the sampler collects lives in one SQLite file, by default `/var/lib/gh-stats/downloads.sqlite`. The sampler creates the tables on its first run and only ever adds rows. All timestamps are Unix epoch seconds, UTC.
+
+## Tables
+
+```sql
+samples(ts, owner, repo, tag, asset, downloads)       -- change-only download counters
+releases(owner, repo, tag, published, prerelease, major)
+runs(ts)                                              -- one row per sampler run
+repo_stats(ts, owner, repo, stars, forks, watchers)   -- change-only repository popularity
+```
+
+| Table | One row per | Written |
+|---|---|---|
+| `samples` | asset and change | when an asset's `download_count` differs from its last stored value |
+| `releases` | release | once, the first time the release is seen |
+| `runs` | sampler run | on every run, whether anything changed or not |
+| `repo_stats` | repository and change | when stars, forks or watchers differ from the last stored values |
+
+## The change-only series
+
+A download counter of an old release may not move for weeks. Storing it on every run would fill the database with copies of the same number, so the sampler writes a row to `samples` **only when the value changed**. Every run, on the other hand, is recorded in `runs`.
+
+Together this means: a missing sample between two runs stands for **"unchanged"**, not for "not looked at". The value of an asset at any point in time is its last sample at or before that point. This is how `gh-stats` reads the series, and it is why the sampling rate barely affects the size of the database.
+
+The interval values in [[Querying]] follow directly: the downloads between `A` and `B` are `value(B) - value(A)`, where an asset that did not exist at `A` starts from 0.
+
+> [!WARNING]
+> "Unchanged" is only true if the sampler actually got an answer. When a request fails, for example because the [API budget](Scheduling#the-api-budget) is exhausted, the run is still recorded but the repository has no new sample, and it reads as unchanged for that time. The counter is cumulative, so the next successful sample catches up and the total stays right, but those downloads appear later in the series than they happened.
+
+## Releases and tags
+
+`releases` holds what describes a release rather than its counter: the publication time, GitHub's pre-release flag and the major version. It is written the first time a release is seen and not updated afterwards.
+
+* **`tag`** is the release's git tag. A release published without a tag gets a synthetic `untagged-<sha>` name from GitHub; in that case the sampler stores the release **title** instead. A maintainer who named the release `v1.3.1` but never pushed the tag thus still lands under `v1.3.1`, and the version and its sort order are kept.
+* **`major`** is the leading number of the tag, after an optional `v` or `V`. A tag that does not start with a number has no major.
+* **`prerelease`** is `1` when the release was marked as a pre-release on GitHub. How reliable that flag is, and how `--stable=strict` compensates, is explained in [[Querying]].
+
+## Repository popularity
+
+`repo_stats` is a series of its own, independent of releases. On every run the sampler reads each repository once more and stores **stars**, **forks** and **watchers**. Like `samples` it is change-only: a row is written when at least one of the three changed, and each row holds all three, so the values at any time are those of the last row at or before it. `gh-stats repo-stats` shows the current ones.
+
+`watchers` is GitHub's `subscribers_count`, the real number of people watching the repository. The API's field named `watchers_count` is a legacy alias of the star count and is not stored.
+
+Repository traffic (clones and page views) is not collected. GitHub only reveals it to accounts with push access, so it is unavailable for other people's repositories.
+
+## What `download_count` measures
+
+GitHub's `download_count` is a cumulative counter that any download increments: real installations, CI pipelines, mirrors, security and integrity scanners, and services that walk a catalogue and fetch every release asset. It is not a count of human installs. gh-stats records the numbers as GitHub reports them and does not guess at the intent behind a download.
+
+## Running your own SQL
+
+The database runs in SQLite's WAL mode. `gh-stats` reads it safely while the sampler writes: the heavy `--table` and `--plot` modes work on a snapshot, the light modes read the live file, which WAL allows alongside a writer.
+
+For queries of your own, take a consistent copy with SQLite's online backup and query the copy:
+
+```sh
+sqlite3 /var/lib/gh-stats/downloads.sqlite ".backup /var/tmp/gh-stats-copy.sqlite"
+sqlite3 /var/tmp/gh-stats-copy.sqlite "SELECT owner, repo, count(*) FROM samples GROUP BY owner, repo"
+```
+
+> [!CAUTION]
+> Do not `cp` the database file: copying a WAL database while it is being written can produce a torn copy. Do not open the original read-only either: in WAL mode the reader has to create the `-wal` and `-shm` side files, which can fail while the sampler writes.

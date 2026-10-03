@@ -1,0 +1,183 @@
+# App diagnostics
+
+The download numbers say how much an app is used. Two further tools look at the release itself: what it is built from, and whether what the App Store ships matches what its source builds.
+
+* **`nc-appsdiag`** takes one Nextcloud app, clones it, runs the [ncmake](https://github.com/ernolf/ncmake) analysers on it and compares the tree its build stages with the tarball the App Store hands out for that version. It works on any app, whether or not the app was ever built with ncmake.
+* **`nc-appslist`** writes the list of apps for a batch run of `nc-appsdiag`, from the same App Store catalogue the sampler's [target list](Monitoring-the-App-Store) comes from.
+
+> [!WARNING]
+> `nc-appsdiag` builds third-party code. The build installs each app's npm and composer dependencies and runs its build scripts. Run it on a machine or VM meant for that, not on a production server.
+
+## Requirements and setup
+
+`nc-appsdiag` needs `git`, `curl`, `jq`, `gh`, `make` and `rsync`, plus whatever ncmake needs to build an app: podman or docker, or `composer` and `npm` on the `PATH` with `RUNTIME=bare`. `nc-appslist` needs `jq` and calls `gh-appstore-targets`, so both must be installed. [[Installation]] has the commands.
+
+Both tools work in one base directory, by default `~/Projekte/appstorestats`:
+
+| Path | Holds | Variable |
+|---|---|---|
+| `<base>/checkouts/<repo>/` | the clone of the app under test, a throwaway | `NC_APPSDIAG_CHECKOUTS` |
+| `<base>/logs/` | the results, which outlive the checkouts | `NC_APPSDIAG_LOGS` |
+| `<base>/apps-all.txt` | the list written by `nc-appslist` | `APPLIST_FILE` |
+
+`NC_APPSDIAG_DIR` moves the base directory and with it all three.
+
+## Diagnosing one app
+
+```
+nc-appsdiag <github-url|owner/repo> [version]
+```
+
+`https://github.com/nextcloud/calendar`, `git@github.com:nextcloud/calendar.git` and `nextcloud/calendar` all name the same app. Without a version, the tool asks along the way; with one, it measures exactly that release.
+
+A run goes through these steps:
+
+1. **Clone.** The app is cloned into the checkout directory. An existing checkout is offered for removal and cloned afresh.
+2. **Version.** With a version on the command line, its tag (`v<version>` or `<version>`) is checked out before anything is read, and a missing tag ends the run rather than measuring the default branch. Without a version, the tool lists the newest tags (12 by default, `TAG_MENU_MAX`) and marks each one the App Store has a tarball of. The offered answer is the newest such tag; `0` keeps the default branch, which then has nothing to be compared against.
+3. **Inventory.** What the app states about itself before ncmake sees it: which build files it has (`package.json`, lock files, bundler configs, `composer.json`, `krankerl.toml`, an own `Makefile` and more), whether `js/`, `dist/`, `vendor/` and similar directories are committed or ignored, the app id, version and the `min-version` and `max-version` bounds from `appinfo/info.xml`, and the npm scripts and engines.
+4. **Stub.** On confirmation, the app's own `Makefile` is moved aside to `Makefile.orig`, with a copy kept beside the results, and the ncmake [bootstrap stub](https://github.com/ernolf/ncmake/blob/main/bootstrap/Makefile) takes its place. `make dev-init` then fetches the developer modules that carry the analysers. The tool records which commit of ncmake's main branch the run measured with. Because the own `Makefile` is moved, every target that reads the tracked files reports it as an uncommitted change.
+5. **Targets.** Each target is offered in turn: `y` runs it, `n` skips it, `q` stops asking. Every target runs on an empty answer except `help`, which only lists targets and has to be said yes to. A failing target is a result, not the end of the run.
+6. **Release comparison.** On confirmation, the tarball of this version is fetched and compared with what `make dist` stages. See [below](#the-release-comparison).
+7. **Clean-up targets.** `clean` and `dist-clean` are offered last, because both remove what the comparison reads.
+8. **Free targets.** Any further target can be typed, `ARGS=` included, one per line, until an empty line.
+9. **Summary.** Exit code and duration of every target, and the location of the results. The checkout is then offered for removal; the results stay in either case.
+
+### The targets
+
+| Target | What it answers |
+|---|---|
+| `help` | which targets ncmake offers for this app |
+| `consistency-audit` | whether the files of the app agree with each other, for instance the version in `info.xml` and `package.json`, or the PHP and Node versions named in several places |
+| `reuse` | whether every file carries licence and copyright information, as the [REUSE](https://reuse.software/) specification asks |
+| `build` | builds the app with ncmake |
+| `build-audit` | why the bundle is the size it is: what in the bundler config, `package.json` and `src/` costs bytes in the delivered build |
+| `bundle-report` | what a browser downloads when a page of the app opens |
+| `build-verify` | whether the build output in the checkout comes from the source beside it; it builds the app twice in a scratch tree and compares |
+| `dist` | stages the file set that would ship under `build/stage/<app_id>/` and packs it into a tarball |
+
+In any ncmake checkout, `make help` lists the targets and `make help-<target>` describes one in full.
+
+For `consistency-audit`, `build-audit`, `bundle-report` and `reuse`, the target runs a second time with `ARGS=--json` and the machine-readable result is kept. `build-verify` takes minutes, so it runs only once, with `--json`, and its findings are printed from the JSON.
+
+The lists can be changed: `NC_APPSDIAG_TARGETS` sets the offered targets and their order, `NC_APPSDIAG_CLEAN_TARGETS` the clean-up ones, `NC_APPSDIAG_TARGETS_ASK` those that need an explicit yes, `NC_APPSDIAG_JSON` and `NC_APPSDIAG_JSON_ONLY` which results are kept as JSON. Release and deploy targets are not offered by default, since they act outside the checkout.
+
+### The release comparison
+
+The App Store is what people install from, so its tarball is the only reference that matters. The tool takes the download URL of exactly this version from the App Store catalogue. If the catalogue has none, it falls back to a `.tar.gz` attached to the GitHub release of the tag, in the app's repository or in `nextcloud-releases/<repo>`.
+
+The tarball is unpacked, `make dist` is run if nothing is staged yet, and the two trees are compared file by file. Every difference has a **kind**:
+
+| Kind | Meaning |
+|---|---|
+| `shipped-only` | in the tarball, not in the staged tree |
+| `staged-only` | in the staged tree, not in the tarball |
+| `differ` | in both, with different content |
+
+and a **class**, which separates what every comparison shows from what this app shows:
+
+| Class | Covers | Why |
+|---|---|---|
+| `signature` | `appinfo/signature.json`, shipped only | only the App Store signs a release |
+| `composer-autoload` | `vendor/autoload.php` and `vendor/composer/`, differing | another composer run writes another autoloader for the same packages |
+| `sourcemap` | `*.map` | |
+| `content` | everything else | the part worth reading |
+
+The console lists the `content` differences in full and counts the rest; the files below carry every entry. The tarball and the unpacked tree are tens of megabytes and can be fetched again, so they are offered for removal afterwards, while the diff files stay.
+
+## Results
+
+Each run writes one directory:
+
+```
+<logs>/<owner>/<repo>/<version>/<timestamp>/
+    console.log         the full output of the run, without colours
+    summary.json        what was measured and with what
+    <target>.json       the machine-readable analyser results
+    Makefile.orig       the app's own Makefile
+    release/diff.txt    the comparison as diff wrote it
+    release/diff.tsv    the same, one path per line: kind, class, path
+    release/diff.json   the same, with tarball, signature and counts
+```
+
+Two versions of an app never share a directory, and a version measured twice gets two timestamps side by side, so an older release can be measured later without touching what a newer one wrote.
+
+`summary.json` is the file to build on. It names the app, app id, version and requested version, the commit and tag measured, the ncmake commit and stub URL, the host (name, CPU model, CPU count, memory), the inventory, every target with exit code and seconds, the result files, and the release comparison with its counts. Its `status` is `completed` for a run that got to the end, `stopped` for one that was declined before the stub went in, and `aborted` for one that ended early otherwise.
+
+## Batch runs
+
+```
+nc-appsdiag -a [-l <file>] [<github-url|owner/repo> [version]] ...
+```
+
+With `-a` nothing is asked: every question takes its offered answer. The newest tag the App Store ships is measured, every target except `help` runs, and the release material and the checkout are removed afterwards. Any number of apps can follow, each optionally with a version, and `-l <file>` reads more from a list, one app per line with an optional version after it, `#` starting a comment. `-l` implies `-a`.
+
+The apps run one after the other, each in a process of its own, so an app that fails does not end the batch; Ctrl-C does. The batch summary goes to two files in the log directory:
+
+* `batch-<timestamp>.txt` with one line per app: exit code, seconds and the targets that failed.
+* `batch-<timestamp>.json` with the same and the run directory of each app.
+
+A single app can also run unattended with `NC_APPSDIAG_AUTO=1`.
+
+## The app list: `nc-appslist`
+
+```
+nc-appslist [-f] [-s <year>] [-o <file>|-]
+```
+
+`nc-appslist` writes one line per repository: the repository an app is developed in and the newest stable version the App Store ships for it.
+
+```
+# App Store, ebtb source, releases since 2025, 2026-10-03: 564 repositories
+nextcloud/calendar 6.6.2
+nextcloud/cookbook 0.11.10
+...
+```
+
+Which repositories qualify is decided by `gh-appstore-targets` with the same rules as for the sampler: releases downloaded from GitHub, the newest one from the cutoff year or later. Nightlies and versions with a suffix such as `-beta.1` or `-rc.1` do not count as stable. Where several apps come from one repository, the newest version among them stands for it, and a repository without a single stable release is left out.
+
+The list is meant to be trimmed by hand before `nc-appsdiag -l` works through it, so an existing file is only replaced with `-f`.
+
+| Option | Effect |
+|---|---|
+| `-o <file>` | write to `<file>` instead of `<base>/apps-all.txt`; `-` writes to stdout |
+| `-f` | replace an existing file |
+| `-s <year>` | the cutoff year, by default last year |
+
+### Release repositories
+
+Some apps are developed in one repository and publish their releases from another; the App Store then points at the release repository. The release repository carries the same tags on the same commits, so `nc-appsdiag` could measure either, but the list names the repository the app is **developed** in: that is where its issues go and where its earlier runs were logged.
+
+`APPLIST_RELEASE_REPOS` names the release repositories, each as a whole owner or as `owner/repo`, separated by spaces or commas. The default is `nextcloud-releases christianlupus-nextcloud/cookbook-releases`. For an app released from one of them, the development repository is taken from the app's issue tracker URL in the catalogue, or from its website when the issue tracker is not on GitHub. If neither names a GitHub repository, the release repository itself is listed. Setting the variable replaces the default, so to add one, repeat the default with it:
+
+```sh
+APPLIST_RELEASE_REPOS="nextcloud-releases christianlupus-nextcloud/cookbook-releases someone/app-releases" nc-appslist -f
+```
+
+### Where the catalogue comes from
+
+`nc-appslist` reads the App Store catalogue through the same `APPSTORE_*` variables as [`gh-appstore-targets`](Monitoring-the-App-Store#where-appsjson-comes-from). With the `appdata` source it needs `APPSTORE_APPDATA_FILE`; deriving the path through `APPSTORE_OCC` is not supported here. `APPSTORE_TARGETS` names the `gh-appstore-targets` command, if it is not on the `PATH`.
+
+`nc-appsdiag` itself always reads the catalogue from `APPSTORE_CACHE`, the file the `download` source of `gh-appstore-targets` keeps. On every run it asks the App Store whether the catalogue changed since that copy, a conditional request answered without a body when nothing changed, and keeps the existing copy if the request fails. When the cache path is not writable, it keeps its own copy at `<base>/apps.json`.
+
+## Variables
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `NC_APPSDIAG_DIR` | `~/Projekte/appstorestats` | base directory |
+| `NC_APPSDIAG_CHECKOUTS` | `<base>/checkouts` | where apps are cloned |
+| `NC_APPSDIAG_LOGS` | `<base>/logs` | where results are written |
+| `NC_APPSDIAG_TARGETS` | `help consistency-audit reuse build build-audit bundle-report build-verify dist` | offered targets, in order |
+| `NC_APPSDIAG_CLEAN_TARGETS` | `clean dist-clean` | targets offered after the release comparison |
+| `NC_APPSDIAG_TARGETS_ASK` | `help` | targets that need an explicit yes |
+| `NC_APPSDIAG_JSON` | `consistency-audit build-audit bundle-report reuse` | targets whose `--json` result is kept from a second run |
+| `NC_APPSDIAG_JSON_ONLY` | `build-verify` | targets that run once, with `--json` only |
+| `NC_APPSDIAG_AUTO` | `0` | `1` answers every question with its default |
+| `NC_APPSDIAG_STUB_URL` | the ncmake bootstrap stub on `main` | the stub that replaces the app's `Makefile` |
+| `NC_APPSDIAG_NCMAKE_REPO` | `https://github.com/ernolf/ncmake.git` | the repository whose main head is recorded |
+| `TAG_MENU_MAX` | `12` | how many tags the menu offers |
+| `APPSTORE_URL` | `https://apps.nextcloud.com/api/v1/apps.json` | the App Store catalogue |
+| `APPSTORE_CACHE` | `/var/lib/gh-stats/apps.json` | the local copy of the catalogue |
+| `APPLIST_FILE` | `<base>/apps-all.txt` | `nc-appslist`: the list file |
+| `APPLIST_RELEASE_REPOS` | `nextcloud-releases christianlupus-nextcloud/cookbook-releases` | `nc-appslist`: the release repositories |
+
+Like all others, they can be set in [`gh-stats.env`](Configuration#the-site-config-etcgh-statsgh-statsenv).

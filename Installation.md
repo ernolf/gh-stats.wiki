@@ -1,0 +1,74 @@
+# Installation
+
+Every tool is a single bash script with no build step. Installing one means putting it on the `PATH` and making it executable; there is nothing to compile and no package to register.
+
+## Requirements
+
+All tools assume a **Linux** host: they rely on GNU coreutils (`date -d`, `env -S`), and BSD or macOS `date` will not work without changes.
+
+| Tool | Needs |
+|---|---|
+| `gh-release-sampler` | `bash`, [`gh`](https://cli.github.com/) (authenticated, see below), `jq`, `sqlite3` |
+| `gh-stats` | `bash`, `sqlite3`, `gawk` for `--plot` |
+| `gh-appstore-targets` | `bash`, `jq`, `curl` for the `download` source, `sqlite3` for the `ebtb` source |
+| `nc-appslist` | `bash`, `jq`, `gh-appstore-targets` |
+| `nc-appsdiag` | `bash`, `git`, `curl`, `jq`, `gh`, `make`, `rsync`, plus what [ncmake](https://github.com/ernolf/ncmake) needs to build an app: a container runtime (podman or docker), or `composer` and `npm` on the `PATH` with `RUNTIME=bare` |
+
+On Debian or Ubuntu the packaged tools are one line:
+
+```sh
+apt-get install -y jq sqlite3 gawk curl
+```
+
+For a recent `gh` on a server, the ncmake Makefile can install it: fetch its bootstrap stub into any directory, run two targets, and delete the stub again.
+
+```sh
+curl -fLO https://raw.githubusercontent.com/ernolf/ncmake/main/bootstrap/Makefile && make dev-init && make gh-install
+```
+
+## Getting the scripts
+
+Each script can be fetched on its own from the repository. `main` always serves the newest revision, so the same command updates a script later:
+
+```sh
+R=https://raw.githubusercontent.com/ernolf/gh-stats/main/bin
+for t in gh-release-sampler gh-stats; do sudo curl -fL "$R/$t" -o "/usr/local/bin/$t"; done
+sudo chmod 0755 /usr/local/bin/gh-release-sampler /usr/local/bin/gh-stats
+```
+
+Add `gh-appstore-targets`, `nc-appslist` or `nc-appsdiag` to the loop when you use them. Alternatively clone the repository and install from the tree:
+
+```sh
+git clone https://github.com/ernolf/gh-stats.git && sudo install -m 0755 gh-stats/bin/* /usr/local/bin/
+```
+
+`etc/` in the repository holds a sample of both configuration files, [`targets.sample.json`](https://github.com/ernolf/gh-stats/blob/main/etc/targets.sample.json) and [`gh-stats.env.sample`](https://github.com/ernolf/gh-stats/blob/main/etc/gh-stats.env.sample). Both are described in [[Configuration]].
+
+## Authenticating `gh`
+
+The sampler reads releases and repository data through the GitHub API, so `gh` must be authenticated **as the user that runs the cron job**; for a root cron job, log in as root. Any credential `gh` accepts works. A minimal one that never expires:
+
+Create a **classic** token at <https://github.com/settings/tokens> with **no scopes** and the expiration set to **No expiration**. A token without scopes can read all public data, and being authenticated at all raises the API budget from 60 to 5000 requests per hour. Fine-grained tokens work too, but they always expire.
+
+```sh
+echo "ghp_xxxxxxxx" | gh auth login --with-token
+gh auth status
+```
+
+Instead of logging in, `GH_TOKEN=ghp_xxxxxxxx` can be set in the environment the job runs in; [[Scheduling]] shows where.
+
+> [!NOTE]
+> The budget of 5000 requests per hour belongs to the **account**, not to the token. Every token of that account, and every other tool or person using it, draws from the same budget as the sampler. [[Scheduling]] explains how much a run costs.
+
+## Files and directories
+
+| Path | Written by | Holds |
+|---|---|---|
+| `/etc/gh-stats/targets.json` | you | the hand-curated target list |
+| `/etc/gh-stats/targets.d/*.json` | you, `gh-appstore-targets` | further target lists, merged with the main one |
+| `/etc/gh-stats/gh-stats.env` | you | optional site config for all tools |
+| `/var/lib/gh-stats/downloads.sqlite` | `gh-release-sampler` | the time series |
+| `/var/lib/gh-stats/apps.json` | `gh-appstore-targets` | the cached App Store catalogue, with its ETag beside it |
+| `${TMPDIR:-/tmp}/gh-stats-cache-<uid>/` | `gh-stats` | snapshots and cached results of `--table` and `--plot` |
+
+The state directory is created on the first sampler run and must be writable by whoever runs the sampler. Every path can be moved; [[Configuration]] lists the variables.
