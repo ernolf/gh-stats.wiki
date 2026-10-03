@@ -22,7 +22,6 @@
 
 - [[App diagnostics]]
 
-**Help and plans**
+**Help**
 
 - [[Troubleshooting]]
-- [[Roadmap]]

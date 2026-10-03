@@ -8,7 +8,7 @@ All tools assume a **Linux** host: they rely on GNU coreutils (`date -d`, `env -
 
 | Tool | Needs |
 |---|---|
-| `gh-release-sampler` | `bash`, [`gh`](https://cli.github.com/) (authenticated, see below), `jq`, `sqlite3` |
+| `gh-release-sampler` | `bash`, [`gh`](#installing-gh) (authenticated, see below), `jq`, `sqlite3` |
 | `gh-stats` | `bash`, `sqlite3`, `gawk` for `--plot` |
 | `gh-nc-appstore-targets` | `bash`, `jq`, `curl` for the `download` source, `sqlite3` for the `ebtb` source |
 | `gh-nc-appslist` | `bash`, `jq`, `gh-nc-appstore-targets` |
@@ -20,7 +20,9 @@ On Debian or Ubuntu the packaged tools are one line:
 apt-get install -y jq sqlite3 gawk curl
 ```
 
-For a recent `gh` on a server, the ncmake Makefile can install it: fetch its bootstrap stub into any directory, run two targets, and delete the stub again.
+## Installing `gh`
+
+For a recent [`gh`](https://cli.github.com/) on a server, the ncmake Makefile can install it: fetch its bootstrap stub into any directory, run two targets, and delete the stub again.
 
 ```sh
 curl -fLO https://raw.githubusercontent.com/ernolf/ncmake/main/bootstrap/Makefile && make dev-init && make gh-install

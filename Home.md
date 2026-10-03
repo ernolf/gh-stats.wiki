@@ -8,7 +8,7 @@ Its main use case is the Nextcloud App Store, where most apps publish their rele
 > **TL;DR:** install `gh-release-sampler` and `gh-stats`, write the owners and repositories to watch into `/etc/gh-stats/targets.json`, run the sampler from cron, then query with `gh-stats`. The commands are in **[[Installation]]**.
 
 > [!IMPORTANT]
-> **Early development.** gh-stats is under active development. The command line tools are in daily use; the planned web interface does not exist yet, and options, the database schema and output formats may still change. See **[[Roadmap]]**.
+> **Early development.** gh-stats is under active development. The command line tools are in daily use; the planned web interface does not exist yet, and options, the database schema and output formats may still change. Planned features are tracked in the [issues](https://github.com/ernolf/gh-stats/issues).
 
 ## 🧰 The tools
 
@@ -40,7 +40,6 @@ Sampling and querying are separate on purpose. Whatever was never sampled cannot
 |---|---|
 | **[[Data model]]** | The database tables, how the change-only series works, what a delta means, and how to run your own SQL safely |
 | **[[Troubleshooting]]** | Missing targets, an exhausted API budget, and the kernel modules a sampler run can expose |
-| **[[Roadmap]]** | What is planned |
 
 ## 🤝 Getting help
 
