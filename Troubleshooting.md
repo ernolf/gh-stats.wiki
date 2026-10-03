@@ -49,4 +49,4 @@ Every bucket is one column, and with `--by` every bucket holds one bar per group
 
 ## The App Store no longer answers
 
-The App Store bans an IP address for an hour when its catalogue is fetched too often. `gh-appstore-targets` keeps using its cached copy in that case and tries again on its next run. Fetch at most a few times a day, or switch to the `appdata` or `ebtb` source, which make no requests at all; see [[Monitoring the App Store]].
+The App Store bans an IP address for an hour when its catalogue is fetched too often. `gh-nc-appstore-targets` keeps using its cached copy in that case and tries again on its next run. Fetch at most a few times a day, or switch to the `appdata` or `ebtb` source, which make no requests at all; see [[Monitoring the App Store]].

@@ -5,7 +5,7 @@ gh-stats is in early development. The command line tools are in daily use; what 
 ## Sampler
 
 * **Check the API budget before a run.** Read the remaining budget first and skip the run when it would not get through, instead of running into the limit halfway. Failed requests are to be counted and reported rather than dropped silently, so that a gap in the series can no longer pass for a quiet hour. Background in [[Scheduling]] and [[Data model]].
-* **Map release repositories to development repositories.** Some apps publish their releases from a separate repository, such as `nextcloud-releases/<app>`, while they are developed elsewhere. [`nc-appslist`](App-diagnostics#release-repositories) already resolves this for its list; the sampler and `gh-stats` are to know the relation as well.
+* **Map release repositories to development repositories.** Some apps publish their releases from a separate repository, such as `nextcloud-releases/<app>`, while they are developed elsewhere. [`gh-nc-appslist`](App-diagnostics#release-repositories) already resolves this for its list; the sampler and `gh-stats` are to know the relation as well.
 
 ## Presentation
 

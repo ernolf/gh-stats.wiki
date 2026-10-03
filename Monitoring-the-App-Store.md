@@ -1,6 +1,6 @@
 # Monitoring the App Store
 
-The Nextcloud App Store publishes one catalogue, `apps.json`, with every app and every release and the download URL of each. `gh-appstore-targets` reads that catalogue, picks every app whose releases are downloaded from GitHub, and writes them as a [drop-in](Configuration#drop-in-files-etcgh-statstargetsdjson) the sampler merges with its own list. The download numbers of the whole store can then be watched without listing a single repository by hand, and the list follows the store as apps come and go.
+The Nextcloud App Store publishes one catalogue, `apps.json`, with every app and every release and the download URL of each. `gh-nc-appstore-targets` reads that catalogue, picks every app whose releases are downloaded from GitHub, and writes them as a [drop-in](Configuration#drop-in-files-etcgh-statstargetsdjson) the sampler merges with its own list. The download numbers of the whole store can then be watched without listing a single repository by hand, and the list follows the store as apps come and go.
 
 The result goes to `/etc/gh-stats/targets.d/appstore.json`, written atomically. Your `targets.json` is never touched.
 
@@ -24,7 +24,7 @@ The evaluation is the same for everyone; only the way the catalogue is obtained 
 | `ebtb` | Reads the copy kept by the [ebtb](https://github.com/ernolf/ebtb#nc-apps) `nc-apps` tool, found through its `apps.db` because the file name changes on every refresh. | `nc-apps` in use |
 
 > [!CAUTION]
-> The App Store's `apps.json` endpoint is **strictly rate-limited**. Fetching it too often earns your IP address a ban of one hour (a Fail2Ban jail on the App Store's side). With `download`, fetch it a few times a day at most and let the ETag cache do its work. `gh-appstore-targets` already treats a rate-limit reply or any other error as "keep the cached copy" and tries again on its next run. If you run a Nextcloud instance or `nc-apps` anyway, prefer `appdata` or `ebtb`: their copy is kept current for you, and they add no requests of their own.
+> The App Store's `apps.json` endpoint is **strictly rate-limited**. Fetching it too often earns your IP address a ban of one hour (a Fail2Ban jail on the App Store's side). With `download`, fetch it a few times a day at most and let the ETag cache do its work. `gh-nc-appstore-targets` already treats a rate-limit reply or any other error as "keep the cached copy" and tries again on its next run. If you run a Nextcloud instance or `nc-apps` anyway, prefer `appdata` or `ebtb`: their copy is kept current for you, and they add no requests of their own.
 
 For `appdata`, either set `APPSTORE_APPDATA_FILE` to the file, or set `APPSTORE_OCC` to a working `occ` call such as `sudo -u www-data php /var/www/nextcloud/occ`, and the path is derived from the instance's `datadir` and `instanceid`.
 
@@ -49,7 +49,7 @@ They belong in [`gh-stats.env`](Configuration#the-site-config-etcgh-statsgh-stat
 
 ```sh
 R=https://raw.githubusercontent.com/ernolf/gh-stats/main/bin
-sudo curl -fL "$R/gh-appstore-targets" -o /usr/local/bin/gh-appstore-targets && sudo chmod 0755 /usr/local/bin/gh-appstore-targets
+sudo curl -fL "$R/gh-nc-appstore-targets" -o /usr/local/bin/gh-nc-appstore-targets && sudo chmod 0755 /usr/local/bin/gh-nc-appstore-targets
 ```
 
 Run it on a schedule of its own, at a minute that does not collide with the sampler. The catalogue changes slowly, so once or a few times a day is enough. The run itself is a local `jq` pass; the only real cost is the fetch with the `download` source. A drop-in `/etc/cron.d/gh-stats-appstore`:
@@ -58,7 +58,7 @@ Run it on a schedule of its own, at a minute that does not collide with the samp
 PATH=/usr/local/bin:/usr/bin:/bin
 
 # rebuild the App Store target list every night at 04:10
-10 4 * * * root /usr/local/bin/gh-appstore-targets >/dev/null 2>&1
+10 4 * * * root /usr/local/bin/gh-nc-appstore-targets >/dev/null 2>&1
 ```
 
 It reports on stderr how many targets it wrote and from which source.

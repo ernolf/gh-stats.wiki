@@ -16,9 +16,9 @@ Its main use case is the Nextcloud App Store, where most apps publish their rele
 |---|---|
 | `gh-release-sampler` | Runs from cron and records the download count of every release asset of the configured owners and repositories. It writes a row only when a value changed, so the database stays small at any sampling rate. Also records stars, forks and watchers. |
 | `gh-stats` | Queries the series: current totals, deltas over any interval, hourly rates, as a table, a time series or a column chart. |
-| `gh-appstore-targets` | Builds the sampler's target list from the Nextcloud App Store catalogue. |
-| `nc-appsdiag` | Diagnoses a Nextcloud app release with the [ncmake](https://github.com/ernolf/ncmake) analysers and compares what its build stages with the tarball the App Store ships. One app at a time or a whole list unattended. |
-| `nc-appslist` | Writes the app list that `nc-appsdiag` runs through, from the App Store catalogue. |
+| `gh-nc-appstore-targets` | Builds the sampler's target list from the Nextcloud App Store catalogue. |
+| `gh-nc-appsdiag` | Diagnoses a Nextcloud app release with the [ncmake](https://github.com/ernolf/ncmake) analysers and compares what its build stages with the tarball the App Store ships. One app at a time or a whole list unattended. |
+| `gh-nc-appslist` | Writes the app list that `gh-nc-appsdiag` runs through, from the App Store catalogue. |
 
 ## 🚀 Where to go from here
 
@@ -28,7 +28,7 @@ Its main use case is the Nextcloud App Store, where most apps publish their rele
 
 **Reading the numbers**: **[[Querying]]** describes `gh-stats` with its intervals, filters, grouping and sorting. **[[Time series and charts]]** covers `--table` and `--plot`, including the coloured per-group bars and the log scale.
 
-**Looking inside a release**: **[[App diagnostics]]** describes `nc-appsdiag` and `nc-appslist`.
+**Looking inside a release**: **[[App diagnostics]]** describes `gh-nc-appsdiag` and `gh-nc-appslist`.
 
 ## ⚠️ The one thing to read early
 

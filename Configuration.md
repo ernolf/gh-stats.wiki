@@ -28,7 +28,7 @@ There is deliberately no include or exclude filter at this level. The sampler co
 
 Besides the main file, the sampler reads every `*.json` in `/etc/gh-stats/targets.d/`. A drop-in has the same `{"targets": [...]}` shape. Its entries are appended to the main list and the whole list is de-duplicated, first occurrence wins.
 
-This keeps a generated list apart from the hand-curated one: [`gh-appstore-targets`](Monitoring-the-App-Store) writes `targets.d/appstore.json`, and `targets.json` stays yours.
+This keeps a generated list apart from the hand-curated one: [`gh-nc-appstore-targets`](Monitoring-the-App-Store) writes `targets.d/appstore.json`, and `targets.json` stays yours.
 
 Both sources are optional. `targets.json` need not exist when the drop-ins supply targets, and the drop-in directory need not exist when `targets.json` does. The sampler stops with an error only when the two together yield no target at all.
 
@@ -62,8 +62,8 @@ To keep the file somewhere else, point `GH_STATS_ENV` at it.
 | `GH_STATS_TARGETS_DIR` | `/etc/gh-stats/targets.d` | sampler | the drop-in directory |
 | `GH_STATS_DIR` | `/var/lib/gh-stats` | sampler | state directory, created if missing |
 | `GH_STATS_DB` | `${GH_STATS_DIR}/downloads.sqlite` in the sampler, `/var/lib/gh-stats/downloads.sqlite` in `gh-stats` | sampler, `gh-stats` | the database |
-| `GH_BIN` | `/usr/bin/gh` | sampler, `nc-appsdiag` | the `gh` binary |
-| `SQLITE_BIN` | `/usr/bin/sqlite3` | sampler, `gh-stats`, `gh-appstore-targets`, `nc-appslist` | the `sqlite3` binary |
+| `GH_BIN` | `/usr/bin/gh` | sampler, `gh-nc-appsdiag` | the `gh` binary |
+| `SQLITE_BIN` | `/usr/bin/sqlite3` | sampler, `gh-stats`, `gh-nc-appstore-targets`, `gh-nc-appslist` | the `sqlite3` binary |
 | `GH_STATS_CACHE_TTL` | `900` | `gh-stats` | lifetime of a cached `--table` or `--plot` result, in seconds |
 | `GH_STATS_PLOT_HEIGHT` | `16` | `gh-stats` | chart height in rows |
 
@@ -72,4 +72,4 @@ To keep the file somewhere else, point `GH_STATS_ENV` at it.
 
 ### App Store and app diagnostics
 
-The `APPSTORE_*` variables of `gh-appstore-targets` are listed in [[Monitoring the App Store]]; the `NC_APPSDIAG_*` and `APPLIST_*` variables of `nc-appsdiag` and `nc-appslist` in [[App diagnostics]]. They all belong in the same `gh-stats.env`.
+The `APPSTORE_*` variables of `gh-nc-appstore-targets` are listed in [[Monitoring the App Store]]; the `NC_APPSDIAG_*` and `APPLIST_*` variables of `gh-nc-appsdiag` and `gh-nc-appslist` in [[App diagnostics]]. They all belong in the same `gh-stats.env`.

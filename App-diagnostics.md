@@ -2,15 +2,15 @@
 
 The download numbers say how much an app is used. Two further tools look at the release itself: what it is built from, and whether what the App Store ships matches what its source builds.
 
-* **`nc-appsdiag`** takes one Nextcloud app, clones it, runs the [ncmake](https://github.com/ernolf/ncmake) analysers on it and compares the tree its build stages with the tarball the App Store hands out for that version. It works on any app, whether or not the app was ever built with ncmake.
-* **`nc-appslist`** writes the list of apps for a batch run of `nc-appsdiag`, from the same App Store catalogue the sampler's [target list](Monitoring-the-App-Store) comes from.
+* **`gh-nc-appsdiag`** takes one Nextcloud app, clones it, runs the [ncmake](https://github.com/ernolf/ncmake) analysers on it and compares the tree its build stages with the tarball the App Store hands out for that version. It works on any app, whether or not the app was ever built with ncmake.
+* **`gh-nc-appslist`** writes the list of apps for a batch run of `gh-nc-appsdiag`, from the same App Store catalogue the sampler's [target list](Monitoring-the-App-Store) comes from.
 
 > [!WARNING]
-> `nc-appsdiag` builds third-party code. The build installs each app's npm and composer dependencies and runs its build scripts. Run it on a machine or VM meant for that, not on a production server.
+> `gh-nc-appsdiag` builds third-party code. The build installs each app's npm and composer dependencies and runs its build scripts. Run it on a machine or VM meant for that, not on a production server.
 
 ## Requirements and setup
 
-`nc-appsdiag` needs `git`, `curl`, `jq`, `gh`, `make` and `rsync`, plus whatever ncmake needs to build an app: podman or docker, or `composer` and `npm` on the `PATH` with `RUNTIME=bare`. `nc-appslist` needs `jq` and calls `gh-appstore-targets`, so both must be installed. [[Installation]] has the commands.
+`gh-nc-appsdiag` needs `git`, `curl`, `jq`, `gh`, `make` and `rsync`, plus whatever ncmake needs to build an app: podman or docker, or `composer` and `npm` on the `PATH` with `RUNTIME=bare`. `gh-nc-appslist` needs `jq` and calls `gh-nc-appstore-targets`, so both must be installed. [[Installation]] has the commands.
 
 Both tools work in one base directory, by default `~/Projekte/appstorestats`:
 
@@ -18,14 +18,14 @@ Both tools work in one base directory, by default `~/Projekte/appstorestats`:
 |---|---|---|
 | `<base>/checkouts/<repo>/` | the clone of the app under test, a throwaway | `NC_APPSDIAG_CHECKOUTS` |
 | `<base>/logs/` | the results, which outlive the checkouts | `NC_APPSDIAG_LOGS` |
-| `<base>/apps-all.txt` | the list written by `nc-appslist` | `APPLIST_FILE` |
+| `<base>/apps-all.txt` | the list written by `gh-nc-appslist` | `APPLIST_FILE` |
 
 `NC_APPSDIAG_DIR` moves the base directory and with it all three.
 
 ## Diagnosing one app
 
 ```
-nc-appsdiag <github-url|owner/repo> [version]
+gh-nc-appsdiag <github-url|owner/repo> [version]
 ```
 
 `https://github.com/nextcloud/calendar`, `git@github.com:nextcloud/calendar.git` and `nextcloud/calendar` all name the same app. Without a version, the tool asks along the way; with one, it measures exactly that release.
@@ -106,7 +106,7 @@ Two versions of an app never share a directory, and a version measured twice get
 ## Batch runs
 
 ```
-nc-appsdiag -a [-l <file>] [<github-url|owner/repo> [version]] ...
+gh-nc-appsdiag -a [-l <file>] [<github-url|owner/repo> [version]] ...
 ```
 
 With `-a` nothing is asked: every question takes its offered answer. The newest tag the App Store ships is measured, every target except `help` runs, and the release material and the checkout are removed afterwards. Any number of apps can follow, each optionally with a version, and `-l <file>` reads more from a list, one app per line with an optional version after it, `#` starting a comment. `-l` implies `-a`.
@@ -118,13 +118,13 @@ The apps run one after the other, each in a process of its own, so an app that f
 
 A single app can also run unattended with `NC_APPSDIAG_AUTO=1`.
 
-## The app list: `nc-appslist`
+## The app list: `gh-nc-appslist`
 
 ```
-nc-appslist [-f] [-s <year>] [-o <file>|-]
+gh-nc-appslist [-f] [-s <year>] [-o <file>|-]
 ```
 
-`nc-appslist` writes one line per repository: the repository an app is developed in and the newest stable version the App Store ships for it.
+`gh-nc-appslist` writes one line per repository: the repository an app is developed in and the newest stable version the App Store ships for it.
 
 ```
 # App Store, ebtb source, releases since 2025, 2026-10-03: 564 repositories
@@ -133,9 +133,9 @@ nextcloud/cookbook 0.11.10
 ...
 ```
 
-Which repositories qualify is decided by `gh-appstore-targets` with the same rules as for the sampler: releases downloaded from GitHub, the newest one from the cutoff year or later. Nightlies and versions with a suffix such as `-beta.1` or `-rc.1` do not count as stable. Where several apps come from one repository, the newest version among them stands for it, and a repository without a single stable release is left out.
+Which repositories qualify is decided by `gh-nc-appstore-targets` with the same rules as for the sampler: releases downloaded from GitHub, the newest one from the cutoff year or later. Nightlies and versions with a suffix such as `-beta.1` or `-rc.1` do not count as stable. Where several apps come from one repository, the newest version among them stands for it, and a repository without a single stable release is left out.
 
-The list is meant to be trimmed by hand before `nc-appsdiag -l` works through it, so an existing file is only replaced with `-f`.
+The list is meant to be trimmed by hand before `gh-nc-appsdiag -l` works through it, so an existing file is only replaced with `-f`.
 
 | Option | Effect |
 |---|---|
@@ -145,19 +145,19 @@ The list is meant to be trimmed by hand before `nc-appsdiag -l` works through it
 
 ### Release repositories
 
-Some apps are developed in one repository and publish their releases from another; the App Store then points at the release repository. The release repository carries the same tags on the same commits, so `nc-appsdiag` could measure either, but the list names the repository the app is **developed** in: that is where its issues go and where its earlier runs were logged.
+Some apps are developed in one repository and publish their releases from another; the App Store then points at the release repository. The release repository carries the same tags on the same commits, so `gh-nc-appsdiag` could measure either, but the list names the repository the app is **developed** in: that is where its issues go and where its earlier runs were logged.
 
 `APPLIST_RELEASE_REPOS` names the release repositories, each as a whole owner or as `owner/repo`, separated by spaces or commas. The default is `nextcloud-releases christianlupus-nextcloud/cookbook-releases`. For an app released from one of them, the development repository is taken from the app's issue tracker URL in the catalogue, or from its website when the issue tracker is not on GitHub. If neither names a GitHub repository, the release repository itself is listed. Setting the variable replaces the default, so to add one, repeat the default with it:
 
 ```sh
-APPLIST_RELEASE_REPOS="nextcloud-releases christianlupus-nextcloud/cookbook-releases someone/app-releases" nc-appslist -f
+APPLIST_RELEASE_REPOS="nextcloud-releases christianlupus-nextcloud/cookbook-releases someone/app-releases" gh-nc-appslist -f
 ```
 
 ### Where the catalogue comes from
 
-`nc-appslist` reads the App Store catalogue through the same `APPSTORE_*` variables as [`gh-appstore-targets`](Monitoring-the-App-Store#where-appsjson-comes-from). With the `appdata` source it needs `APPSTORE_APPDATA_FILE`; deriving the path through `APPSTORE_OCC` is not supported here. `APPSTORE_TARGETS` names the `gh-appstore-targets` command, if it is not on the `PATH`.
+`gh-nc-appslist` reads the App Store catalogue through the same `APPSTORE_*` variables as [`gh-nc-appstore-targets`](Monitoring-the-App-Store#where-appsjson-comes-from). With the `appdata` source it needs `APPSTORE_APPDATA_FILE`; deriving the path through `APPSTORE_OCC` is not supported here. `APPSTORE_TARGETS` names the `gh-nc-appstore-targets` command, if it is not on the `PATH`.
 
-`nc-appsdiag` itself always reads the catalogue from `APPSTORE_CACHE`, the file the `download` source of `gh-appstore-targets` keeps. On every run it asks the App Store whether the catalogue changed since that copy, a conditional request answered without a body when nothing changed, and keeps the existing copy if the request fails. When the cache path is not writable, it keeps its own copy at `<base>/apps.json`.
+`gh-nc-appsdiag` itself always reads the catalogue from `APPSTORE_CACHE`, the file the `download` source of `gh-nc-appstore-targets` keeps. On every run it asks the App Store whether the catalogue changed since that copy, a conditional request answered without a body when nothing changed, and keeps the existing copy if the request fails. When the cache path is not writable, it keeps its own copy at `<base>/apps.json`.
 
 ## Variables
 
@@ -177,7 +177,7 @@ APPLIST_RELEASE_REPOS="nextcloud-releases christianlupus-nextcloud/cookbook-rele
 | `TAG_MENU_MAX` | `12` | how many tags the menu offers |
 | `APPSTORE_URL` | `https://apps.nextcloud.com/api/v1/apps.json` | the App Store catalogue |
 | `APPSTORE_CACHE` | `/var/lib/gh-stats/apps.json` | the local copy of the catalogue |
-| `APPLIST_FILE` | `<base>/apps-all.txt` | `nc-appslist`: the list file |
-| `APPLIST_RELEASE_REPOS` | `nextcloud-releases christianlupus-nextcloud/cookbook-releases` | `nc-appslist`: the release repositories |
+| `APPLIST_FILE` | `<base>/apps-all.txt` | `gh-nc-appslist`: the list file |
+| `APPLIST_RELEASE_REPOS` | `nextcloud-releases christianlupus-nextcloud/cookbook-releases` | `gh-nc-appslist`: the release repositories |
 
 Like all others, they can be set in [`gh-stats.env`](Configuration#the-site-config-etcgh-statsgh-statsenv).

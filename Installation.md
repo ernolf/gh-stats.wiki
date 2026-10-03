@@ -10,9 +10,9 @@ All tools assume a **Linux** host: they rely on GNU coreutils (`date -d`, `env -
 |---|---|
 | `gh-release-sampler` | `bash`, [`gh`](https://cli.github.com/) (authenticated, see below), `jq`, `sqlite3` |
 | `gh-stats` | `bash`, `sqlite3`, `gawk` for `--plot` |
-| `gh-appstore-targets` | `bash`, `jq`, `curl` for the `download` source, `sqlite3` for the `ebtb` source |
-| `nc-appslist` | `bash`, `jq`, `gh-appstore-targets` |
-| `nc-appsdiag` | `bash`, `git`, `curl`, `jq`, `gh`, `make`, `rsync`, plus what [ncmake](https://github.com/ernolf/ncmake) needs to build an app: a container runtime (podman or docker), or `composer` and `npm` on the `PATH` with `RUNTIME=bare` |
+| `gh-nc-appstore-targets` | `bash`, `jq`, `curl` for the `download` source, `sqlite3` for the `ebtb` source |
+| `gh-nc-appslist` | `bash`, `jq`, `gh-nc-appstore-targets` |
+| `gh-nc-appsdiag` | `bash`, `git`, `curl`, `jq`, `gh`, `make`, `rsync`, plus what [ncmake](https://github.com/ernolf/ncmake) needs to build an app: a container runtime (podman or docker), or `composer` and `npm` on the `PATH` with `RUNTIME=bare` |
 
 On Debian or Ubuntu the packaged tools are one line:
 
@@ -36,7 +36,7 @@ for t in gh-release-sampler gh-stats; do sudo curl -fL "$R/$t" -o "/usr/local/bi
 sudo chmod 0755 /usr/local/bin/gh-release-sampler /usr/local/bin/gh-stats
 ```
 
-Add `gh-appstore-targets`, `nc-appslist` or `nc-appsdiag` to the loop when you use them. Alternatively clone the repository and install from the tree:
+Add `gh-nc-appstore-targets`, `gh-nc-appslist` or `gh-nc-appsdiag` to the loop when you use them. Alternatively clone the repository and install from the tree:
 
 ```sh
 git clone https://github.com/ernolf/gh-stats.git && sudo install -m 0755 gh-stats/bin/* /usr/local/bin/
@@ -65,10 +65,10 @@ Instead of logging in, `GH_TOKEN=ghp_xxxxxxxx` can be set in the environment the
 | Path | Written by | Holds |
 |---|---|---|
 | `/etc/gh-stats/targets.json` | you | the hand-curated target list |
-| `/etc/gh-stats/targets.d/*.json` | you, `gh-appstore-targets` | further target lists, merged with the main one |
+| `/etc/gh-stats/targets.d/*.json` | you, `gh-nc-appstore-targets` | further target lists, merged with the main one |
 | `/etc/gh-stats/gh-stats.env` | you | optional site config for all tools |
 | `/var/lib/gh-stats/downloads.sqlite` | `gh-release-sampler` | the time series |
-| `/var/lib/gh-stats/apps.json` | `gh-appstore-targets` | the cached App Store catalogue, with its ETag beside it |
+| `/var/lib/gh-stats/apps.json` | `gh-nc-appstore-targets` | the cached App Store catalogue, with its ETag beside it |
 | `${TMPDIR:-/tmp}/gh-stats-cache-<uid>/` | `gh-stats` | snapshots and cached results of `--table` and `--plot` |
 
 The state directory is created on the first sampler run and must be writable by whoever runs the sampler. Every path can be moved; [[Configuration]] lists the variables.
