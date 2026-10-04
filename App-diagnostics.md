@@ -35,7 +35,7 @@ A run goes through these steps:
 1. **Clone.** The app is cloned into the checkout directory. An existing checkout is offered for removal and cloned afresh.
 2. **Version.** With a version on the command line, its tag (`v<version>` or `<version>`) is checked out before anything is read, and a missing tag ends the run rather than measuring the default branch. Without a version, the tool lists the newest tags (12 by default, `TAG_MENU_MAX`) and marks each one the App Store has a tarball of. The offered answer is the newest such tag; `0` keeps the default branch, which then has nothing to be compared against.
 3. **Inventory.** What the app states about itself before ncmake sees it: which build files it has (`package.json`, lock files, bundler configs, `composer.json`, `krankerl.toml`, an own `Makefile` and more), whether `js/`, `dist/`, `vendor/` and similar directories are committed or ignored, the app id, version and the `min-version` and `max-version` bounds from `appinfo/info.xml`, and the npm scripts and engines.
-4. **Stub.** On confirmation, the app's own `Makefile` is moved aside to `Makefile.orig`, with a copy kept beside the results, and the ncmake [bootstrap stub](https://github.com/ernolf/ncmake/blob/main/bootstrap/Makefile) takes its place. `make dev-init` then fetches the developer modules that carry the analysers. The tool records which commit of ncmake's main branch the run measured with. Because the own `Makefile` is moved, every target that reads the tracked files reports it as an uncommitted change.
+4. **Stub.** On confirmation, the app's own `Makefile` is moved aside to `Makefile.orig`, with a copy kept beside the results, and the ncmake [bootstrap stub](https://github.com/ernolf/ncmake/blob/main/bootstrap/Makefile) takes its place. `make dev-init` then fetches the developer modules that carry the analysers. The tool compares the stub and the ncmake files in the cache with the tree of ncmake's main branch, after `make dev-init` and again at the end of the run, and records the head of main as the ncmake ref only when all of them match it. Because the own `Makefile` is moved, every target that reads the tracked files reports it as an uncommitted change.
 5. **Targets.** Each target is offered in turn: `y` runs it, `n` skips it, `q` stops asking. Every target runs on an empty answer except `help`, which only lists targets and has to be said yes to. A failing target is a result, not the end of the run.
 6. **Release comparison.** On confirmation, the tarball of this version is fetched and compared with what `make dist` stages. See [below](#the-release-comparison).
 7. **Clean-up targets.** `clean` and `dist-clean` are offered last, because both remove what the comparison reads.
@@ -101,7 +101,7 @@ Each run writes one directory:
 
 Two versions of an app never share a directory, and a version measured twice gets two timestamps side by side, so an older release can be measured later without touching what a newer one wrote.
 
-`summary.json` is the file to build on. It names the app, app id, version and requested version, the commit and tag measured, the ncmake commit and stub URL, the host (name, CPU model, CPU count, memory), the inventory, every target with exit code and seconds, the result files, and the release comparison with its counts. Its `status` is `completed` for a run that got to the end, `stopped` for one that was declined before the stub went in, and `aborted` for one that ended early otherwise.
+`summary.json` is the file to build on. It names the app, app id, version and requested version, the commit and tag measured, the ncmake ref (null where the files that ran differ from main), the head of main, the paths that differ and the stub URL, the host (name, CPU model, CPU count, memory), the inventory, every target with exit code and seconds, the result files, and the release comparison with its counts. Its `status` is `completed` for a run that got to the end, `stopped` for one that was declined before the stub went in, and `aborted` for one that ended early otherwise.
 
 ## Batch runs
 
@@ -173,7 +173,7 @@ APPLIST_RELEASE_REPOS="nextcloud-releases christianlupus-nextcloud/cookbook-rele
 | `NC_APPSDIAG_JSON_ONLY` | `build-verify` | targets that run once, with `--json` only |
 | `NC_APPSDIAG_AUTO` | `0` | `1` answers every question with its default |
 | `NC_APPSDIAG_STUB_URL` | the ncmake bootstrap stub on `main` | the stub that replaces the app's `Makefile` |
-| `NC_APPSDIAG_NCMAKE_REPO` | `https://github.com/ernolf/ncmake.git` | the repository whose main head is recorded |
+| `NC_APPSDIAG_NCMAKE_REPO` | `https://github.com/ernolf/ncmake.git` | the repository whose main the run is compared with |
 | `TAG_MENU_MAX` | `12` | how many tags the menu offers |
 | `APPSTORE_URL` | `https://apps.nextcloud.com/api/v1/apps.json` | the App Store catalogue |
 | `APPSTORE_CACHE` | `/var/lib/gh-stats/apps.json` | the local copy of the catalogue |
