@@ -101,7 +101,7 @@ Each run writes one directory:
 
 Two versions of an app never share a directory, and a version measured twice gets two timestamps side by side, so an older release can be measured later without touching what a newer one wrote.
 
-`summary.json` is the file to build on. It names the app, app id, version and requested version, the commit and tag measured, the ncmake ref (null where the files that ran differ from main), the head of main, the paths that differ and the stub URL, the host (name, CPU model, CPU count, memory), the inventory, every target with exit code and seconds, the result files, and the release comparison with its counts. Its `status` is `completed` for a run that got to the end, `stopped` for one that was declined before the stub went in, and `aborted` for one that ended early otherwise.
+`summary.json` is the file to build on. It names the app, app id, version and requested version, the commit and tag measured, the ncmake ref (null where the files that ran differ from main), the head of main, the paths that differ and the stub URL, the host (name, CPU model, CPU count, memory), the inventory, every target with exit code and seconds, the result files, and the release comparison with its counts. Its `status` is `completed` for a run that got to the end, `stopped` for one that was declined before the stub went in, and `aborted` for one that ended early otherwise. `reason` holds the error message an aborted run ended with, and is null where there is none. A run that ends before the inventory has read the version still gets its directory, named after the requested version or `unversioned`, and an aborted run offers its checkout for removal like a finished one.
 
 ## Batch runs
 
@@ -113,7 +113,7 @@ With `-a` nothing is asked: every question takes its offered answer. The newest 
 
 The apps run one after the other, each in a process of its own, so an app that fails does not end the batch; Ctrl-C does. The batch summary goes to two files in the log directory:
 
-* `batch-<timestamp>.txt` with one line per app: exit code, seconds and the targets that failed.
+* `batch-<timestamp>.txt` with one line per app: exit code, seconds and the targets that failed. For a run that did not get to the end, the line starts with its status and the reason, or the exit code where there is no reason.
 * `batch-<timestamp>.json` with the same and the run directory of each app.
 
 A single app can also run unattended with `NC_APPSDIAG_AUTO=1`.
