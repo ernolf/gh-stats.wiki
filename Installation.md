@@ -25,7 +25,7 @@ apt-get install -y jq sqlite3 gawk curl
 For a recent [`gh`](https://cli.github.com/) on a server, the ncmake Makefile can install it: fetch its bootstrap stub into any directory, run two targets, and delete the stub again.
 
 ```sh
-curl -fLO https://raw.githubusercontent.com/ernolf/ncmake/main/bootstrap/Makefile && make dev-init && make gh-install
+curl -fLO https://raw.githubusercontent.com/ernolf/ncmake/main/bootstrap/GNUmakefile && make dev-init && make gh-install
 ```
 
 ## Getting the scripts
