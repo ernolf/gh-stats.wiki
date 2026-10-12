@@ -111,9 +111,9 @@ gh-nc-appsdiag -a [-l <file>] [<github-url|owner/repo> [version]] ...
 
 With `-a` nothing is asked: every question takes its offered answer. The newest tag the App Store ships is measured, every target except `help` runs, and the release material and the checkout are removed afterwards. Any number of apps can follow, each optionally with a version, and `-l <file>` reads more from a list, one app per line with an optional version after it, `#` starting a comment. `-l` implies `-a`.
 
-The apps run one after the other, each in a process of its own, so an app that fails does not end the batch; Ctrl-C does. At the end, also after Ctrl-C, the container images the batch pulled are removed, while those that were on the host before it stay. Which container CLI that is follows `RUNTIME` as ncmake does: podman or docker as set, else podman if installed, else docker; `RUNTIME=bare` pulls nothing and removes nothing. The batch summary goes to two files in the log directory:
+The apps run one after the other, each in a process of its own, so an app that fails does not end the batch; Ctrl-C does. Every app runs make with `KEEP=1`, so ncmake's idle clean-up leaves the container images in place from one app to the next. At the end, also after Ctrl-C, `make image-clean OWN=1` removes the images ncmake pulled itself, while those that were on the host before stay. A single app run without `-a` leaves the clean-up to ncmake. The batch summary goes to two files in the log directory:
 
-* `batch-<timestamp>.txt` with one line per app: exit code, seconds and the targets that failed, followed in brackets by the build file make read before the stub and its kind, such as `[Makefile: foreign]`. For a run that did not get to the end, the line starts with its status and the reason, or the exit code where there is no reason. Where images were removed, a last line counts them.
+* `batch-<timestamp>.txt` with one line per app: exit code, seconds and the targets that failed, followed in brackets by the build file make read before the stub and its kind, such as `[Makefile: foreign]`. For a run that did not get to the end, the line starts with its status and the reason, or the exit code where there is no reason. Where images were removed, a last line counts them and names the space freed.
 * `batch-<timestamp>.json` with the same and the run directory of each app.
 
 A single app can also run unattended with `NC_APPSDIAG_AUTO=1`.
@@ -177,7 +177,7 @@ APPLIST_RELEASE_REPOS="nextcloud-releases christianlupus-nextcloud/cookbook-rele
 | `TAG_MENU_MAX` | `12` | how many tags the menu offers |
 | `APPSTORE_URL` | `https://apps.nextcloud.com/api/v1/apps.json` | the App Store catalogue |
 | `APPSTORE_CACHE` | `/var/lib/gh-stats/apps.json` | the local copy of the catalogue |
-| `RUNTIME` | podman, else docker | the container runtime ncmake uses, and whose pulled images a batch removes |
+| `RUNTIME` | podman, else docker | the container runtime ncmake uses |
 | `APPLIST_FILE` | `<base>/apps-all.txt` | `gh-nc-appslist`: the list file |
 | `APPLIST_RELEASE_REPOS` | `nextcloud-releases christianlupus-nextcloud/cookbook-releases` | `gh-nc-appslist`: the release repositories |
 
