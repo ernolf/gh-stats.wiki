@@ -49,6 +49,7 @@ A run goes through these steps:
 | `help` | which targets ncmake offers for this app |
 | `consistency-audit` | whether the files of the app agree with each other, for instance the version in `info.xml` and `package.json`, or the PHP and Node versions named in several places |
 | `reuse` | whether every file carries licence and copyright information, as the [REUSE](https://reuse.software/) specification asks |
+| `changelog-lint` | whether the App Store finds this release in the changelog: `CHANGELOG.md` under exactly that name, a section for the version, translated `CHANGELOG.<code>.md` with a code the store reads |
 | `build` | builds the app with ncmake |
 | `build-audit` | why the bundle is the size it is: what in the bundler config, `package.json` and `src/` costs bytes in the delivered build |
 | `bundle-report` | what a browser downloads when a page of the app opens |
@@ -57,7 +58,7 @@ A run goes through these steps:
 
 In any ncmake checkout, `make help` lists the targets and `make help-<target>` describes one in full.
 
-For `consistency-audit`, `build-audit`, `bundle-report` and `reuse`, the target runs a second time with `ARGS=--json` and the machine-readable result is kept. `build-verify` takes minutes, so it runs only once, with `--json`, and its findings are printed from the JSON.
+For `consistency-audit`, `build-audit`, `bundle-report`, `reuse` and `changelog-lint`, the target runs a second time with `ARGS=--json` and the machine-readable result is kept. `build-verify` takes minutes, so it runs only once, with `--json`, and its findings are printed from the JSON.
 
 The lists can be changed: `NC_APPSDIAG_TARGETS` sets the offered targets and their order, `NC_APPSDIAG_CLEAN_TARGETS` the clean-up ones, `NC_APPSDIAG_TARGETS_ASK` those that need an explicit yes, `NC_APPSDIAG_JSON` and `NC_APPSDIAG_JSON_ONLY` which results are kept as JSON. Release and deploy targets are not offered by default, since they act outside the checkout.
 
@@ -167,10 +168,10 @@ APPLIST_RELEASE_REPOS="nextcloud-releases christianlupus-nextcloud/cookbook-rele
 | `NC_APPSDIAG_DIR` | `~/Projekte/appstorestats` | base directory |
 | `NC_APPSDIAG_CHECKOUTS` | `<base>/checkouts` | where apps are cloned |
 | `NC_APPSDIAG_LOGS` | `<base>/logs` | where results are written |
-| `NC_APPSDIAG_TARGETS` | `help consistency-audit reuse build build-audit bundle-report build-verify dist` | offered targets, in order |
+| `NC_APPSDIAG_TARGETS` | `help consistency-audit reuse changelog-lint build build-audit bundle-report build-verify dist` | offered targets, in order |
 | `NC_APPSDIAG_CLEAN_TARGETS` | `clean dist-clean` | targets offered after the release comparison |
 | `NC_APPSDIAG_TARGETS_ASK` | `help` | targets that need an explicit yes |
-| `NC_APPSDIAG_JSON` | `consistency-audit build-audit bundle-report reuse` | targets whose `--json` result is kept from a second run |
+| `NC_APPSDIAG_JSON` | `consistency-audit build-audit bundle-report reuse changelog-lint` | targets whose `--json` result is kept from a second run |
 | `NC_APPSDIAG_JSON_ONLY` | `build-verify` | targets that run once, with `--json` only |
 | `NC_APPSDIAG_AUTO` | `0` | `1` answers every question with its default |
 | `NC_APPSDIAG_STUB_URL` | the ncmake bootstrap stub on `main` | the stub that goes in as `GNUmakefile` |
