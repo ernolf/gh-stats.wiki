@@ -159,7 +159,7 @@ APPLIST_RELEASE_REPOS="nextcloud-releases christianlupus-nextcloud/cookbook-rele
 
 `gh-nc-appslist` reads the App Store catalogue through the same `APPSTORE_*` variables as [`gh-nc-appstore-targets`](Monitoring-the-App-Store#where-appsjson-comes-from). With the `appdata` source it needs `APPSTORE_APPDATA_FILE`; deriving the path through `APPSTORE_OCC` is not supported here. `APPSTORE_TARGETS` names the `gh-nc-appstore-targets` command, if it is not on the `PATH`.
 
-`gh-nc-appsdiag` itself always reads the catalogue from `APPSTORE_CACHE`, the file the `download` source of `gh-nc-appstore-targets` keeps. On every run it asks the App Store whether the catalogue changed since that copy, a conditional request answered without a body when nothing changed, and keeps the existing copy if the request fails. When the cache path is not writable, it keeps its own copy at `<base>/apps.json`.
+`gh-nc-appsdiag` reads the catalogue through the same `APPSTORE_*` variables and, like `gh-nc-appslist`, never asks the App Store for it, which rate-limits its catalogue strictly. `APPSTORE_SOURCE` picks the copy: `download` reads `APPSTORE_CACHE`, the file `gh-nc-appstore-targets` keeps; `appdata` reads `APPSTORE_APPDATA_FILE`; `ebtb` reads the catalogue `nc-apps` keeps, through its database `APPSTORE_EBTB_DB`. The file is looked up again on every read, so a batch picks up what `nc-apps` refreshes while it runs. Keeping that copy current is up to the source: a batch that runs for many hours with the `ebtb` source wants `nc-apps` run every half hour or hour meanwhile, otherwise a release published during the batch stays unmarked in the tag list.
 
 ## Variables
 
@@ -177,8 +177,10 @@ APPLIST_RELEASE_REPOS="nextcloud-releases christianlupus-nextcloud/cookbook-rele
 | `NC_APPSDIAG_STUB_URL` | the ncmake bootstrap stub on `main` | the stub that goes in as `GNUmakefile` |
 | `NC_APPSDIAG_NCMAKE_REPO` | `https://github.com/ernolf/ncmake.git` | the repository whose main the run is compared with |
 | `TAG_MENU_MAX` | `12` | how many tags the menu offers |
-| `APPSTORE_URL` | `https://apps.nextcloud.com/api/v1/apps.json` | the App Store catalogue |
-| `APPSTORE_CACHE` | `/var/lib/gh-stats/apps.json` | the local copy of the catalogue |
+| `APPSTORE_SOURCE` | `download` | where the catalogue comes from: `download`, `appdata` or `ebtb` |
+| `APPSTORE_CACHE` | `/var/lib/gh-stats/apps.json` | the catalogue of the `download` source |
+| `APPSTORE_APPDATA_FILE` | none | the catalogue of the `appdata` source |
+| `APPSTORE_EBTB_DB` | none | the `nc-apps` database of the `ebtb` source |
 | `RUNTIME` | podman, else docker | the container runtime ncmake uses |
 | `APPLIST_FILE` | `<base>/apps-all.txt` | `gh-nc-appslist`: the list file |
 | `APPLIST_RELEASE_REPOS` | `nextcloud-releases christianlupus-nextcloud/cookbook-releases` | `gh-nc-appslist`: the release repositories |
