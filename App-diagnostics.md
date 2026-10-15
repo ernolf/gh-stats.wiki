@@ -54,11 +54,12 @@ A run goes through these steps:
 | `build-audit` | why the bundle is the size it is: what in the bundler config, `package.json` and `src/` costs bytes in the delivered build |
 | `bundle-report` | what a browser downloads when a page of the app opens |
 | `build-verify` | whether the build output in the checkout comes from the source beside it; it builds the app twice in a scratch tree and compares |
+| `php-compat` | whether the dependencies and the shipped PHP files work on the PHP floor of the app and on the newest PHP its highest declared server runs on, each checked in its own container |
 | `dist` | stages the file set that would ship under `build/stage/<app_id>/` and packs it into a tarball |
 
 In any ncmake checkout, `make help` lists the targets and `make help-<target>` describes one in full.
 
-For `consistency-audit`, `build-audit`, `bundle-report`, `reuse` and `changelog-lint`, the target runs a second time with `ARGS=--json` and the machine-readable result is kept. `build-verify` takes minutes, so it runs only once, with `--json`, and its findings are printed from the JSON. When `build` ran before it in the same run and exited 0, it also gets `--fresh`: from the files alone it cannot tell an ignored output that `make build` just wrote from a stale one.
+For `consistency-audit`, `build-audit`, `bundle-report`, `reuse` and `changelog-lint`, the target runs a second time with `ARGS=--json` and the machine-readable result is kept. `build-verify` builds the app twice and `php-compat` runs a container for every PHP version it checks, so they run only once, with `--json`, and their findings are printed from the JSON. When `build` ran before `build-verify` in the same run and exited 0, `build-verify` also gets `--fresh`: from the files alone it cannot tell an ignored output that `make build` just wrote from a stale one.
 
 The lists can be changed: `NC_APPSDIAG_TARGETS` sets the offered targets and their order, `NC_APPSDIAG_CLEAN_TARGETS` the clean-up ones, `NC_APPSDIAG_TARGETS_ASK` those that need an explicit yes, `NC_APPSDIAG_JSON` and `NC_APPSDIAG_JSON_ONLY` which results are kept as JSON. Release and deploy targets are not offered by default, since they act outside the checkout.
 
@@ -168,11 +169,11 @@ APPLIST_RELEASE_REPOS="nextcloud-releases christianlupus-nextcloud/cookbook-rele
 | `NC_APPSDIAG_DIR` | `~/Projekte/appstorestats` | base directory |
 | `NC_APPSDIAG_CHECKOUTS` | `<base>/checkouts` | where apps are cloned |
 | `NC_APPSDIAG_LOGS` | `<base>/logs` | where results are written |
-| `NC_APPSDIAG_TARGETS` | `help consistency-audit reuse changelog-lint build build-audit bundle-report build-verify dist` | offered targets, in order |
+| `NC_APPSDIAG_TARGETS` | `help consistency-audit reuse changelog-lint build build-audit bundle-report build-verify php-compat dist` | offered targets, in order |
 | `NC_APPSDIAG_CLEAN_TARGETS` | `clean dist-clean` | targets offered after the release comparison |
 | `NC_APPSDIAG_TARGETS_ASK` | `help` | targets that need an explicit yes |
 | `NC_APPSDIAG_JSON` | `consistency-audit build-audit bundle-report reuse changelog-lint` | targets whose `--json` result is kept from a second run |
-| `NC_APPSDIAG_JSON_ONLY` | `build-verify` | targets that run once, with `--json` only |
+| `NC_APPSDIAG_JSON_ONLY` | `build-verify php-compat` | targets that run once, with `--json` only |
 | `NC_APPSDIAG_AUTO` | `0` | `1` answers every question with its default |
 | `NC_APPSDIAG_STUB_URL` | the ncmake bootstrap stub on `main` | the stub that goes in as `GNUmakefile` |
 | `NC_APPSDIAG_NCMAKE_REPO` | `https://github.com/ernolf/ncmake.git` | the repository whose main the run is compared with |
