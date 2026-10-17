@@ -41,8 +41,10 @@ sudo chmod 0755 /usr/local/bin/gh-release-sampler /usr/local/bin/gh-stats
 Add `gh-nc-appstore-targets`, `gh-nc-appslist` or `gh-nc-appsdiag` to the loop when you use them. Alternatively clone the repository and install from the tree:
 
 ```sh
-git clone https://github.com/ernolf/gh-stats.git && sudo install -m 0755 gh-stats/bin/* /usr/local/bin/
+git clone https://github.com/ernolf/gh-stats.git && cd gh-stats && sudo make install
 ```
+
+`make install` copies every tool in `bin/` to `/usr/local/bin/` with mode 0755. The repository's Makefile is the [ncmake](https://github.com/ernolf/ncmake) bootstrap stub, which fetches ncmake from GitHub on its first call.
 
 `etc/` in the repository holds a sample of both configuration files, [`targets.sample.json`](https://github.com/ernolf/gh-stats/blob/main/etc/targets.sample.json) and [`gh-stats.env.sample`](https://github.com/ernolf/gh-stats/blob/main/etc/gh-stats.env.sample). Both are described in [[Configuration]].
 
