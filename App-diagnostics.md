@@ -16,7 +16,7 @@ Both tools work in one base directory, by default `~/Projekte/appstorestats`:
 
 | Path | Holds | Variable |
 |---|---|---|
-| `<base>/checkouts/<repo>/` | the clone of the app under test, a throwaway | `NC_APPSDIAG_CHECKOUTS` |
+| `<base>/checkouts/<repo>/` | the clone of the app under test, a throwaway; `<repo>@<dir>/` for an app [below the root](#apps-below-the-repository-root) | `NC_APPSDIAG_CHECKOUTS` |
 | `<base>/logs/` | the results, which outlive the checkouts | `NC_APPSDIAG_LOGS` |
 | `<base>/apps-all.txt` | the list written by `gh-nc-appslist` | `APPLIST_FILE` |
 
@@ -25,7 +25,7 @@ Both tools work in one base directory, by default `~/Projekte/appstorestats`:
 ## Diagnosing one app
 
 ```
-gh-nc-appsdiag <github-url|owner/repo> [version]
+gh-nc-appsdiag <github-url|owner/repo>[:<dir>] [version]
 ```
 
 `https://github.com/nextcloud/calendar`, `git@github.com:nextcloud/calendar.git` and `nextcloud/calendar` all name the same app. Without a version, the tool asks along the way; with one, it measures exactly that release.
@@ -86,6 +86,18 @@ and a **class**, which separates what every comparison shows from what this app 
 
 The console lists the `content` differences in full and counts the rest; the files below carry every entry. The tarball and the unpacked tree are tens of megabytes and can be fetched again, so they are offered for removal afterwards, while the diff files stay.
 
+### Apps below the repository root
+
+Some repositories keep their app in a subdirectory, or several apps side by side. When the checkout has no `appinfo/info.xml` at its root, the tool looks for the apps below it, at any depth: every tracked `appinfo/info.xml` that declares a `<nextcloud>` dependency is one, so an ownCloud variant of the same app beside it is not. The run that found them measures nothing itself. Each app is measured in a run of its own, one after the other, as `<owner>/<repo>:<dir>` with the version given for the repository. Each of these runs clones the first checkout locally instead of GitHub again, into `<checkouts>/<repo>@<dir>/` with every `/` in `<dir>` turned into `-`, so one app's build never meets another's. Ctrl-C ends the remaining apps too; otherwise the exit code is that of the last app that failed.
+
+`:<dir>` after the repository measures one of those apps directly, with the directory relative to the repository root:
+
+```
+gh-nc-appsdiag owner/repo:path/to/app 1.2.0
+```
+
+A run ends when that directory has no `appinfo/info.xml`. The tag is the repository's; the version, the App Store release and the results are the app's. Where the GitHub release of the tag carries a tarball for each app, the [comparison](#the-release-comparison) takes the one whose name contains the app id.
+
 ## Results
 
 Each run writes one directory:
@@ -102,21 +114,21 @@ Each run writes one directory:
     release/diff.json   the same, with tarball, signature and counts
 ```
 
-Two versions of an app never share a directory, and a version measured twice gets two timestamps side by side, so an older release can be measured later without touching what a newer one wrote.
+For an app below the repository root, its app id comes between repository and version: `<logs>/<owner>/<repo>/<app-id>/<version>/<timestamp>/`. Two versions of an app never share a directory, and a version measured twice gets two timestamps side by side, so an older release can be measured later without touching what a newer one wrote.
 
-`summary.json` is the file to build on. It names the app, app id, version and requested version, the commit and tag measured, the ncmake ref (null where the files that ran differ from main), the head of main, the paths that differ and the stub URL, the host (name, CPU model, CPU count, memory), the inventory, every target with exit code and seconds, the result files, and the release comparison with its counts. In the inventory, `build_file` names the file make read in the app as it came, before the stub went in, and its kind: `ncmake-stub` for a short file that names ncmake, `ncmake-copy` for a long one, a committed copy of the ncmake core, and `foreign` for any other. It is null for an app without a build file. Its `status` is `completed` for a run that got to the end, `stopped` for one that was declined before the stub went in, and `aborted` for one that ended early otherwise. `reason` holds the error message an aborted run ended with, and is null where there is none. A run that ends before the inventory has read the version still gets its directory, named after the requested version or `unversioned`, and an aborted run offers its checkout for removal like a finished one.
+`summary.json` is the file to build on. It names the app, the directory of an app below the root in `subdir` (null for one at the root), app id, version and requested version, the commit and tag measured, the ncmake ref (null where the files that ran differ from main), the head of main, the paths that differ and the stub URL, the host (name, CPU model, CPU count, memory), the inventory, every target with exit code and seconds, the result files, and the release comparison with its counts. In the inventory, `build_file` names the file make read in the app as it came, before the stub went in, and its kind: `ncmake-stub` for a short file that names ncmake, `ncmake-copy` for a long one, a committed copy of the ncmake core, and `foreign` for any other. It is null for an app without a build file. Its `status` is `completed` for a run that got to the end, `stopped` for one that was declined before the stub went in, and `aborted` for one that ended early otherwise. `reason` holds the error message an aborted run ended with, and is null where there is none. A run that ends before the inventory has read the version still gets its directory, named after the requested version or `unversioned`, and an aborted run offers its checkout for removal like a finished one.
 
 ## Batch runs
 
 ```
-gh-nc-appsdiag -a [-l <file>] [<github-url|owner/repo> [version]] ...
+gh-nc-appsdiag -a [-l <file>] [<github-url|owner/repo>[:<dir>] [version]] ...
 ```
 
 With `-a` nothing is asked: every question takes its offered answer. The newest tag the App Store ships is measured, every target except `help` runs, and the release material and the checkout are removed afterwards. Any number of apps can follow, each optionally with a version, and `-l <file>` reads more from a list, one app per line with an optional version after it, `#` starting a comment. `-l` implies `-a`.
 
 The apps run one after the other, each in a process of its own, so an app that fails does not end the batch; Ctrl-C does. Every app runs make with `KEEP=1`, so ncmake's idle clean-up leaves the container images in place from one app to the next. At the end, also after Ctrl-C, `make image-clean OWN=1` removes the images ncmake pulled itself, while those that were on the host before stay. A single app run without `-a` leaves the clean-up to ncmake. The batch summary goes to two files in the log directory:
 
-* `batch-<timestamp>.txt` with one line per app: exit code, seconds and the targets that failed, followed in brackets by the build file make read before the stub and its kind, such as `[Makefile: foreign]`. For a run that did not get to the end, the line starts with its status and the reason, or the exit code where there is no reason. Where images were removed, a last line counts them and names the space freed.
+* `batch-<timestamp>.txt` with one line per app, and for a repository with its apps below the root one line for each, named `<owner>/<repo>:<dir>`: exit code, seconds and the targets that failed, followed in brackets by the build file make read before the stub and its kind, such as `[Makefile: foreign]`. For a run that did not get to the end, the line starts with its status and the reason, or the exit code where there is no reason. Where images were removed, a last line counts them and names the space freed.
 * `batch-<timestamp>.json` with the same and the run directory of each app.
 
 A single app can also run unattended with `NC_APPSDIAG_AUTO=1`.
