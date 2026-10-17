@@ -11,10 +11,10 @@ PATH=/usr/local/bin:/usr/bin:/bin
 # GH_TOKEN=ghp_xxxxxxxx   # only if gh is not logged in for this user
 
 # every 30 minutes, as root, never two runs at once
-5,35 * * * * root flock -n /run/lock/gh-release-sampler.lock /usr/local/bin/gh-release-sampler >/dev/null 2>&1
+5,35 * * * * root flock -n /run/lock/gh-release-sampler.lock -c '/usr/local/bin/gh-release-sampler 2>&1 | logger -t gh-release-sampler'
 ```
 
-`flock -n` skips a run while the previous one still holds the lock. The sampler takes no lock of its own, and two overlapping runs would spend the API budget twice and contend for the same database.
+The sampler reports a run it skips and the requests that failed; `logger` puts that into the journal, where `journalctl -t gh-release-sampler -n 30 -f` shows the latest. `flock -n` skips a run while the previous one still holds the lock. The sampler takes no lock of its own, and two overlapping runs would spend the API budget twice and contend for the same database.
 
 For download counters, **half-hourly or hourly is plenty**. The values move slowly and what you chart is a rate, not a live number. Below 15 minutes the extra resolution rarely shows anything the coarser data would not, while the API cost per hour rises in proportion.
 
@@ -46,7 +46,7 @@ The absolute path in the job line only lets cron start the script. The commands 
 
 An authenticated account may make **5000 REST API requests per hour**. The budget belongs to the account, not to a token: the sampler, `gh` on your desktop and any other tool logged in as the same account all draw from it.
 
-What a run spends:
+Every request is conditional: the sampler sends along the ETag of the last answer to the same request, and GitHub answers a release list or a repository that has not changed since with `304 Not Modified`. A 304 does not count against the budget. What a run spends at most, on its first run or when everything changed:
 
 | Per | Requests |
 |---|---|
@@ -54,7 +54,9 @@ What a run spends:
 | repository, stars, forks and watchers | one |
 | bare owner in the target list | the listing of its repositories |
 
-So a run costs a little over **two requests per repository**. A few hundred repositories, as the whole Nextcloud App Store yields, come to over a thousand requests per run: two runs per hour are fine, four already use most of the budget, and anything else you do with the same account in that hour has to fit into the rest.
+So a run costs at most a little over **two requests per repository**. A few hundred repositories, as the whole Nextcloud App Store yields, come to over a thousand. What it actually costs is one request for every release list and every repository whose download counts, releases or popularity changed since the last run.
+
+Before it starts, the sampler reads the budget and compares it with that most: two requests per repository and one for every further release page the last run saw. With less left, it reports `skipped: <n> API requests left, the run needs up to <m>; the budget resets at <HH:MM> UTC`, exits 0 and records no run.
 
 The current state of the budget is one call away, and that call is free:
 
@@ -65,4 +67,4 @@ gh api rate_limit --jq '.resources.core | "\(.remaining)/\(.limit), reset \(.res
 The hour is not a clock hour. It starts with the first request after the previous window ran out, and `reset` says when the current one ends.
 
 > [!WARNING]
-> **An exhausted budget leaves gaps that look like quiet hours.** When the budget runs out during a run, every remaining request fails, and the sampler currently skips those repositories without a message. The run itself is still recorded. Because a missing sample means "unchanged" in the [[Data model]], those repositories read as having had no downloads until their next successful sample. Nothing is lost, since the counter is cumulative and the next sample catches up, but those downloads land in a later time bucket.
+> **A budget that runs out during a run leaves gaps that look like quiet hours.** That happens when something else spends from the same account while the sampler runs. Every remaining request fails; the sampler lists the failed requests at the end, the first 20 with path and HTTP status, and exits 1. The run itself is still recorded. Because a missing sample means "unchanged" in the [[Data model]], those repositories read as having had no downloads until their next successful sample. Nothing is lost, since the counter is cumulative and the next sample catches up, but those downloads land in a later time bucket.

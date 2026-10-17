@@ -1,6 +1,6 @@
 # Data model
 
-Everything the sampler collects lives in one SQLite file, by default `/var/lib/gh-stats/downloads.sqlite`. The sampler creates the tables on its first run and only ever adds rows. All timestamps are Unix epoch seconds, UTC.
+Everything the sampler collects lives in one SQLite file, by default `/var/lib/gh-stats/downloads.sqlite`. The sampler creates the tables on its first run and, apart from `etags`, only ever adds rows. All timestamps are Unix epoch seconds, UTC.
 
 ## Tables
 
@@ -9,14 +9,18 @@ samples(ts, owner, repo, tag, asset, downloads)       -- change-only download co
 releases(owner, repo, tag, published, prerelease, major)
 runs(ts)                                              -- one row per sampler run
 repo_stats(ts, owner, repo, stars, forks, watchers)   -- change-only repository popularity
+etags(path, etag, next)                               -- the last answer per API request
 ```
 
 | Table | One row per | Written |
 |---|---|---|
 | `samples` | asset and change | when an asset's `download_count` differs from its last stored value |
 | `releases` | release | once, the first time the release is seen |
-| `runs` | sampler run | on every run, whether anything changed or not |
+| `runs` | sampler run | on every run, whether anything changed or not; a run skipped for lack of budget leaves none |
 | `repo_stats` | repository and change | when stars, forks or watchers differ from the last stored values |
+| `etags` | API request | replaced whenever a request gets a full answer |
+
+`etags` is bookkeeping, not data. Per request path it keeps the ETag of the last full answer and whether that answer linked a next page. The next run sends the ETag along, and an answer of `304 Not Modified`, which carries neither body nor page links, takes the page flag from here. The table is written in the same transaction as the samples, so a run that does not commit asks again. Emptying it makes the next run cost as much as a first one, nothing else.
 
 ## The change-only series
 
@@ -27,7 +31,7 @@ Together this means: a missing sample between two runs stands for **"unchanged"*
 The interval values in [[Querying]] follow directly: the downloads between `A` and `B` are `value(B) - value(A)`, where an asset that did not exist at `A` starts from 0.
 
 > [!WARNING]
-> "Unchanged" is only true if the sampler actually got an answer. When a request fails, for example because the [API budget](Scheduling#the-api-budget) is exhausted, the run is still recorded but the repository has no new sample, and it reads as unchanged for that time. The counter is cumulative, so the next successful sample catches up and the total stays right, but those downloads appear later in the series than they happened.
+> "Unchanged" is only true if the sampler actually got an answer. When a request fails, for example because the [API budget](Scheduling#the-api-budget) is exhausted, the run is still recorded but the repository has no new sample, and it reads as unchanged for that time. The sampler lists such requests at the end of the run and exits 1. The counter is cumulative, so the next successful sample catches up and the total stays right, but those downloads appear later in the series than they happened.
 
 ## Releases and tags
 

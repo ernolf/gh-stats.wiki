@@ -2,13 +2,13 @@
 
 ## A target is gone or was renamed
 
-Nothing breaks. A repository that was deleted or made private returns no data; the sampler skips it and carries on with the rest. Its rows already in the database stay, and since no new sample arrives, its last value carries on unchanged in every query.
+Nothing breaks. A repository that was deleted or made private answers 404; the sampler carries on with the rest. An explicit `owner/repo` entry for it is listed among the failed requests at the end of every run, and the run exits 1, until the entry goes from the list. Under a bare owner it simply drops out of the listing. Its rows already in the database stay, and since no new sample arrives, its last value carries on unchanged in every query.
 
 The sampler stores every repository under the name the target list gives it. When a repository is renamed, update its explicit `owner/repo` entry; the new name then starts a series of its own. A bare owner is listed afresh on every run and picks up the new name by itself, again as a new series.
 
 ## The numbers show a gap, then a jump
 
-The most likely cause is an exhausted API budget. When the account's 5000 requests per hour run out during a run, the remaining repositories get no answer and read as unchanged until their next successful sample, which then carries the whole difference. Check the budget:
+The most likely cause is the API budget. A run that the remaining budget does not cover is skipped and reports `skipped: ...`; a budget that runs out during a run leaves the remaining repositories without an answer, and the run lists them at the end. Either way they read as unchanged until their next successful sample, which then carries the whole difference. The sampler's output, in the journal with the cron job from [[Scheduling]], shows which happened. Check the budget:
 
 ```sh
 gh api rate_limit --jq '.resources.core | "\(.remaining)/\(.limit), reset \(.reset | todate)"'
