@@ -60,12 +60,14 @@ To keep the file somewhere else, point `GH_STATS_ENV` at it.
 |---|---|---|---|
 | `GH_STATS_CONFIG` | `/etc/gh-stats/targets.json` | sampler | the main target list |
 | `GH_STATS_TARGETS_DIR` | `/etc/gh-stats/targets.d` | sampler | the drop-in directory |
-| `GH_STATS_DIR` | `/var/lib/gh-stats` | sampler | state directory, created if missing |
-| `GH_STATS_DB` | `${GH_STATS_DIR}/downloads.sqlite` in the sampler, `/var/lib/gh-stats/downloads.sqlite` in `gh-stats` | sampler, `gh-stats` | the database |
+| `GH_STATS_DIR` | `/var/lib/gh-stats` | sampler, `gh-stats-prune` | state directory; the sampler creates it if missing |
+| `GH_STATS_DB` | `${GH_STATS_DIR}/downloads.sqlite` in the sampler and `gh-stats-prune`, `/var/lib/gh-stats/downloads.sqlite` in `gh-stats` | sampler, `gh-stats`, `gh-stats-prune` | the database |
 | `GH_BIN` | `/usr/bin/gh` | sampler, `gh-nc-appsdiag` | the `gh` binary |
-| `SQLITE_BIN` | `/usr/bin/sqlite3` | sampler, `gh-stats`, `gh-nc-appstore-targets`, `gh-nc-appslist` | the `sqlite3` binary |
+| `SQLITE_BIN` | `/usr/bin/sqlite3` | sampler, `gh-stats`, `gh-stats-prune`, `gh-nc-appstore-targets`, `gh-nc-appslist` | the `sqlite3` binary |
 | `GH_STATS_CACHE_TTL` | `900` | `gh-stats` | lifetime of a cached `--table` or `--plot` result, in seconds |
 | `GH_STATS_PLOT_HEIGHT` | `16` | `gh-stats` | chart height in rows |
+| `GH_STATS_PRUNE_HOURLY_DAYS` | `35` | `gh-stats-prune` | days that keep one value per hour, see [thinning](Data-model#thinning-the-database) |
+| `GH_STATS_PRUNE_DAILY_DAYS` | `0` | `gh-stats-prune` | age in days beyond which one value per week stays; `0` keeps one per day without end |
 
 > [!NOTE]
 > `gh-stats` does not derive the database path from `GH_STATS_DIR`. When you move the state directory, set `GH_STATS_DB` as well, best in `gh-stats.env`, so the sampler and the query tool keep reading the same file.

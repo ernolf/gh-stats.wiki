@@ -10,6 +10,7 @@ All tools assume a **Linux** host: they rely on GNU coreutils (`date -d`, `env -
 |---|---|
 | `gh-release-sampler` | `bash`, [`gh`](#installing-gh) (authenticated, see below), `jq`, `sqlite3` |
 | `gh-stats` | `bash`, `sqlite3`, `gawk` for `--plot` |
+| `gh-stats-prune` | `bash`, `sqlite3` 3.27 or later for `-o` |
 | `gh-nc-appstore-targets` | `bash`, `jq`, `curl` for the `download` source, `sqlite3` for the `ebtb` source |
 | `gh-nc-appslist` | `bash`, `jq`, `gh-nc-appstore-targets` |
 | `gh-nc-appsdiag` | `bash`, `git`, `curl`, `jq`, `gh`, `make`, `rsync`, plus what [ncmake](https://github.com/ernolf/ncmake) needs to build an app: a container runtime (podman or docker), or `composer` and `npm` on the `PATH` with `RUNTIME=bare` |
@@ -38,7 +39,7 @@ for t in gh-release-sampler gh-stats; do sudo curl -fL "$R/$t" -o "/usr/local/bi
 sudo chmod 0755 /usr/local/bin/gh-release-sampler /usr/local/bin/gh-stats
 ```
 
-Add `gh-nc-appstore-targets`, `gh-nc-appslist` or `gh-nc-appsdiag` to the loop when you use them. Alternatively clone the repository and install from the tree:
+Add `gh-stats-prune`, `gh-nc-appstore-targets`, `gh-nc-appslist` or `gh-nc-appsdiag` to the loop when you use them. Alternatively clone the repository and install from the tree:
 
 ```sh
 git clone https://github.com/ernolf/gh-stats.git && cd gh-stats && sudo make install
@@ -71,7 +72,7 @@ Instead of logging in, `GH_TOKEN=ghp_xxxxxxxx` can be set in the environment the
 | `/etc/gh-stats/targets.json` | you | the hand-curated target list |
 | `/etc/gh-stats/targets.d/*.json` | you, `gh-nc-appstore-targets` | further target lists, merged with the main one |
 | `/etc/gh-stats/gh-stats.env` | you | optional site config for all tools |
-| `/var/lib/gh-stats/downloads.sqlite` | `gh-release-sampler` | the time series |
+| `/var/lib/gh-stats/downloads.sqlite` | `gh-release-sampler`, `gh-stats-prune` | the time series |
 | `/var/lib/gh-stats/apps.json` | `gh-nc-appstore-targets` | the cached App Store catalogue, with its ETag beside it |
 | `${TMPDIR:-/tmp}/gh-stats-cache-<uid>/` | `gh-stats` | snapshots and cached results of `--table` and `--plot` |
 

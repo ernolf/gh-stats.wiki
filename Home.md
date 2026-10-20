@@ -16,6 +16,7 @@ Its main use case is the Nextcloud App Store, where most apps publish their rele
 |---|---|
 | `gh-release-sampler` | Runs from cron and records the download count of every release asset of the configured owners and repositories. It writes a row only when a value changed, so the database stays small at any sampling rate. Also records stars, forks and watchers. |
 | `gh-stats` | Queries the series: current totals, deltas over any interval, hourly rates, as a table, a time series or a column chart. |
+| `gh-stats-prune` | Thins the database to one value per hour for recent weeks and one per day before that, without changing any value at an hour or day end. |
 | `gh-nc-appstore-targets` | Builds the sampler's target list from the Nextcloud App Store catalogue. |
 | `gh-nc-appsdiag` | Diagnoses a Nextcloud app release with the [ncmake](https://github.com/ernolf/ncmake) analysers and compares what its build stages with the tarball the App Store ships. One app at a time or a whole list unattended. |
 | `gh-nc-appslist` | Writes the app list that `gh-nc-appsdiag` runs through, from the App Store catalogue. |
@@ -38,7 +39,7 @@ Sampling and querying are separate on purpose. Whatever was never sampled cannot
 
 | Page | What it answers |
 |---|---|
-| **[[Data model]]** | The database tables, how the change-only series works, what a delta means, and how to run your own SQL safely |
+| **[[Data model]]** | The database tables, how the change-only series works and how it is thinned, what a delta means, and how to run your own SQL safely |
 | **[[Troubleshooting]]** | Missing targets, an exhausted API budget, and the kernel modules a sampler run can expose |
 
 ## 🤝 Getting help
