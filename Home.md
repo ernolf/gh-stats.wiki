@@ -40,6 +40,7 @@ Sampling and querying are separate on purpose. Whatever was never sampled cannot
 
 | Page | What it answers |
 |---|---|
+| **[[Architecture]]** | How the sampler, the measurement and the site run on GitHub Actions and Pages, where their data lives, and the limits behind the design |
 | **[[Data model]]** | The database tables, how the change-only series works and how it is thinned, what a delta means, and how to run your own SQL safely |
 | **[[Troubleshooting]]** | Missing targets, an exhausted API budget, and the kernel modules a sampler run can expose |
 

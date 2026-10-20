@@ -7,6 +7,7 @@
 - [[Installation]]
 - [[Configuration]]
 - [[Scheduling]]
+- [[Architecture]]
 
 **Collecting**
 
