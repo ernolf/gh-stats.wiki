@@ -4,7 +4,7 @@ The site at [ernolf.github.io/gh-stats](https://ernolf.github.io/gh-stats/) show
 
 ## The start page
 
-One row per **project**: the repositories that publish one app or one piece of software. Two repositories belong to one project when the App Store catalogue lists both for the same app, or when they share a name and their owners are listed together for one app elsewhere in the catalogue, which also covers projects that are no App Store app. The row names the apps of the project and links all of its repositories, and the figures of a release add up the assets of all of them.
+One row per **project**: the repositories that publish one app or one piece of software. Two repositories belong to one project when the App Store catalogue lists both for the same app, or when they share a name and their owners are listed together for one app elsewhere in the catalogue, which also covers projects that are no App Store app. The row names the apps of the project, each linked to [its page](#the-app-page), and links all of its repositories, and the figures of a release add up the assets of all of them.
 
 A project has one **release line** per major.minor version. The row shows the newest line, and **older lines** folds out the others below it. Each line shows its newest release: the highest version that is neither flagged as a pre-release on GitHub nor named like one (`-dev`, `-rc`, `-beta`, `-alpha`, `-nightly`, `-pre`, `-snapshot`, as `gh-stats --stable=strict` decides). Within a line, a release with counted assets goes before a newer one without, and a line without any counted assets is left out unless no line of its project has any. **Nextcloud** gives the Nextcloud versions the catalogue lists for that release; it stays empty for a release the catalogue does not know.
 
@@ -23,13 +23,31 @@ A click on the count opens a row below with one block per measured app, so a rep
 * the counts of the [release comparison](App-diagnostics#the-release-comparison) by kind and class, and whether the tarball is signed,
 * a link to the run directory, which holds every [result](App-diagnostics#results) of the run.
 
+## The app page
+
+Every app of the App Store catalogue has a page of its own at `#app/<app id>`, for example [`#app/files_sharing_raw`](https://ernolf.github.io/gh-stats/#app/files_sharing_raw). It opens without loading the database again, and **All apps** or the back button of the browser returns to the start page with the same rows ticked and at the same scroll position.
+
+The page shows what the App Store shows of the app, read from the catalogue the site was built with:
+
+* name, summary and description in the first language of the browser the app has, else in English,
+* a link to the app in the App Store, and the website, issue tracker, discussion and documentation links the app gives,
+* the categories, the authors with their homepage, the rating overall and of recent ratings with the number of ratings, and when the app was added and last changed,
+* the screenshots,
+* every release in the catalogue with its date, whether it is a nightly, its Nextcloud and PHP range, the databases and PHP extensions it requires, its licences, and its [Checks](#the-start-page) as on the start page.
+
+The description is Markdown with HTML allowed. It is rendered with [marked](https://github.com/markedjs/marked) and sanitised with [DOMPurify](https://github.com/cure53/DOMPurify), which keeps text, structure, links and images and drops every style, class, id and element that loads anything by itself.
+
+Images in the description and the screenshots stay placeholders until **Load images** is clicked, which loads all images of the page at once, without a referrer: loading an image tells its host the address of the visitor. The catalogue lists the screenshots through the image proxy of the App Store; the page loads them from the URL the author gave, which the proxy URL holds, so the browser never contacts the App Store.
+
+Below follow the downloads: the release lines of the app's project with the figures and checks of the start page, and the charts for these lines. The charts are the ones of the start page, which get back the rows ticked there when the app page closes. An app whose releases are not downloaded from GitHub has no downloads on its page.
+
 ## How the site is built
 
 The workflow `.github/workflows/site.yml` builds the site and deploys it to GitHub Pages. The sampler workflow dispatches it after every upload of its database; **Run workflow** starts it by hand. A new measurement shows on the site with the next build. A build
 
 1. downloads the sampler database from the release `sampler-db` and the App Store catalogue from the release `catalogue`, and checks out the JSON results of the measurements from the branch `data`, without `reuse.json`, which lists every file of a checkout and is by far the largest,
 2. builds the site database with `gh-stats-site-db` (see below),
-3. adds sql.js from its npm tarball, pinned to one version and checked against the integrity hash the npm registry lists for it, so visitors load nothing from a third-party host,
+3. adds the libraries the pages use, sql.js, uPlot, marked and DOMPurify, each from its npm tarball, pinned to one version and checked against the integrity hash the npm registry lists for it, so visitors load nothing from a third-party host,
 4. deploys the pages under `site/` together with the database as a Pages artifact.
 
 Nothing of it is committed, so the git history does not grow with every build.
@@ -61,5 +79,8 @@ Writes the database the site serves to `<file>`, which must not exist yet. It re
 | `measurements` | the newest run of every measured app version, from its `summary.json`: run directory, owner, repository, subdirectory, app id, version, tag, status and reason, the tarball, whether it is signed, and the counts of the release comparison |
 | `targets` | the make targets of each run with exit code, why a result was skipped, and whether the target left a JSON result |
 | `findings` | the findings of the analysers of each run with level, id and text, and one finding of its own for an incomplete run, a failed target, a skipped result and the REUSE lint |
+| `app_details` | what the [app page](#the-app-page) shows of every app in the catalogue: categories, authors with name and homepage but without mail address, the links, the ratings with their counts, when it was added and last changed, and the screenshots with the URL the author gave instead of the proxy URL |
+| `app_texts` | name, summary and description of every app per language |
+| `app_releases` | every release of every app in the catalogue: version, date, whether it is a nightly, licences, Nextcloud and PHP range, and the databases and PHP extensions with the versions it requires |
 
 The figures in `summary` refer to the last sampler run of the database, `max(ts)` of `runs`. The [[Data model]] describes the tables the copy keeps from the sampler.
