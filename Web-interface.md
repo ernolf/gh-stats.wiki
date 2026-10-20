@@ -4,11 +4,15 @@ The site at [ernolf.github.io/gh-stats](https://ernolf.github.io/gh-stats/) show
 
 ## The start page
 
-One row per repository, for its **newest release**: the highest version that is neither flagged as a pre-release on GitHub nor named like one (`-dev`, `-rc`, `-beta`, `-alpha`, `-nightly`, `-pre`, `-snapshot`, as `gh-stats --stable=strict` decides). The columns are its downloads in total and in the last day, 7 days and 30 days. A period stays empty when the release is younger than it, or when the repository was not sampled yet at its start, since the whole total would otherwise count as new.
+One row per **project**: the repositories that publish one app or one piece of software. Two repositories belong to one project when the App Store catalogue lists both for the same app, or when they share a name and their owners are listed together for one app elsewhere in the catalogue, which also covers projects that are no App Store app. The row names the apps of the project and links all of its repositories, and the figures of a release add up the assets of all of them.
+
+A project has one **release line** per major.minor version. The row shows the newest line, and **older lines** folds out the others below it. Each line shows its newest release: the highest version that is neither flagged as a pre-release on GitHub nor named like one (`-dev`, `-rc`, `-beta`, `-alpha`, `-nightly`, `-pre`, `-snapshot`, as `gh-stats --stable=strict` decides). Within a line, a release with counted assets goes before a newer one without, and a line without any counted assets is left out unless no line of its project has any. **Nextcloud** gives the Nextcloud versions the catalogue lists for that release; it stays empty for a release the catalogue does not know.
+
+The columns are the downloads in total and in the last day, 7 days and 30 days. A period stays empty when the release is younger than it, or when a repository with assets of the release was not sampled yet at its start, since the whole total would otherwise count as new.
 
 Downloads are the summed counters of the assets `gh-stats` counts by default: `zip`, `tar.bz2`, `tar.gz`, `tar.xz` and `tgz`.
 
-The columns sort on a click, and the filter narrows the rows by app name, owner or repository. **Compare with** adds a row below for any other release of the same repository, with the same figures computed in the browser. No fixed rule picks the release worth comparing to: sometimes it is the previous one, sometimes the newest release of an older stable line, and sometimes the previous release says nothing because the newest replaced it after a few hours.
+The columns sort the projects on a click, each with its lines, and the filter narrows them by app name, owner or repository. **Compare with** adds a row below a line for any other release of the same project, with the same figures computed in the browser; the drop-down groups the releases by line, the row's own line first. No fixed rule picks the release worth comparing to: sometimes it is the previous one, sometimes the newest release of an older line, and sometimes the previous release says nothing because the newest replaced it after a few hours.
 
 ## How the site is built
 
@@ -35,13 +39,15 @@ Pages compresses every file with gzip when the browser accepts it, binary files 
 gh-stats-site-db -o <file>
 ```
 
-Writes the database the site serves to `<file>`, which must not exist yet. It reads the sampler database (`GH_STATS_DB`) and the App Store catalogue (`APPSTORE_CACHE`) and changes neither. The copy is written without a journal and vacuumed, drops the table `etags`, which only the sampler needs, and adds what the browser cannot derive cheaply:
+Writes the database the site serves to `<file>`, which must not exist yet. It reads the sampler database (`GH_STATS_DB`) and the App Store catalogue (`APPSTORE_CACHE`) and changes neither. The copy is written without a journal and vacuumed, drops the table `etags`, which only the sampler needs, keeps only the spelling sampled first of a repository the sampler lists in two spellings, as GitHub does not tell them apart, and adds what the browser cannot derive cheaply:
 
 | Table or column | Holds |
 |---|---|
 | `apps` | app id, name, owner and repository of every App Store app whose releases are downloaded from GitHub |
+| `platforms` | the Nextcloud version range the catalogue lists for every release it downloads from GitHub |
 | `releases.vkey` | the version sort key of `gh-stats`: the version from the first digit of the tag, without a suffix, its first four components zero-padded |
 | `releases.pre_tag` | 1 when the tag is named like a pre-release |
-| `summary` | one row per repository with its newest release and the figures of the start page: `total`, `d1`, `d7`, `d30` |
+| `projects` | the project every repository belongs to and when its sampling began |
+| `summary` | one row per project and release line with its newest release, its Nextcloud range and the figures of the start page: `total`, `d1`, `d7`, `d30` |
 
 The figures in `summary` refer to the last sampler run of the database, `max(ts)` of `runs`. The [[Data model]] describes the tables the copy keeps from the sampler.
