@@ -19,7 +19,7 @@ The evaluation is the same for everyone; only the way the catalogue is obtained 
 
 | `APPSTORE_SOURCE` | How the catalogue is obtained | Needs |
 |---|---|---|
-| `download` (default) | Fetches `https://apps.nextcloud.com/api/v1/apps.json` and caches it. The next fetch sends `If-None-Match`, so an unchanged catalogue costs a `304` and no transfer. | network access |
+| `download` (default) | Fetches `https://apps.nextcloud.com/api/v1/apps.json` and caches it, following the redirects of the App Store's load balancer to another of its hosts. The next fetch sends `If-None-Match`, so an unchanged catalogue costs a `304` and no transfer. | network access |
 | `appdata` | Reads a Nextcloud instance's own copy under `<datadir>/appdata_<instanceid>/appstore/apps.json`. | a local Nextcloud |
 | `ebtb` | Reads the copy kept by the [ebtb](https://github.com/ernolf/ebtb#nc-apps) `nc-apps` tool, found through its `apps.db` because the file name changes on every refresh. | `nc-apps` in use |
 

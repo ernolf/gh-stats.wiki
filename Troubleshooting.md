@@ -2,7 +2,7 @@
 
 ## A target is gone or was renamed
 
-Nothing breaks. A repository that was deleted or made private answers 404; the sampler carries on with the rest. An explicit `owner/repo` entry for it is listed among the failed requests at the end of every run, and the run exits 1, until the entry goes from the list. Under a bare owner it simply drops out of the listing. Its rows already in the database stay, and since no new sample arrives, its last value carries on unchanged in every query.
+Nothing breaks. A repository that was deleted or made private answers 404; the sampler carries on with the rest. An explicit `owner/repo` entry for it, including one that comes from the App Store catalogue, is listed under `repositories not found on GitHub (404):` at the end of every run until the entry goes from the list. The run does not fail for it; only a request that got any other answer than 200, 304 or 404 makes it exit 1. Under a bare owner it simply drops out of the listing. Its rows already in the database stay, and since no new sample arrives, its last value carries on unchanged in every query.
 
 The sampler stores every repository under the name the target list gives it. When a repository is renamed, update its explicit `owner/repo` entry; the new name then starts a series of its own. A bare owner is listed afresh on every run and picks up the new name by itself, again as a new series.
 

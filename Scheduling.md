@@ -14,7 +14,7 @@ PATH=/usr/local/bin:/usr/bin:/bin
 5,35 * * * * root flock -n /run/lock/gh-release-sampler.lock -c '/usr/local/bin/gh-release-sampler 2>&1 | logger -t gh-release-sampler'
 ```
 
-The sampler reports a run it skips and the requests that failed; `logger` puts that into the journal, where `journalctl -t gh-release-sampler -n 30 -f` shows the latest. `flock -n` skips a run while the previous one still holds the lock. The sampler takes no lock of its own, and two overlapping runs would spend the API budget twice and contend for the same database.
+The sampler reports a run it skips, the requests that failed and the repositories that were not found; `logger` puts that into the journal, where `journalctl -t gh-release-sampler -n 30 -f` shows the latest. `flock -n` skips a run while the previous one still holds the lock. The sampler takes no lock of its own, and two overlapping runs would spend the API budget twice and contend for the same database.
 
 For download counters, **half-hourly or hourly is plenty**. The values move slowly and what you chart is a rate, not a live number. Below 15 minutes the extra resolution rarely shows anything the coarser data would not, while the API cost per hour rises in proportion.
 
