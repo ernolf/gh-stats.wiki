@@ -68,3 +68,39 @@ The hour is not a clock hour. It starts with the first request after the previou
 
 > [!WARNING]
 > **A budget that runs out during a run leaves gaps that look like quiet hours.** That happens when something else spends from the same account while the sampler runs. Every remaining request fails; the sampler lists the failed requests at the end, the first 20 with path and HTTP status, and exits 1. The run itself is still recorded. Because a missing sample means "unchanged" in the [[Data model]], those repositories read as having had no downloads until their next successful sample. Nothing is lost, since the counter is cumulative and the next sample catches up, but those downloads land in a later time bucket.
+
+## Running on GitHub Actions
+
+Instead of cron on a host, the workflow `.github/workflows/sampler.yml` runs the sampler every hour on GitHub's runners, at minute 17 and on demand through **Run workflow**. A run fetches the App Store catalogue, derives the targets with `gh-nc-appstore-targets` (see [[Monitoring the App Store]]), samples, thins the database with `gh-stats-prune --in-place` (see [[Data model]]) and puts it back.
+
+A runner keeps nothing between runs, so what has to survive lives as assets of two prereleases of the repository:
+
+| Release | Assets | Created by |
+|---|---|---|
+| `catalogue` | `apps.json`, `apps.json.etag` | the workflow, on its first run |
+| `sampler-db` | `downloads.sqlite.zst` | you, once (see below) |
+
+The catalogue is fetched with the ETag of its last answer and uploaded again only when it changed. The database is uploaded under the name `downloads.sqlite.zst.next` and renamed once the old asset is deleted, so an upload that breaks off never removes the only copy. A run that reported failed requests still uploads what it sampled.
+
+### Setting it up
+
+1. Create a personal access token (classic) without scopes and without expiry, and store it as the repository secret `SAMPLER_TOKEN`. The `GITHUB_TOKEN` of a workflow is limited to 1000 requests per hour and repository, too few for the App Store targets. The token draws from the 5000 per hour of its account, shared with every other sampler of that account (see [The API budget](#the-api-budget)), which is why the workflow runs hourly.
+2. Put the hand-curated targets into `SAMPLER_TARGETS` in the workflow, separated by spaces, as owners or `owner/repo` slugs.
+3. Seed the database from an existing one. The workflow never starts an empty database: without the asset the run stops with an error.
+
+   ```sh
+   gh-stats-prune -o /var/tmp/downloads.sqlite
+   zstd -19 -T0 /var/tmp/downloads.sqlite -o /var/tmp/downloads.sqlite.zst
+   gh release create sampler-db /var/tmp/downloads.sqlite.zst -R <owner>/gh-stats --prerelease --title "Sampler database" --notes "The sampler database, kept by the sampler workflow between runs."
+   ```
+
+4. Start the first run with `gh workflow run sampler.yml -R <owner>/gh-stats`.
+
+To query the series locally, download and unpack the current database:
+
+```sh
+gh release download sampler-db -R <owner>/gh-stats -p downloads.sqlite.zst && zstd -d downloads.sqlite.zst
+GH_STATS_DB=./downloads.sqlite gh-stats
+```
+
+If a run stops with `No downloads.sqlite.zst in the release sampler-db` while the release holds `downloads.sqlite.zst.next`, a run broke off between deleting the old asset and renaming the new one. Rename the asset back to `downloads.sqlite.zst` in the release.

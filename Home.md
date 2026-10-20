@@ -25,7 +25,7 @@ Its main use case is the Nextcloud App Store, where most apps publish their rele
 
 **Setting it up**: **[[Installation]]** covers the requirements, getting the scripts, authenticating `gh` and keeping the tools current. **[[Configuration]]** explains the target list, the drop-in directory and the site config file shared by all tools.
 
-**Running the sampler**: **[[Scheduling]]** is about cron, run duration, the lock and the GitHub API budget a run consumes. **[[Monitoring the App Store]]** adds every Nextcloud app that releases on GitHub to the target list.
+**Running the sampler**: **[[Scheduling]]** is about cron, run duration, the lock, the GitHub API budget a run consumes and the hourly workflow that samples on GitHub Actions. **[[Monitoring the App Store]]** adds every Nextcloud app that releases on GitHub to the target list.
 
 **Reading the numbers**: **[[Querying]]** describes `gh-stats` with its intervals, filters, grouping and sorting. **[[Time series and charts]]** covers `--table` and `--plot`, including the coloured per-group bars and the log scale.
 
