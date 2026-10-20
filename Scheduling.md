@@ -71,7 +71,9 @@ The hour is not a clock hour. It starts with the first request after the previou
 
 ## Running on GitHub Actions
 
-Instead of cron on a host, the workflow `.github/workflows/sampler.yml` runs the sampler every hour on GitHub's runners, at minute 17 and on demand through **Run workflow**. A run fetches the App Store catalogue, derives the targets with `gh-nc-appstore-targets` (see [[Monitoring the App Store]]), samples, thins the database with `gh-stats-prune --in-place` (see [[Data model]]) and puts it back.
+Instead of cron on a host, the workflow `.github/workflows/sampler.yml` runs the sampler on GitHub's runners. A run fetches the App Store catalogue, derives the targets with `gh-nc-appstore-targets` (see [[Monitoring the App Store]]), samples, thins the database with `gh-stats-prune --in-place` (see [[Data model]]), puts it back and dispatches the build of the [[Web interface]].
+
+The workflow has no `schedule` trigger: in this repository a schedule never started a single run. It starts on `workflow_dispatch` only, every 30 minutes from a cron on a host (step 5 below) and on demand through **Run workflow**.
 
 A runner keeps nothing between runs, so what has to survive lives as assets of two prereleases of the repository:
 
@@ -84,7 +86,7 @@ The catalogue is fetched with the ETag of its last answer and uploaded again onl
 
 ### Setting it up
 
-1. Create a personal access token (classic) without scopes and without expiry, and store it as the repository secret `SAMPLER_TOKEN`. The `GITHUB_TOKEN` of a workflow is limited to 1000 requests per hour and repository, too few for the App Store targets. The token draws from the 5000 per hour of its account, shared with every other sampler of that account (see [The API budget](#the-api-budget)), which is why the workflow runs hourly.
+1. Create a personal access token (classic) without scopes and without expiry, and store it as the repository secret `SAMPLER_TOKEN`. The `GITHUB_TOKEN` of a workflow is limited to 1000 requests per hour and repository, too few for the App Store targets. The token draws from the 5000 per hour of its account, shared with every other sampler of that account (see [The API budget](#the-api-budget)). Every request is conditional and a run starts only when the remaining budget covers it, so two runs per hour fit.
 2. Put the hand-curated targets into `SAMPLER_TARGETS` in the workflow, separated by spaces, as owners or `owner/repo` slugs.
 3. Seed the database from an existing one. The workflow never starts an empty database: without the asset the run stops with an error.
 
@@ -95,6 +97,13 @@ The catalogue is fetched with the ETag of its last answer and uploaded again onl
    ```
 
 4. Start the first run with `gh workflow run sampler.yml -R <owner>/gh-stats`.
+5. Dispatch the workflow from cron on a host whose `gh` is authenticated for the repository, for example with a drop-in `/etc/cron.d/gh-stats-sampler`:
+
+   ```
+   17,47 * * * * root gh workflow run sampler.yml -R <owner>/gh-stats >/dev/null 2>&1
+   ```
+
+   A dispatch that fails is lost, so a wrapper that repeats a failed command a few times is worth putting in front of `gh`. A run that is still going when the next one is dispatched finishes first; the next one waits.
 
 To query the series locally, download and unpack the current database:
 

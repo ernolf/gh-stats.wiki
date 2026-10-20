@@ -8,7 +8,7 @@ Its main use case is the Nextcloud App Store, where most apps publish their rele
 > **TL;DR:** install `gh-release-sampler` and `gh-stats`, write the owners and repositories to watch into `/etc/gh-stats/targets.json`, run the sampler from cron, then query with `gh-stats`. The commands are in **[[Installation]]**.
 
 > [!IMPORTANT]
-> **Early development.** gh-stats is under active development. The command line tools are in daily use; the planned web interface does not exist yet, and options, the database schema and output formats may still change. Planned features are tracked in the [issues](https://github.com/ernolf/gh-stats/issues).
+> **Early development.** gh-stats is under active development. The command line tools are in daily use, the [[Web interface]] shows a first start page, and options, the database schema and output formats may still change. Planned features are tracked in the [issues](https://github.com/ernolf/gh-stats/issues).
 
 ## 🧰 The tools
 
@@ -17,6 +17,7 @@ Its main use case is the Nextcloud App Store, where most apps publish their rele
 | `gh-release-sampler` | Runs from cron and records the download count of every release asset of the configured owners and repositories. It writes a row only when a value changed, so the database stays small at any sampling rate. Also records stars, forks and watchers. |
 | `gh-stats` | Queries the series: current totals, deltas over any interval, hourly rates, as a table, a time series or a column chart. |
 | `gh-stats-prune` | Thins the database to one value per hour for recent weeks and one per day before that, without changing any value at an hour or day end. |
+| `gh-stats-site-db` | Builds the database the [[Web interface]] queries in the browser, from a copy of the sampler database. |
 | `gh-nc-appstore-targets` | Builds the sampler's target list from the Nextcloud App Store catalogue. |
 | `gh-nc-appsdiag` | Diagnoses a Nextcloud app release with the [ncmake](https://github.com/ernolf/ncmake) analysers and compares what its build stages with the tarball the App Store ships. One app at a time or a whole list unattended. |
 | `gh-nc-appslist` | Writes the app list that `gh-nc-appsdiag` runs through, from the App Store catalogue. |
@@ -25,9 +26,9 @@ Its main use case is the Nextcloud App Store, where most apps publish their rele
 
 **Setting it up**: **[[Installation]]** covers the requirements, getting the scripts, authenticating `gh` and keeping the tools current. **[[Configuration]]** explains the target list, the drop-in directory and the site config file shared by all tools.
 
-**Running the sampler**: **[[Scheduling]]** is about cron, run duration, the lock, the GitHub API budget a run consumes and the hourly workflow that samples on GitHub Actions. **[[Monitoring the App Store]]** adds every Nextcloud app that releases on GitHub to the target list.
+**Running the sampler**: **[[Scheduling]]** is about cron, run duration, the lock, the GitHub API budget a run consumes and the workflow that samples on GitHub Actions every 30 minutes. **[[Monitoring the App Store]]** adds every Nextcloud app that releases on GitHub to the target list.
 
-**Reading the numbers**: **[[Querying]]** describes `gh-stats` with its intervals, filters, grouping and sorting. **[[Time series and charts]]** covers `--table` and `--plot`, including the coloured per-group bars and the log scale.
+**Reading the numbers**: **[[Querying]]** describes `gh-stats` with its intervals, filters, grouping and sorting. **[[Time series and charts]]** covers `--table` and `--plot`, including the coloured per-group bars and the log scale. **[[Web interface]]** describes the site and how it is built.
 
 **Looking inside a release**: **[[App diagnostics]]** describes `gh-nc-appsdiag` and `gh-nc-appslist`.
 

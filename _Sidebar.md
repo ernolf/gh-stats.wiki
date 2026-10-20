@@ -16,6 +16,7 @@
 
 - [[Querying]]
 - [[Time series and charts]]
+- [[Web interface]]
 - [[Data model]]
 
 **Nextcloud apps**
