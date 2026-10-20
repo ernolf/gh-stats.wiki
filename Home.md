@@ -1,4 +1,4 @@
-# gh-stats
+# <img src="https://cdn.jsdelivr.net/gh/ernolf/gh-stats@main/site/img/gh-stats.svg" alt="" width="48" align="absmiddle"> gh-stats
 
 GitHub shows how often a release asset was downloaded, but only as one cumulative number per asset, as of right now. There is no history, so no downloads per hour, per day or per week, and no way to tell whether a release is still being picked up or stopped moving a year ago. gh-stats samples those counters on a schedule into a small SQLite time series and answers questions over any interval: totals, deltas, hourly rates, charts, grouped by owner, repository, tag, major version or asset.
 
