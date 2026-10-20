@@ -14,6 +14,15 @@ Downloads are the summed counters of the assets `gh-stats` counts by default: `z
 
 The columns sort the projects on a click, each with its lines, and the filter narrows them by app name, owner or repository. **Compare with** adds a row below a line for any other release of the same project, with the same figures computed in the browser; the drop-down groups the releases by line, the row's own line first. No fixed rule picks the release worth comparing to: sometimes it is the previous one, sometimes the newest release of an older line, and sometimes the previous release says nothing because the newest replaced it after a few hours.
 
+**Released since** keeps the lines whose release was published on or after a day, and the projects that have one. The newest line of such a project stays in its row even when only an older line is recent enough. The field takes
+
+* a date, `2026-01-15` or `15.01.2026`,
+* a period back from the last sample, in days, weeks, months or years: `30 days` or `30d`, `2 weeks` or `2w`, `6 months` or `6m`, `1 year` or `1y`, with any number, in upper or lower case, with or without a space before the unit, and the unit in the singular as well.
+
+The day the limit starts shows beside the field, and text that is neither form marks the field invalid and limits nothing. An empty field sets no limit. The **?** button beside the field lists the forms.
+
+The slider beside it sets the usual periods, 1 day, 1 week, 2 weeks, 1, 3 and 6 months and 1, 2 and 3 years, and no limit at **∞**, its right end. It writes the short form of its step into the field, and what is typed into the field moves it to the nearest step, a date included.
+
 **Checks** gives the number of warnings [`gh-nc-appsdiag`](App-diagnostics) found in the release the row shows, a tick when it found none, and stays empty for a release that was not measured. A version measured more than once counts with its newest run. Besides the warnings of the analysers, three things count as a warning, so a release never looks clean only because an analyser did not get to run: a run that did not complete, a target that failed without leaving a result, and a REUSE lint that found the checkout not compliant.
 
 A click on the count opens a row below with one block per measured app, so a repository with [several apps](App-diagnostics#apps-below-the-repository-root) shows each of them:
