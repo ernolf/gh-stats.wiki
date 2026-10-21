@@ -6,7 +6,7 @@ The site at [ernolf.github.io/gh-stats](https://ernolf.github.io/gh-stats/) show
 
 One row per **project**: the repositories that publish one app or one piece of software. Two repositories belong to one project when the App Store catalogue lists both for the same app, or when they share a name and their owners are listed together for one app elsewhere in the catalogue, which also covers projects that are no App Store app. The row names the apps of the project, each linked to [its page](#the-app-page), and links all of its repositories, and the figures of a release add up the assets of all of them.
 
-A project has one **release line** per major.minor version. The row shows the newest line, and **older lines** folds out the others below it. Each line shows its newest release: the highest version that is neither flagged as a pre-release on GitHub nor named like one (`-dev`, `-rc`, `-beta`, `-alpha`, `-nightly`, `-pre`, `-snapshot`, as `gh-stats --stable=strict` decides). Within a line, a release with counted assets goes before a newer one without, and a line without any counted assets is left out unless no line of its project has any. **Nextcloud** gives the Nextcloud versions the catalogue lists for that release; it stays empty for a release the catalogue does not know.
+A project has one **release line** per major.minor version. The row shows the newest line, and **older lines** folds out the others below it. Each line shows its newest release: the highest version that is not a pre-release. For a release the catalogue links, the App Store decides both: the version is the one the App Store lists, and the release is a pre-release unless the App Store lists it as stable. The App Store takes the version from the `info.xml` of the tarball, a version with a `-` suffix is a pre-release there, and a nightly upload is never stable, so the tag plays no part: a tag `v.387` shipping 3.87.0 sorts into the line 3.87, and a stable 1.7.0 tagged `v1.7.0-rc.1` is the newest release of its line. A release the catalogue does not link is a pre-release when GitHub flags it as one or its tag is named like one (`-dev`, `-rc`, `-beta`, `-alpha`, `-nightly`, `-pre`, `-snapshot`, as `gh-stats --stable=strict` decides). ⚠ marks a release the App Store lists as stable while GitHub flags it as a pre-release or its tag names one. Within a line, a release with counted assets goes before a newer one without, and a line without any counted assets is left out unless no line of its project has any. **Nextcloud** gives the Nextcloud versions the catalogue lists for that release; it stays empty for a release the catalogue does not know.
 
 The columns are the downloads in total and in the last day, 7 days and 30 days. A period stays empty when the release is younger than it, or when a repository with assets of the release was not sampled yet at its start, since the whole total would otherwise count as new.
 
@@ -42,7 +42,7 @@ The page shows what the App Store shows of the app, read from the catalogue the 
 * a link to the app in the App Store, and the website, issue tracker, discussion and documentation links the app gives,
 * the categories, the authors with their homepage, the rating overall and of recent ratings with the number of ratings, and when the app was added and last changed,
 * the screenshots,
-* every release in the catalogue with its date, whether it is a nightly, its Nextcloud and PHP range, the databases and PHP extensions it requires, its licences, and its [Checks](#the-start-page) as on the start page.
+* every release in the catalogue with its date, its channel (nightly, pre-release or stable, with ⚠ as on the start page), its Nextcloud and PHP range, the databases and PHP extensions it requires, its licences, and its [Checks](#the-start-page) as on the start page.
 
 The description is Markdown with HTML allowed. It is rendered with [marked](https://github.com/markedjs/marked) and sanitised with [DOMPurify](https://github.com/cure53/DOMPurify), which keeps text, structure, links and images and drops every style, class, id and element that loads anything by itself.
 
@@ -81,8 +81,11 @@ Writes the database the site serves to `<file>`, which must not exist yet. It re
 |---|---|
 | `apps` | app id, name, owner and repository of every App Store app whose releases are downloaded from GitHub |
 | `platforms` | the Nextcloud version range the catalogue lists for every release it downloads from GitHub |
-| `releases.vkey` | the version sort key of `gh-stats`: the version from the first digit of the tag, without a suffix, its first four components zero-padded |
+| `releases.vkey` | the version sort key of `gh-stats`: the version from its first digit, without a suffix, its first four components zero-padded, taken from the highest App Store version the catalogue links the release under, or from the tag when the catalogue does not link it |
 | `releases.pre_tag` | 1 when the tag is named like a pre-release |
+| `releases.store` | 1 when the catalogue links the release as stable, 0 when only as a nightly or with a pre-release version, empty when it does not link it |
+| `releases.pre` | 1 when the release is a pre-release: by `store` when the catalogue links it, else by GitHub's flag or `pre_tag` |
+| `releases.mismatch` | 1 when the App Store lists the release as stable while GitHub flags it as a pre-release or its tag names one |
 | `projects` | the project every repository belongs to and when its sampling began |
 | `summary` | one row per project and release line with its newest release, its Nextcloud range and the figures of the start page: `total`, `d1`, `d7`, `d30` |
 | `measurements` | the newest run of every measured app version, from its `summary.json`: run directory, owner, repository, subdirectory, app id, version, tag, status and reason, the tarball, whether it is signed, and the counts of the release comparison |
@@ -90,6 +93,6 @@ Writes the database the site serves to `<file>`, which must not exist yet. It re
 | `findings` | the findings of the analysers of each run with level, id and text, and one finding of its own for an incomplete run, a failed target, a skipped result and the REUSE lint |
 | `app_details` | what the [app page](#the-app-page) shows of every app in the catalogue: categories, authors with name and homepage but without mail address, the links, the ratings with their counts, when it was added and last changed, and the screenshots with the URL the author gave instead of the proxy URL |
 | `app_texts` | name, summary and description of every app per language |
-| `app_releases` | every release of every app in the catalogue: version, date, whether it is a nightly, licences, Nextcloud and PHP range, and the databases and PHP extensions with the versions it requires |
+| `app_releases` | every release of every app in the catalogue: version, date, whether it is a nightly, whether the App Store lists it as stable, whether that contradicts GitHub, licences, Nextcloud and PHP range, and the databases and PHP extensions with the versions it requires |
 
 The figures in `summary` refer to the last sampler run of the database, `max(ts)` of `runs`. The [[Data model]] describes the tables the copy keeps from the sampler.
