@@ -14,10 +14,11 @@ The sampler needs one thing: a list of what to watch. Everything else has a buil
 }
 ```
 
-Only the `targets` array is read; any other key is ignored, so keys like `_doc` can carry notes, as in [`targets.sample.json`](https://github.com/ernolf/gh-stats/blob/main/etc/targets.sample.json). Each entry is one of two forms, and both can be mixed freely:
+Only the `targets` array is read; any other key is ignored, so keys like `_doc` can carry notes, as in [`targets.sample.json`](https://github.com/ernolf/gh-stats/blob/main/etc/targets.sample.json). Each entry is one of three forms, and all can be mixed freely:
 
 * **A bare owner**, a user or an organisation, such as `"ernolf"` or `"nextcloud-releases"`. The sampler expands it on every run to all of that owner's non-archived repositories (`gh repo list <owner> --no-archived`), so new repositories are picked up without touching the list.
 * **An explicit `"owner/repo"`**, such as `"nextcloud-releases/desktop"`. It is used as it is.
+* **A `"host/owner/repo"`** names a repository on a Forgejo or Gitea host, such as `"codeberg.org/owner/repo"`. The sampler reads it through the API of that host, `https://<host>/api/v1`, in the same way as one on GitHub. A host that does not answer its version as Forgejo and Gitea do is reported as `hosts without a Forgejo or Gitea API, their repositories are not sampled:` and left out, and the run goes on. A bare owner is listed whole on GitHub only.
 
 There is deliberately no include or exclude filter at this level. The sampler collects, and [`gh-stats`](Querying) filters at query time.
 
@@ -26,7 +27,7 @@ There is deliberately no include or exclude filter at this level. The sampler co
 
 ### Drop-in files: `/etc/gh-stats/targets.d/*.json`
 
-Besides the main file, the sampler reads every `*.json` in `/etc/gh-stats/targets.d/`. A drop-in has the same `{"targets": [...]}` shape. Its entries are appended to the main list and the whole list is de-duplicated, first occurrence wins.
+Besides the main file, the sampler reads every `*.json` in `/etc/gh-stats/targets.d/`. A drop-in has the same `{"targets": [...]}` shape. Its entries are appended to the main list and the whole list is de-duplicated without regard to case, as the hosts resolve names, first occurrence wins. A repository the database already holds is sampled under the spelling it was sampled first, whatever the list spells, so its series goes on.
 
 This keeps a generated list apart from the hand-curated one: [`gh-nc-appstore-targets`](Monitoring-the-App-Store) writes `targets.d/appstore.json`, and `targets.json` stays yours.
 
@@ -64,6 +65,8 @@ To keep the file somewhere else, point `GH_STATS_ENV` at it.
 | `GH_STATS_DB` | `${GH_STATS_DIR}/downloads.sqlite` in the sampler and `gh-stats-prune`, `/var/lib/gh-stats/downloads.sqlite` in `gh-stats` | sampler, `gh-stats`, `gh-stats-prune` | the database |
 | `GH_BIN` | `/usr/bin/gh` | sampler, `gh-nc-appsdiag` | the `gh` binary |
 | `SQLITE_BIN` | `/usr/bin/sqlite3` | sampler, `gh-stats`, `gh-stats-prune`, `gh-nc-appstore-targets`, `gh-nc-appslist` | the `sqlite3` binary |
+| `GH_STATS_RETRY_DELAYS` | `2 5 10` | sampler | pauses in seconds before each repetition of a request that got a server error or no answer; one repetition per pause |
+| `GH_STATS_RETRY_GIVE_UP` | `5` | sampler | after this many requests failed through all their repetitions, the run repeats no further request |
 | `GH_STATS_CACHE_TTL` | `900` | `gh-stats` | lifetime of a cached `--table` or `--plot` result, in seconds |
 | `GH_STATS_PLOT_HEIGHT` | `16` | `gh-stats` | chart height in rows |
 | `GH_STATS_PRUNE_HOURLY_DAYS` | `35` | `gh-stats-prune` | days that keep one value per hour, see [thinning](Data-model#thinning-the-database) |

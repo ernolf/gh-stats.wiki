@@ -2,9 +2,15 @@
 
 ## A target is gone or was renamed
 
-Nothing breaks. A repository that was deleted or made private answers 404; the sampler carries on with the rest. An explicit `owner/repo` entry for it, including one that comes from the App Store catalogue, is listed under `repositories not found on GitHub (404):` at the end of every run until the entry goes from the list. The run does not fail for it; only a request that got any other answer than 200, 304 or 404 makes it exit 1. Under a bare owner it simply drops out of the listing. Its rows already in the database stay, and since no new sample arrives, its last value carries on unchanged in every query.
+Nothing breaks. A repository that was deleted or made private answers 404; the sampler carries on with the rest. An explicit `owner/repo` entry for it, including one that comes from the App Store catalogue, is listed under `repositories not found (404):` at the end of every run until the entry goes from the list. The run does not fail for it. Under a bare owner it simply drops out of the listing. Its rows already in the database stay, and since no new sample arrives, its last value carries on unchanged in every query.
 
-The sampler stores every repository under the name the target list gives it. When a repository is renamed, update its explicit `owner/repo` entry; the new name then starts a series of its own. A bare owner is listed afresh on every run and picks up the new name by itself, again as a new series.
+A request that got a server error (5xx) or no answer is repeated a few times; one that still fails is listed under `<n> API requests got a server error or no answer, the next run asks again:` and does not fail the run either. Only a request with any other answer than 200, 304, 404 or a server error makes it exit 1.
+
+The sampler stores every repository under the name the target list gives it. The host redirects the old name of a renamed repository, so an entry under the old name goes on working, and the sampler records the current name in the table `repos` (see [[Data model]]). `gh-stats` keeps the two names apart: once the entry or a bare owner switches to the new name, a series of its own starts there. The [[Web interface]] counts both under the current name, the rows of the old name filling in what the new one lacks.
+
+## A host is reported without a Forgejo or Gitea API
+
+`hosts without a Forgejo or Gitea API, their repositories are not sampled:` lists a host of a `host/owner/repo` target that did not answer `https://<host>/api/v1/version` as Forgejo and Gitea do: it runs another forge, is down, or hides its API behind a bot check. Its repositories are left out of the run, which goes on with the rest and does not fail. The next run asks the host again.
 
 ## The numbers show a gap, then a jump
 

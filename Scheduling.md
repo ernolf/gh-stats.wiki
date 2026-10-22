@@ -53,10 +53,11 @@ Every request is conditional: the sampler sends along the ETag of the last answe
 | repository, releases | one per 100 releases (the list is paginated) |
 | repository, stars, forks and watchers | one |
 | bare owner in the target list | the listing of its repositories |
+| repository in the database that is no target, once | its current name, see [[Data model]] |
 
 So a run costs at most a little over **two requests per repository**. A few hundred repositories, as the whole Nextcloud App Store yields, come to over a thousand. What it actually costs is one request for every release list and every repository whose download counts, releases or popularity changed since the last run.
 
-Before it starts, the sampler reads the budget and compares it with that most: two requests per repository and one for every further release page the last run saw. With less left, it reports `skipped: <n> API requests left, the run needs up to <m>; the budget resets at <HH:MM> UTC`, exits 0 and records no run.
+Before it starts, the sampler reads the budget and compares it with that most: two requests per repository, one for every further release page the last run saw and one for every repository it has to ask for its name. Only requests to GitHub count; a Forgejo or Gitea host has limits of its own, and a request it refuses is listed as failed. A release list there is read 50 releases per page. With less left, it reports `skipped: <n> API requests left, the run needs up to <m>; the budget resets at <HH:MM> UTC`, exits 0 and records no run.
 
 The current state of the budget is one call away, and that call is free:
 
@@ -71,7 +72,7 @@ The hour is not a clock hour. It starts with the first request after the previou
 
 ## Running on GitHub Actions
 
-Instead of cron on a host, the workflow `.github/workflows/sampler.yml` runs the sampler on GitHub's runners. A run fetches the App Store catalogue, derives the targets with `gh-nc-appstore-targets` (see [[Monitoring the App Store]]), samples, thins the database with `gh-stats-prune --in-place` (see [[Data model]]), puts it back and dispatches the build of the [[Web interface]].
+Instead of cron on a host, the workflow `.github/workflows/sampler.yml` runs the sampler on GitHub's runners. A run fetches the App Store catalogue, derives the targets with `gh-nc-appstore-targets` (see [[Monitoring the App Store]]), dispatches the extract of the catalogue (see [[Architecture]]), samples, thins the database with `gh-stats-prune --in-place` (see [[Data model]]), puts it back and dispatches the build of the [[Web interface]].
 
 The workflow has no `schedule` trigger: in this repository a schedule never started a single run. It starts on `workflow_dispatch` only, every 30 minutes from a cron on a host (step 5 below) and on demand through **Run workflow**.
 
@@ -79,15 +80,15 @@ A runner keeps nothing between runs, so what has to survive lives as assets of t
 
 | Release | Assets | Created by |
 |---|---|---|
-| `catalogue` | `apps.json`, `apps.json.etag` | the workflow, on its first run |
+| `catalogue` | `apps.json`, `appapi_apps.json`, each with its `.etag` | the workflow, on its first run |
 | `sampler-db` | `downloads.sqlite.zst` | you, once (see below) |
 
-The catalogue is fetched with the ETag of its last answer and uploaded again only when it changed. The database is uploaded under the name `downloads.sqlite.zst.next` and renamed once the old asset is deleted, so an upload that breaks off never removes the only copy. A run that reported failed requests still uploads what it sampled.
+Each file of the catalogue is fetched with the ETag of its last answer and uploaded again only when it changed. The database is uploaded under the name `downloads.sqlite.zst.next` and renamed once the old asset is deleted, so an upload that breaks off never removes the only copy. A run that reported failed requests still uploads what it sampled.
 
 ### Setting it up
 
 1. Create a personal access token (classic) without scopes and without expiry, and store it as the repository secret `SAMPLER_TOKEN`. The `GITHUB_TOKEN` of a workflow is limited to 1000 requests per hour and repository, too few for the App Store targets. The token draws from the 5000 per hour of its account, shared with every other sampler of that account (see [The API budget](#the-api-budget)). Every request is conditional and a run starts only when the remaining budget covers it, so two runs per hour fit.
-2. Put the hand-curated targets into `SAMPLER_TARGETS` in the workflow, separated by spaces, as owners or `owner/repo` slugs.
+2. Put the hand-curated targets into `SAMPLER_TARGETS` in the workflow, separated by spaces, as owners or `[host/]owner/repo` slugs.
 3. Seed the database from an existing one. The workflow never starts an empty database: without the asset the run stops with an error.
 
    ```sh

@@ -1,15 +1,16 @@
 # Data model
 
-Everything the sampler collects lives in one SQLite file, by default `/var/lib/gh-stats/downloads.sqlite`. The sampler creates the tables on its first run and, apart from `etags`, only ever adds rows; only [`gh-stats-prune`](#thinning-the-database) removes any. All timestamps are Unix epoch seconds, UTC.
+Everything the sampler collects lives in one SQLite file, by default `/var/lib/gh-stats/downloads.sqlite`. The sampler creates the tables on its first run and, apart from `etags` and `repos`, only ever adds rows; only [`gh-stats-prune`](#thinning-the-database) removes any. All timestamps are Unix epoch seconds, UTC.
 
 ## Tables
 
 ```sql
-samples(ts, owner, repo, tag, asset, downloads)       -- change-only download counters
-releases(owner, repo, tag, published, prerelease, major)
-runs(ts)                                              -- one row per sampler run
-repo_stats(ts, owner, repo, stars, forks, watchers)   -- change-only repository popularity
-etags(path, etag, next)                               -- the last answer per API request
+samples(ts, host, owner, repo, tag, asset, downloads)       -- change-only download counters
+releases(host, owner, repo, tag, published, prerelease, major)
+runs(ts)                                                    -- one row per sampler run
+repo_stats(ts, host, owner, repo, stars, forks, watchers)   -- change-only repository popularity
+etags(path, etag, next)                                     -- the last answer per API request
+repos(host, owner, repo, name, seen)                        -- the current name of each repository
 ```
 
 | Table | One row per | Written |
@@ -19,8 +20,13 @@ etags(path, etag, next)                               -- the last answer per API
 | `runs` | sampler run | on every run, whether anything changed or not; a run skipped for lack of budget leaves none |
 | `repo_stats` | repository and change | when stars, forks or watchers differ from the last stored values |
 | `etags` | API request | replaced whenever a request gets a full answer |
+| `repos` | repository | with its first answer of 200 or 404, renewed by every later one |
 
-`etags` is bookkeeping, not data. Per request path it keeps the ETag of the last full answer and whether that answer linked a next page. The next run sends the ETag along, and an answer of `304 Not Modified`, which carries neither body nor page links, takes the page flag from here. The table is written in the same transaction as the samples, so a run that does not commit asks again. Emptying it makes the next run cost as much as a first one, nothing else.
+`host` is `github.com` for a repository on GitHub and the host name, in lower case, for one on a Forgejo or Gitea host. A database from before the column gets it on the first run of a newer sampler: the tables are renamed aside, created anew and refilled with `github.com`, in one transaction, and the file is vacuumed afterwards.
+
+`etags` is bookkeeping, not data. Per request path, the full URL for a request to a Forgejo or Gitea host, it keeps the ETag of the last full answer and whether that answer linked a next page. The next run sends the ETag along, and an answer of `304 Not Modified`, which carries neither body nor page links, takes the page flag from here. The table is written in the same transaction as the samples, so a run that does not commit asks again. Emptying it makes the next run cost as much as a first one, nothing else.
+
+`repos` records what the host answered for a repository. A host redirects the old name of a renamed repository, so `name`, the full name of the last 200 answer, is its current `owner/repo`; a 404 sets it to NULL. `seen` is the last run that sampled the repository as a target and stays NULL for one that was only asked for its name: every repository the database holds that is no target is asked once, so one that was renamed is found under its new name. The [[Web interface]] uses both, `gh-stats` neither.
 
 ## The change-only series
 
@@ -68,19 +74,19 @@ Without `-n`, `flock` waits for a running sampler instead of skipping the prune.
 
 * **`tag`** is the release's git tag. A release published without a tag gets a synthetic `untagged-<sha>` name from GitHub; in that case the sampler stores the release **title** instead. A maintainer who named the release `v1.3.1` but never pushed the tag thus still lands under `v1.3.1`, and the version and its sort order are kept.
 * **`major`** is the leading number of the tag, after an optional `v` or `V`. A tag that does not start with a number has no major.
-* **`prerelease`** is `1` when the release was marked as a pre-release on GitHub. How reliable that flag is, and how `--stable=strict` compensates, is explained in [[Querying]].
+* **`prerelease`** is `1` when the release was marked as a pre-release on its host. How reliable that flag is, and how `--stable=strict` compensates, is explained in [[Querying]].
 
 ## Repository popularity
 
 `repo_stats` is a series of its own, independent of releases. On every run the sampler reads each repository once more and stores **stars**, **forks** and **watchers**. Like `samples` it is change-only: a row is written when at least one of the three changed, and each row holds all three, so the values at any time are those of the last row at or before it. `gh-stats repo-stats` shows the current ones.
 
-`watchers` is GitHub's `subscribers_count`, the real number of people watching the repository. The API's field named `watchers_count` is a legacy alias of the star count and is not stored.
+`watchers` is GitHub's `subscribers_count`, the real number of people watching the repository. GitHub's field named `watchers_count` is a legacy alias of the star count and is not stored. Forgejo and Gitea answer the real watch count as `watchers_count`, which is stored for a repository there.
 
 Repository traffic (clones and page views) is not collected. GitHub only reveals it to accounts with push access, so it is unavailable for other people's repositories.
 
 ## What `download_count` measures
 
-GitHub's `download_count` is a cumulative counter that any download increments: real installations, CI pipelines, mirrors, security and integrity scanners, and services that walk a catalogue and fetch every release asset. It is not a count of human installs. gh-stats records the numbers as GitHub reports them and does not guess at the intent behind a download.
+GitHub's `download_count`, and that of Forgejo and Gitea, is a cumulative counter that any download increments: real installations, CI pipelines, mirrors, security and integrity scanners, and services that walk a catalogue and fetch every release asset. It is not a count of human installs. gh-stats records the numbers as GitHub reports them and does not guess at the intent behind a download.
 
 ## Running your own SQL
 

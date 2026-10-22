@@ -34,9 +34,9 @@ The [[Data model]] explains why a missing sample means "unchanged", which is wha
 
 ## Filtering
 
-### Owner, repository and tag
+### Host, owner, repository and tag
 
-`--owner`, `--repo` and `--tag` each filter their own column. A plain value matches exactly. A `*` anywhere in the value turns that filter into a case-sensitive glob, where `*` stands for any run of characters:
+`--host`, `--owner`, `--repo` and `--tag` each filter their own column. `--host` takes `github.com` or the name of a Forgejo or Gitea host, `--owner` the owner without its host. A plain value matches exactly. A `*` anywhere in the value turns that filter into a case-sensitive glob, where `*` stands for any run of characters:
 
 ```
 --owner=nextcloud     exactly the owner "nextcloud", not nextcloud-releases
@@ -44,6 +44,7 @@ The [[Data model]] explains why a missing sample means "unchanged", which is wha
 --owner=*cloud*       every owner containing "cloud"
 --repo=*sync*         every repository whose name contains "sync"
 --tag=v34*            every tag starting with "v34"
+--host=codeberg.org   only the repositories on codeberg.org
 ```
 
 A comma-separated value is a set: each item is matched on its own, exactly or as a glob, and a row matches if any item does. One query can thus span several owners, repositories or tags:
@@ -62,7 +63,7 @@ A comma-separated value is a set: each item is matched on its own, exactly or as
 
 ### Release kind
 
-`--stable` and `--prerelease` filter on GitHub's pre-release flag, which the sampler stores as GitHub reports it. That flag is only as good as the release workflow behind it: a tag like `v1.2.3-beta.1` counts as stable whenever nobody ticked "Set as a pre-release", and such tags then appear under `--stable`, usually with conspicuously low numbers.
+`--stable` and `--prerelease` filter on the pre-release flag of the release, which the sampler stores as the host reports it. That flag is only as good as the release workflow behind it: a tag like `v1.2.3-beta.1` counts as stable whenever nobody ticked "Set as a pre-release", and such tags then appear under `--stable`, usually with conspicuously low numbers.
 
 `--stable=strict` adds a heuristic on top of `--stable`: it also drops every tag whose name carries a common pre-release marker (`-dev`, `-rc`, `-beta`, `-alpha`, `-nightly`, `-pre`, `-snapshot`), whatever the flag says. Plain `--stable` still trusts the flag alone.
 
@@ -87,11 +88,13 @@ This is the query-time counterpart of `APPSTORE_SINCE_YEAR` in [[Monitoring the 
 
 With the default, files with other extensions, such as checksums or signatures, are not counted.
 
+A repository the sampler holds under two spellings that differ only in case counts once, in the spelling sampled first.
+
 ## Shaping the output
 
 ### Grouping: `--by`
 
-By default every row is one release, with the counted assets summed up. `--by` picks another level:
+By default every row is one release, with the counted assets summed up. The `owner` column shows `host/owner` for a repository on a Forgejo or Gitea host, so the hosts stay apart. `--by` picks another level:
 
 | `--by=` | One row per |
 |---|---|
@@ -144,7 +147,7 @@ ernolf  twofactor_oath           4      1      0
 ernolf  admin_audit_http_client  1      0      0
 ```
 
-Only the repository filters apply here: `--owner`, `--repo` and `--exclude-repo`, matched as described above. `--sort-by` takes `stars`, `forks`, `watchers`, `owner` and `repo`. The three numbers sort descending by default, so the most popular come first. Without `--sort-by` the order is `stars:desc`. All release options are ignored in this mode.
+Only the repository filters apply here: `--host`, `--owner`, `--repo` and `--exclude-repo`, matched as described above. `--sort-by` takes `stars`, `forks`, `watchers`, `owner` and `repo`. The three numbers sort descending by default, so the most popular come first. Without `--sort-by` the order is `stars:desc`. All release options are ignored in this mode.
 
 ```sh
 # every repository, most stars first

@@ -7,7 +7,7 @@ This page shows how the hosted setup of gh-stats fits together: the sampler on G
 | Place | What it holds | Written by |
 |---|---|---|
 | branch `main` | the tools under `bin/`, the site under `site/`, the workflows | the maintainer |
-| release `catalogue` | `apps.json` and `apps.json.etag`, the App Store catalogue with the ETag of its last answer | `sampler.yml` |
+| release `catalogue` | `apps.json` and `appapi_apps.json`, the App Store catalogue and its ExApps, each with the ETag of its last answer in a `.etag` beside it | `sampler.yml` |
 | release `sampler-db` | `downloads.sqlite.zst`, the sampler database | `sampler.yml` |
 | branch `data` | `catalogue/releases.jsonl`, an extract of the catalogue, and `apps/`, the results of the measurements | `catalogue.yml`, `measure.yml` |
 | GitHub Pages | the site with its database, built fresh by every run | `site.yml` |
@@ -20,15 +20,16 @@ The branch `data` shares no history with `main`. The download counters are not i
 cron on a host, 17 and 47 past the hour
         │ gh workflow run
         ▼
-sampler.yml ──────────────── catalogue changed? ──► catalogue.yml
+sampler.yml ──────────────── every run ──────────► catalogue.yml
   catalogue ⇄ release catalogue                       extract ──► branch data
-  database  ⇄ release sampler-db                      new stable versions
+  database  ⇄ release sampler-db                      new and unmeasured versions
         │                                                    │ repository_dispatch measure
         │ gh workflow run                                    ▼
         ▼                                             measure.yml
 site.yml ◄── branch data (results)                    plan ─► measure × 256 ─► collect
   build ─► deploy ─► GitHub Pages                       results ──► branch data
                                                         more than 256? dispatch the rest
+                                                        no result? measure again
 ```
 
 Every workflow starts on `workflow_dispatch` or `repository_dispatch` only. A `schedule` trigger never started a single run in this repository, so a cron on a host dispatches the sampler, and the sampler dispatches the rest. Of the events a workflow causes with its `GITHUB_TOKEN`, only these dispatches start another workflow.
@@ -36,17 +37,17 @@ Every workflow starts on `workflow_dispatch` or `repository_dispatch` only. A `s
 | Workflow | Started by | Reads | Writes | Permissions |
 |---|---|---|---|---|
 | `sampler.yml` | the cron, **Run workflow** | release `catalogue`, release `sampler-db`, the App Store catalogue | both releases | `contents: write`, `actions: write`, the secret `SAMPLER_TOKEN` |
-| `catalogue.yml` | `sampler.yml`, when the catalogue changed | release `catalogue`, branch `data` | `catalogue/releases.jsonl` on branch `data`, `measure` events | `contents: write` |
-| `measure.yml` | `measure` events, **Run workflow** | release `catalogue` | `apps/` on branch `data` | `contents: read`; only its `collect` job has `contents: write` |
+| `catalogue.yml` | `sampler.yml` on every run, **Run workflow** | release `catalogue`, branch `data`, the runs of `measure.yml`, the issue of the versions without a result | `catalogue/releases.jsonl` and the thinned `apps/` on branch `data`, `measure` events | `contents: write`, `actions: read`, `issues: read` |
+| `measure.yml` | `measure` events, **Run workflow** | release `catalogue` | `apps/` on branch `data`, the issue of the versions without a result | `contents: read`; only its `collect` job has `contents: write` and `issues: write` |
 | `site.yml` | `sampler.yml`, after every database upload | both releases, branch `data` | GitHub Pages | `contents: read`, `pages: write`, `id-token: write` |
 
 ### `sampler.yml`
 
-One run every 30 minutes. It restores the catalogue, derives the targets with `gh-nc-appstore-targets` (see [[Monitoring the App Store]]), keeps a changed catalogue and dispatches `catalogue.yml`. Then it restores the database, runs `gh-release-sampler`, thins the database with `gh-stats-prune` and uploads it, and dispatches `site.yml`. The concurrency group `sampler` lets a running sample finish and upload before the next one restores the database. Setting it up is described in [Scheduling](Scheduling#running-on-github-actions).
+One run every 30 minutes. It restores the catalogue, derives the targets with `gh-nc-appstore-targets` (see [[Monitoring the App Store]]), keeps each changed file of the catalogue and dispatches `catalogue.yml`, also when nothing changed, since the catalogue may hold versions that were never measured. Only `apps.json` goes into the extract: an ExApp is not built, so it is never measured. Then it restores the database, runs `gh-release-sampler`, thins the database with `gh-stats-prune` and uploads it, and dispatches `site.yml`. The concurrency group `sampler` lets a running sample finish and upload before the next one restores the database. Setting it up is described in [Scheduling](Scheduling#running-on-github-actions).
 
 ### `catalogue.yml`
 
-Writes `catalogue/releases.jsonl`, one sorted line per release with app id, version, nightly flag, release date and download URL, so the history of the store is a readable diff on the branch `data`. A stable version that was not in the previous extract is new and goes out as a `repository_dispatch` event of the type `measure`, at most 256 versions per event. Nightlies are not sent, since they are replaced under the same version. The first extract sends nothing; existing versions are measured by starting `measure.yml` by hand.
+Writes `catalogue/releases.jsonl`, one sorted line per release with app id, version, nightly flag, release date and download URL, sorted, so that two extracts compare line by line. A stable version that was not in the previous extract is new and goes out as a `repository_dispatch` event of the type `measure`, at most 256 versions per event. Nightlies are not sent, since they are replaced under the same version. The first extract sends nothing; existing versions are measured by starting `measure.yml` by hand. Every run also sends the newest stable version of each app, and that of each of the `MEASURE_LINES` release lines before its newest, when the branch `data` has no result for it, whatever its status. A version `measure.yml` gave up on and listed in its issue is not sent again, and while a measurement runs none is sent, since its versions have no result yet. Before it commits, it thins the results with `gh-stats-data-prune`, so a run started by hand with **Run workflow** cleans up the branch `data` even when the catalogue did not change.
 
 ### `measure.yml`
 
@@ -54,13 +55,22 @@ Measures app versions with `gh-nc-appsdiag` (see [[App diagnostics]]), in three 
 
 1. `plan` lists the versions from the event or from the input `versions`; without either, the newest stable version of every app.
 2. `measure` runs one matrix job per version, at most 8 at a time, and uploads its run directory as an artifact.
-3. `collect` commits all results in one commit to `apps/` on the branch `data` and dispatches the versions beyond the first 256 as a new run.
+3. `collect` adds all results to `apps/` on the branch `data`, thins them with `gh-stats-data-prune` and dispatches the versions beyond the first 256 as a new run.
+
+A version whose run says nothing about the app is measured again: one that did not complete, whose rebuild was stopped at its time limit, or whose job left no outcome. A failed target or an app that does not build is a result and stays as it is. `collect` dispatches the versions to measure again as a new run, up to three attempts in all. What still has no result then goes into one open issue titled **App versions without a result**, labelled `appsdiag` and assigned to the owner of the repository; later reports go into it as comments, so a notification goes out only then. Once the issue is closed, `catalogue.yml` sends those versions again.
 
 Results that are kept are `summary.json`, the analyser results and the release diff; a file above 1 MiB is stored as `<name>.gz`. The console log and the build output stay in the artifact.
 
 ### `site.yml`
 
 Builds the site database with `gh-stats-site-db` from the sampler database, the catalogue and the results on the branch `data`, adds sql.js, uPlot, marked and DOMPurify from the npm registry, each checked against its integrity, and deploys everything to GitHub Pages. Nothing of it is committed. The details are in [Web interface](Web-interface#how-the-site-is-built).
+
+### Repository variables
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `MEASURE_LINES` | `1` | release lines before the newest whose newest version is measured as well, 0 to 4; `catalogue.yml` fails on another value, `measure.yml` keeps every line |
+| `MEASURE_PRUNE_LINES` | unset | `true` removes the results of the release lines beyond `MEASURE_LINES`; otherwise a lowered value only stops new measurements of them |
 
 ## Design decisions
 
@@ -74,9 +84,11 @@ The sampler database changes with every run, 48 times a day. Committed, each ver
 
 The catalogue is kept the same way: its ETag lets an unchanged catalogue cost one conditional request.
 
-### The branch `data` holds text, written by two workflows
+### The branch `data` is a single commit, written by two workflows
 
-The extract and the results are text that is worth a history: the diff of the extract shows how the store changed, and every run directory is written once and never changed. `catalogue.yml` and `measure.yml` write disjoint paths, so each rebases onto the other's push without a conflict and retries up to five times.
+The extract and the results are generated output. In a history every result that was ever removed would stay for good, and the repository would only grow. So every write replaces the branch with one new commit that holds its new tree and no parent. Before that, `gh-stats-data-prune` removes the older runs of a version that was measured again; the site shows only the newest run of a version anyway. Only the newest stable version of an app keeps its large reports; every other version keeps `summary.json`, `changelog-lint.json`, `php-compat.json` and `release/diff.json`, which the site shows for an older release.
+
+The push is a force-push with `--force-with-lease` against the commit the write started from, so it goes through only while no other write got ahead. When one did, the write fetches the new branch, applies its own change to it again and retries, up to five times. `catalogue.yml` and `measure.yml` write disjoint paths, so applying the change again never conflicts.
 
 ### The site database lives under a directory of its own per build
 
