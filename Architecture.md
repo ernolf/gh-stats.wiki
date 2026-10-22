@@ -47,7 +47,7 @@ One run every 30 minutes. It restores the catalogue, derives the targets with `g
 
 ### `catalogue.yml`
 
-Writes `catalogue/releases.jsonl`, one sorted line per release with app id, version, nightly flag, release date and download URL, sorted, so that two extracts compare line by line. A stable version that was not in the previous extract is new and goes out as a `repository_dispatch` event of the type `measure`, at most 256 versions per event. Nightlies are not sent, since they are replaced under the same version. The first extract sends nothing; existing versions are measured by starting `measure.yml` by hand. Every run also sends the newest stable version of each app, and that of each of the `MEASURE_LINES` release lines before its newest, when the branch `data` has no result for it, whatever its status. A version `measure.yml` gave up on and listed in its issue is not sent again, and while a measurement runs none is sent, since its versions have no result yet. Before it commits, it thins the results with `gh-stats-data-prune`, so a run started by hand with **Run workflow** cleans up the branch `data` even when the catalogue did not change.
+Writes `catalogue/releases.jsonl`, one sorted line per release with app id, version, nightly flag, release date and download URL, sorted, so that two extracts compare line by line. A stable version that was not in the previous extract is new and goes out as a `repository_dispatch` event of the type `measure`, at most 256 versions per event. Nightlies are not sent, since they are replaced under the same version. The first extract sends nothing; existing versions are measured by starting `measure.yml` by hand. Every run also sends the newest stable version of each app, and that of each of the `MEASURE_LINES` release lines before its newest, when the branch `data` has no complete run for it, whatever its status. A run is complete while it holds every result its `summary.json` lists and none of the findings `STALE_FINDINGS` names. A version with an incomplete run is sent as well, also one that is not the newest of its line. So a run that lost a report, or that still shows a finding an analyser no longer reports, is measured again and replaced on the site. A version `measure.yml` gave up on and listed in its issue is not sent again, nor one whose check a request removed, and while a measurement runs none is sent, since its versions have no result yet. Before it commits, it thins the results with `gh-stats-data-prune`, so a run started by hand with **Run workflow** cleans up the branch `data` even when the catalogue did not change.
 
 ### `measure.yml`
 
@@ -71,6 +71,7 @@ Builds the site database with `gh-stats-site-db` from the sampler database, the 
 |---|---|---|
 | `MEASURE_LINES` | `1` | release lines before the newest whose newest version is measured as well, 0 to 4; `catalogue.yml` fails on another value, `measure.yml` keeps every line |
 | `MEASURE_PRUNE_LINES` | unset | `true` removes the results of the release lines beyond `MEASURE_LINES`; otherwise a lowered value only stops new measurements of them |
+| `STALE_FINDINGS` | unset | findings an analyser no longer reports, as `<tool>:<finding id>` separated by spaces, for example `bundle-report:split-not-effective`; `catalogue.yml` measures again every run that still carries one and fails on an entry of another form |
 
 ## Design decisions
 
@@ -86,7 +87,7 @@ The catalogue is kept the same way: its ETag lets an unchanged catalogue cost on
 
 ### The branch `data` is a single commit, written by two workflows
 
-The extract and the results are generated output. In a history every result that was ever removed would stay for good, and the repository would only grow. So every write replaces the branch with one new commit that holds its new tree and no parent. Before that, `gh-stats-data-prune` removes the older runs of a version that was measured again; the site shows only the newest run of a version anyway. Only the newest stable version of an app keeps its large reports; every other version keeps `summary.json`, `changelog-lint.json`, `php-compat.json` and `release/diff.json`, which the site shows for an older release.
+The extract and the results are generated output. In a history every result that was ever removed would stay for good, and the repository would only grow. So every write replaces the branch with one new commit that holds its new tree and no parent. Before that, `gh-stats-data-prune` removes the older runs of a version that was measured again; the site shows only the newest run of a version anyway. The newest run of a version keeps every file it holds.
 
 The push is a force-push with `--force-with-lease` against the commit the write started from, so it goes through only while no other write got ahead. When one did, the write fetches the new branch, applies its own change to it again and retries, up to five times. `catalogue.yml` and `measure.yml` write disjoint paths, so applying the change again never conflicts.
 
