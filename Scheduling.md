@@ -72,7 +72,7 @@ The hour is not a clock hour. It starts with the first request after the previou
 
 ## Running on GitHub Actions
 
-Instead of cron on a host, the workflow `.github/workflows/sampler.yml` runs the sampler on GitHub's runners. A run fetches the App Store catalogue, derives the targets with `gh-nc-appstore-targets` (see [[Monitoring the App Store]]), dispatches the extract of the catalogue (see [[Architecture]]), samples, thins the database with `gh-stats-prune --in-place` (see [[Data model]]), puts it back and dispatches the build of the [[Web interface]].
+Instead of cron on a host, the workflow `.github/workflows/gh-stats-sampler.yml` runs the sampler on GitHub's runners. A run fetches the App Store catalogue, derives the targets with `gh-nc-appstore-targets` (see [[Monitoring the App Store]]), dispatches the extract of the catalogue (see [[Architecture]]), samples, thins the database with `gh-stats-prune --in-place` (see [[Data model]]), puts it back and dispatches the build of the [[Web interface]].
 
 The workflow has no `schedule` trigger: in this repository a schedule never started a single run. It starts on `workflow_dispatch` only, every 30 minutes from a cron on a host (step 5 below) and on demand through **Run workflow**.
 
@@ -97,11 +97,11 @@ Each file of the catalogue is fetched with the ETag of its last answer and uploa
    gh release create sampler-db /var/tmp/downloads.sqlite.zst -R <owner>/gh-stats --prerelease --title "Sampler database" --notes "The sampler database, kept by the sampler workflow between runs."
    ```
 
-4. Start the first run with `gh workflow run sampler.yml -R <owner>/gh-stats`.
+4. Start the first run with `gh workflow run gh-stats-sampler.yml -R <owner>/gh-stats`.
 5. Dispatch the workflow from cron on a host whose `gh` is authenticated for the repository, for example with a drop-in `/etc/cron.d/gh-stats-sampler`:
 
    ```
-   17,47 * * * * root gh workflow run sampler.yml -R <owner>/gh-stats >/dev/null 2>&1
+   17,47 * * * * root gh workflow run gh-stats-sampler.yml -R <owner>/gh-stats >/dev/null 2>&1
    ```
 
    A dispatch that fails is lost, so a wrapper that repeats a failed command a few times is worth putting in front of `gh`. A run that is still going when the next one is dispatched finishes first; the next one waits.

@@ -64,7 +64,7 @@ Below follow the downloads: the release lines of the app's project with the figu
 
 ## How the site is built
 
-The workflow `.github/workflows/site.yml` builds the site and deploys it to GitHub Pages. The sampler workflow dispatches it after every upload of its database; **Run workflow** starts it by hand. A new measurement shows on the site with the next build. A build
+The workflow `.github/workflows/gh-stats-site.yml` builds the site and deploys it to GitHub Pages. The sampler workflow dispatches it after every upload of its database; **Run workflow** starts it by hand. A new measurement shows on the site with the next build. A build
 
 1. downloads the sampler database from the release `sampler-db` and the App Store catalogue from the release `catalogue`, and checks out the JSON results of the measurements from the branch `data`, without `reuse.json`, which lists every file of a checkout and is by far the largest,
 2. builds the site database with `gh-stats-site-db` (see below),
