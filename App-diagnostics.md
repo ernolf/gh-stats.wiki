@@ -100,6 +100,18 @@ gh-nc-appsdiag owner/repo:path/to/app 1.2.0
 
 A run ends when that directory has no `appinfo/info.xml`. The tag is the repository's; the version, the App Store release and the results are the app's. Where the GitHub release of the tag carries a tarball for each app, the [comparison](#the-release-comparison) takes the one whose name contains the app id.
 
+### Apps the server ships
+
+```
+gh-nc-appsdiag -s <server-version|master> <url|owner/repo>[:<dir>]
+```
+
+An app the Nextcloud server ships reaches its users in the server release archive, not through the App Store, so `-s` measures it as a server release ships it. The app is named as [`gh-nc-shipped`](Web-interface#gh-nc-shipped) lists it: `nextcloud/server:apps/<id>` for an app of the server tree, the app's own repository for one that has its own. The checkout is the tag of the server release, `v35.0.2` for `35.0.2`, in either repository, or for `master` the default branch, cloned without its history. No tag is offered, and a version on the command line ends the run.
+
+The targets run as for any other app. The [comparison](#the-release-comparison) holds what `make dist` stages against `apps/<id>/` of the archive of that server release, or of the daily archive `latest-master.zip`, which `gh-nc-shipped -x` unpacks from a single range of the archive. Of the archive only the name is recorded, as the tarball, and no size, since the archive holds the whole server.
+
+With `-a`, `-s` applies to every app of the batch.
+
 ## Results
 
 Each run writes one directory:
@@ -116,9 +128,9 @@ Each run writes one directory:
     release/diff.json   the same, with tarball, signature and counts
 ```
 
-A repository on a Forgejo or Gitea host gets a directory of its host above the owner; one on GitHub has none. For an app below the repository root, its app id comes between repository and version: `<logs>/[<host>/]<owner>/<repo>/<app-id>/<version>/<timestamp>/`. Two versions of an app never share a directory, and a version measured twice gets two timestamps side by side, so an older release can be measured later without touching what a newer one wrote.
+A repository on a Forgejo or Gitea host gets a directory of its host above the owner; one on GitHub has none. For an app below the repository root, its app id comes between repository and version: `<logs>/[<host>/]<owner>/<repo>/<app-id>/<version>/<timestamp>/`. With `-s` the server release takes the place of the version, as `server-35.0.2` or `server-master`, because a shipped app keeps its version over several server releases. Two versions of an app never share a directory, and a version measured twice gets two timestamps side by side, so an older release can be measured later without touching what a newer one wrote.
 
-`summary.json` is the file to build on. It names the app, the host of its repository in `repo_host`, the directory of an app below the root in `subdir` (null for one at the root), app id, version and requested version, the commit and tag measured, the ncmake ref (null where the files that ran differ from main), the head of main, the paths that differ and the stub URL, the host (name, CPU model, CPU count, memory), the inventory, every target with exit code and seconds (and in `json_skipped` why a target that keeps its JSON from a second run has none, null otherwise), the result files, and the release comparison with its counts. In the inventory, `build_file` names the file make read in the app as it came, before the stub went in, and its kind: `ncmake-stub` for a short file that names ncmake, `ncmake-copy` for a long one, a committed copy of the ncmake core, and `foreign` for any other. It is null for an app without a build file. Its `status` is `completed` for a run that got to the end, `stopped` for one that was declined before the stub went in, and `aborted` for one that ended early otherwise. `reason` holds the error message an aborted run ended with, and is null where there is none. A run that ends before the inventory has read the version still gets its directory, named after the requested version or `unversioned`, and an aborted run offers its checkout for removal like a finished one.
+`summary.json` is the file to build on. It names the app, the host of its repository in `repo_host`, the directory of an app below the root in `subdir` (null for one at the root), app id, version and requested version, the server release of a run with `-s` in `server` (`v35.0.2` or `master`, null otherwise), the commit and tag measured, the ncmake ref (null where the files that ran differ from main), the head of main, the paths that differ and the stub URL, the host (name, CPU model, CPU count, memory), the inventory, every target with exit code and seconds (and in `json_skipped` why a target that keeps its JSON from a second run has none, null otherwise), the result files, and the release comparison with its counts. In the inventory, `build_file` names the file make read in the app as it came, before the stub went in, and its kind: `ncmake-stub` for a short file that names ncmake, `ncmake-copy` for a long one, a committed copy of the ncmake core, and `foreign` for any other. It is null for an app without a build file. Its `status` is `completed` for a run that got to the end, `stopped` for one that was declined before the stub went in, and `aborted` for one that ended early otherwise. `reason` holds the error message an aborted run ended with, and is null where there is none. A run that ends before the inventory has read the version still gets its directory, named after the requested version or `unversioned`, and an aborted run offers its checkout for removal like a finished one.
 
 ## Batch runs
 
@@ -192,6 +204,8 @@ APPLIST_RELEASE_REPOS="nextcloud-releases christianlupus-nextcloud/cookbook-rele
 | `NC_APPSDIAG_JSON` | `consistency-audit build-audit bundle-report reuse changelog-lint build-verify php-compat` | targets whose `--json` result is kept |
 | `NC_APPSDIAG_JSON_RERUN` | `reuse` | of those, the targets that run a second time with `ARGS=--json` for it; `reuse` only after a run that linted |
 | `NC_APPSDIAG_AUTO` | `0` | `1` answers every question with its default |
+| `NC_APPSDIAG_SERVER` | none | the server release, as `-s` |
+| `SHIPPED_BIN` | `gh-nc-shipped` beside `gh-nc-appsdiag` | unpacks an app from a server release archive |
 | `NC_APPSDIAG_STUB_URL` | the ncmake bootstrap stub on `main` | the stub that goes in as `GNUmakefile` |
 | `NC_APPSDIAG_NCMAKE_REPO` | `https://github.com/ernolf/ncmake.git` | the repository whose main the run is compared with |
 | `TAG_MENU_MAX` | `12` | how many tags the menu offers |
