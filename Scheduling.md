@@ -82,8 +82,9 @@ A runner keeps nothing between runs, so what has to survive lives as assets of t
 |---|---|---|
 | `catalogue` | `apps.json`, `appapi_apps.json`, `categories.json`, each with its `.etag` | the workflow, on its first run |
 | `sampler-db` | `downloads.sqlite.zst` | you, once (see below) |
+| `sampler-db` | `tools.json` | the workflow |
 
-Each file of the catalogue is fetched with the ETag of its last answer and uploaded again only when it changed. The database is uploaded under the name `downloads.sqlite.zst.next` and renamed once the old asset is deleted, so an upload that breaks off never removes the only copy. A run that reported failed requests still uploads what it sampled.
+Each file of the catalogue is fetched with the ETag of its last answer and uploaded again only when it changed. The database is uploaded under the name `downloads.sqlite.zst.next` and renamed once the old asset is deleted, so an upload that breaks off never removes the only copy. A run that reported failed requests still uploads what it sampled. After the upload, `tools.json` records the versions of GitHub CLI, curl, OpenSSL, jq, sqlite3, zstd and git the run sampled with, uploaded only when one of them changed; the site lists them under **Built with**.
 
 ### Setting it up
 

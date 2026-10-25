@@ -70,7 +70,7 @@ Below follow the downloads: the release lines of the app's project with the figu
 
 The workflow `.github/workflows/gh-stats-site.yml` builds the site and deploys it to GitHub Pages. The sampler workflow dispatches it after every upload of its database; **Run workflow** starts it by hand. A new measurement shows on the site with the next build. A build
 
-1. downloads the sampler database from the release `sampler-db` and the App Store catalogue from the release `catalogue`, and checks out the JSON results of the measurements from the branch `data`, without `reuse.json`, which lists every file of a checkout and is by far the largest,
+1. downloads the sampler database and `tools.json` from the release `sampler-db` and the App Store catalogue from the release `catalogue`, and checks out the JSON results of the measurements and `tools.json` from the branch `data`, without `reuse.json`, which lists every file of a checkout and is by far the largest,
 2. builds the site database with `gh-stats-site-db` (see below),
 3. adds the libraries the pages use, sql.js, uPlot, marked and DOMPurify, each from its npm tarball, pinned to one version and checked against the integrity hash the npm registry lists for it, so visitors load nothing from a third-party host,
 4. deploys the pages under `site/` together with the database as a Pages artifact.
@@ -78,6 +78,8 @@ The workflow `.github/workflows/gh-stats-site.yml` builds the site and deploys i
 Nothing of it is committed, so the git history does not grow with every build.
 
 The database lies under `db/<run id>/` and `config.json` points to it. Pages lets a browser cache every file for 10 minutes; with a fixed name, a cached file of one build could meet a file of the next.
+
+`config.json` also names the versions shown under **Built with** at the foot of the page: those of the four libraries from `site/package-lock.json`, those of the tools the sampler ran with from `tools.json` in the release `sampler-db`, and those of Podman and ncmake from `tools.json` on the branch `data`. ncmake runs from its main branch, so its commit stands in for a version. The SQLite version is the one sql.js reports. Every component is a badge in its brand colour, with its logo where it has one; the logos are served with the site, so the page loads no badge from a third-party service.
 
 To deploy the site in a fork, set **Settings → Pages → Build and deployment → Source** to **GitHub Actions**.
 

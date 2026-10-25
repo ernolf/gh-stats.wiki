@@ -8,8 +8,8 @@ This page shows how the hosted setup of gh-stats fits together: the sampler on G
 |---|---|---|
 | branch `main` | the tools under `bin/`, the site under `site/`, the workflows in `.ncmake/workflows/` | the maintainer |
 | release `catalogue` | `apps.json` and `appapi_apps.json`, the App Store catalogue and its ExApps, and `categories.json`, the names of its categories, each with the ETag of its last answer in a `.etag` beside it | `gh-stats-sampler.yml` |
-| release `sampler-db` | `downloads.sqlite.zst`, the sampler database | `gh-stats-sampler.yml` |
-| branch `data` | `catalogue/releases.jsonl`, an extract of the catalogue, and `apps/`, the results of the measurements | `gh-stats-catalogue.yml`, `gh-stats-measure.yml` |
+| release `sampler-db` | `downloads.sqlite.zst`, the sampler database, and `tools.json`, the versions of the tools the last run sampled with | `gh-stats-sampler.yml` |
+| branch `data` | `catalogue/releases.jsonl`, an extract of the catalogue, `apps/`, the results of the measurements, and `tools.json`, the versions of Podman and ncmake the newest results were measured with | `gh-stats-catalogue.yml`, `gh-stats-measure.yml` |
 | GitHub Pages | the site with its database, built fresh by every run | `gh-stats-site.yml` |
 
 The branch `data` shares no history with `main`. The download counters are not in it: they live only in the sampler database.
@@ -55,7 +55,7 @@ Measures app versions with `gh-nc-appsdiag` (see [[App diagnostics]]), in three 
 
 1. `plan` lists the versions from the event or from the input `versions`; without either, the newest stable version of every app.
 2. `measure` runs one matrix job per version, at most 8 at a time, and uploads its run directory as an artifact.
-3. `collect` adds all results to `apps/` on the branch `data`, thins them with `gh-stats-data-prune` and dispatches the versions beyond the first 256 as a new run.
+3. `collect` adds all results to `apps/` on the branch `data`, thins them with `gh-stats-data-prune`, records the versions of Podman and ncmake in `tools.json` and dispatches the versions beyond the first 256 as a new run.
 
 A version whose run says nothing about the app is measured again: one that did not complete, whose rebuild was stopped at its time limit, or whose job left no outcome. A failed target or an app that does not build is a result and stays as it is. `collect` dispatches the versions to measure again as a new run, up to three attempts in all. What still has no result then goes into one open issue titled **App versions without a result**, labelled `appsdiag` and assigned to the owner of the repository; later reports go into it as comments, so a notification goes out only then. Once the issue is closed, `gh-stats-catalogue.yml` sends those versions again.
 
@@ -63,7 +63,7 @@ Results that are kept are `summary.json`, the analyser results and the release d
 
 ### `gh-stats-site.yml`
 
-Builds the site database with `gh-stats-site-db` from the sampler database, the catalogue and the results on the branch `data`, adds sql.js, uPlot, marked and DOMPurify from the npm registry, each checked against its integrity, and deploys everything to GitHub Pages. Nothing of it is committed. The details are in [Web interface](Web-interface#how-the-site-is-built).
+Builds the site database with `gh-stats-site-db` from the sampler database, the catalogue and the results on the branch `data`, adds sql.js, uPlot, marked and DOMPurify from the npm registry, each checked against its integrity, and deploys everything to GitHub Pages. `config.json` names the versions of these libraries and of the tools from both `tools.json`, which the page shows under **Built with**. Nothing of it is committed. The details are in [Web interface](Web-interface#how-the-site-is-built).
 
 ### Repository variables
 
