@@ -48,6 +48,10 @@ Ticking rows in the table puts them into the charts above it, in the order they 
 
 **Over time** shows the downloads per hour, day or week, or the downloads in total at the end of each, over the last 7, 30 or 90 days, the last year or since the sampling began, as lines or bars, optionally on a log scale. A bucket that would give more than 2500 points over the range is disabled, and a disabled choice moves to the finest one left. The first sample of a repository is where its counting begins, not downloads within its bucket. Of more than 10 series, the 10 with the most downloads are drawn, and a note below the chart says so.
 
+## Across a reload
+
+The start page keeps its settings across a reload: the tab, the filter, Released since, the category, Nextcloud from and to, the column and direction the table is sorted by, and every control of the charts. They live in the `localStorage` of the browser, under the key `gh-stats.settings`, and only those that differ from the defaults; no cookie is set and nothing leaves the browser. A stored choice the page no longer offers, such as a category the catalogue has dropped, falls back to its default. A browser that blocks the site data, or a private window once it is closed, keeps nothing, and the page starts from the defaults. **Reset**, beside Released since, sets every control back to its default and removes the key. The ticked rows are not kept.
+
 ## The app page
 
 Every app of the App Store catalogue has a page of its own at `#app/<app id>`, for example [`#app/files_sharing_raw`](https://ernolf.github.io/gh-stats/#app/files_sharing_raw). It opens without loading the database again, and **All apps** or the back button of the browser returns to the start page with the same rows ticked and at the same scroll position.
