@@ -8,6 +8,7 @@ This page shows how the hosted setup of gh-stats fits together: the sampler on G
 |---|---|---|
 | branch `main` | the tools under `bin/`, the site under `site/`, the workflows in `.ncmake/workflows/` | the maintainer |
 | release `catalogue` | `apps.json` and `appapi_apps.json`, the App Store catalogue and its ExApps, and `categories.json`, the names of its categories, each with the ETag of its last answer in a `.etag` beside it | `gh-stats-sampler.yml` |
+| release `catalogue` | `shipped.json`, the apps the Nextcloud server ships, by server release | `gh-stats-catalogue.yml` |
 | release `sampler-db` | `downloads.sqlite.zst`, the sampler database, and `tools.json`, the versions of the tools the last run sampled with | `gh-stats-sampler.yml` |
 | branch `data` | `catalogue/releases.jsonl`, an extract of the catalogue, `apps/`, the results of the measurements, and `tools.json`, the versions of Podman and ncmake the newest results were measured with | `gh-stats-catalogue.yml`, `gh-stats-measure.yml` |
 | GitHub Pages | the site with its database, built fresh by every run | `gh-stats-site.yml` |
@@ -23,6 +24,7 @@ cron on a host, 17 and 47 past the hour
 gh-stats-sampler.yml ─────── every run ──────────► gh-stats-catalogue.yml
   catalogue ⇄ release catalogue                       extract ──► branch data
   database  ⇄ release sampler-db                      new and unmeasured versions
+        │                                             shipped apps ⇄ release catalogue
         │                                                    │ repository_dispatch measure
         │ gh workflow run                                    ▼
         ▼                                             gh-stats-measure.yml
@@ -37,7 +39,7 @@ Every workflow starts on `workflow_dispatch` or `repository_dispatch` only. A `s
 | Workflow | Started by | Reads | Writes | Permissions |
 |---|---|---|---|---|
 | `gh-stats-sampler.yml` | the cron, **Run workflow** | release `catalogue`, release `sampler-db`, the App Store catalogue | both releases | `contents: write`, `actions: write`, the secret `SAMPLER_TOKEN` |
-| `gh-stats-catalogue.yml` | `gh-stats-sampler.yml` on every run, **Run workflow** | release `catalogue`, branch `data`, the runs of `gh-stats-measure.yml`, the issue of the versions without a result | `catalogue/releases.jsonl` and the thinned `apps/` on branch `data`, `measure` events | `contents: write`, `actions: read`, `issues: read` |
+| `gh-stats-catalogue.yml` | `gh-stats-sampler.yml` on every run, **Run workflow** | release `catalogue`, branch `data`, the runs of `gh-stats-measure.yml`, the issue of the versions without a result, the server archives | `catalogue/releases.jsonl` and the thinned `apps/` on branch `data`, `measure` events, `shipped.json` in release `catalogue` | `contents: write`, `actions: read`, `issues: read` |
 | `gh-stats-measure.yml` | `measure` events, **Run workflow** | release `catalogue` | `apps/` on branch `data`, the issue of the versions without a result | `contents: read`; only its `collect` job has `contents: write` and `issues: write` |
 | `gh-stats-site.yml` | `gh-stats-sampler.yml`, after every database upload | both releases, branch `data` | GitHub Pages | `contents: read`, `pages: write`, `id-token: write` |
 
@@ -48,6 +50,8 @@ One run every 30 minutes. It restores the catalogue, derives the targets with `g
 ### `gh-stats-catalogue.yml`
 
 Writes `catalogue/releases.jsonl`, one sorted line per release with app id, version, nightly flag, release date and download URL, sorted, so that two extracts compare line by line. A stable version that was not in the previous extract is new and goes out as a `repository_dispatch` event of the type `measure`, at most 256 versions per event. Nightlies are not sent, since they are replaced under the same version. The first extract sends nothing; existing versions are measured by starting `gh-stats-measure.yml` by hand. Every run also sends the newest stable version of each app, and that of each of the `MEASURE_LINES` release lines before its newest, when the branch `data` has no complete run for it, whatever its status. A run is complete while it holds every result its `summary.json` lists and none of the findings `STALE_FINDINGS` names. A version with an incomplete run is sent as well, also one that is not the newest of its line. So a run that lost a report, or that still shows a finding an analyser no longer reports, is measured again and replaced on the site. A version `gh-stats-measure.yml` gave up on and listed in its issue is not sent again, nor one whose check a request removed, and while a measurement runs none is sent, since its versions have no result yet. Before it commits, it thins the results with `gh-stats-data-prune`, so a run started by hand with **Run workflow** cleans up the branch `data` even when the catalogue did not change.
+
+Last, it runs [`gh-nc-shipped`](Web-interface#gh-nc-shipped) on the `shipped.json` of the release `catalogue`, which lists the apps the server ships from the archives of its maintained majors, of its newest end-of-life major and of master, and uploads the file again only when it changed. An archive whose ETag is that of the previous file is not read again, so a run without a new server release and without a new master archive reads none.
 
 ### `gh-stats-measure.yml`
 
@@ -63,7 +67,7 @@ Results that are kept are `summary.json`, the analyser results and the release d
 
 ### `gh-stats-site.yml`
 
-Builds the site database with `gh-stats-site-db` from the sampler database, the catalogue and the results on the branch `data`, adds sql.js, uPlot, marked and DOMPurify from the npm registry, each checked against its integrity, and deploys everything to GitHub Pages. `config.json` names the versions of these libraries and of the tools from both `tools.json`, which the page shows under **Built with**. Nothing of it is committed. The details are in [Web interface](Web-interface#how-the-site-is-built).
+Builds the site database with `gh-stats-site-db` from the sampler database, the catalogue, the shipped apps and the results on the branch `data`, adds sql.js, uPlot, marked and DOMPurify from the npm registry, each checked against its integrity, and deploys everything to GitHub Pages. `config.json` names the versions of these libraries and of the tools from both `tools.json`, which the page shows under **Built with**. Nothing of it is committed. The details are in [Web interface](Web-interface#how-the-site-is-built).
 
 ### Repository variables
 

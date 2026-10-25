@@ -81,6 +81,7 @@ A runner keeps nothing between runs, so what has to survive lives as assets of t
 | Release | Assets | Created by |
 |---|---|---|
 | `catalogue` | `apps.json`, `appapi_apps.json`, `categories.json`, each with its `.etag` | the workflow, on its first run |
+| `catalogue` | `shipped.json` | `gh-stats-catalogue.yml`, on its first run (see [[Architecture]]) |
 | `sampler-db` | `downloads.sqlite.zst` | you, once (see below) |
 | `sampler-db` | `tools.json` | the workflow |
 
