@@ -19,7 +19,7 @@ The evaluation is the same for everyone; only the way the catalogue is obtained 
 
 | `APPSTORE_SOURCE` | How the catalogue is obtained | Needs |
 |---|---|---|
-| `download` (default) | Fetches `https://apps.nextcloud.com/api/v1/apps.json` and `appapi_apps.json` beside it and caches each, following the redirects of the App Store's load balancer to another of its hosts. The next fetch sends `If-None-Match`, so an unchanged file costs a `304` and no transfer. | network access |
+| `download` (default) | Fetches `https://apps.nextcloud.com/api/v1/apps.json` and `appapi_apps.json` beside it and caches each, following the redirects of the App Store's load balancer to another of its hosts. The next fetch sends `If-None-Match`, so an unchanged file costs a `304` and no transfer. With them comes `categories.json`, the names of the App Store categories, which only the [site](Web-interface) reads; when it cannot be fetched and has no cache, the targets are written all the same. | network access |
 | `appdata` | Reads a Nextcloud instance's own copy under `<datadir>/appdata_<instanceid>/appstore/apps.json`, and the `appapi_apps.json` beside it, which only the AppAPI app writes. | a local Nextcloud |
 | `ebtb` | Reads the copy kept by the [ebtb](https://github.com/ernolf/ebtb#nc-apps) `nc-apps` tool, found through its `apps.db` because the file name changes on every refresh. It keeps no `appapi_apps.json`, so no ExApp becomes a target. | `nc-apps` in use |
 
@@ -40,6 +40,8 @@ For `appdata`, either set `APPSTORE_APPDATA_FILE` to the file, or set `APPSTORE_
 | `APPSTORE_CACHE` | `/var/lib/gh-stats/apps.json` | `download`: the cached catalogue, with its ETag beside it as `.etag` |
 | `APPSTORE_APPAPI_URL` | `appapi_apps.json` beside `APPSTORE_URL` | `download`: the URL of the ExApps |
 | `APPSTORE_APPAPI_CACHE` | `appapi_apps.json` in the directory of `APPSTORE_CACHE` | `download`: the cached ExApps, with their ETag beside it as `.etag` |
+| `APPSTORE_CATEGORIES_URL` | `categories.json` beside `APPSTORE_URL` | `download`: the URL of the category names |
+| `APPSTORE_CATEGORIES_CACHE` | `categories.json` in the directory of `APPSTORE_CACHE` | `download`: the cached category names, with their ETag beside them as `.etag` |
 | `APPSTORE_INCLUDE_ENTERPRISE` | `true` | `download`: include enterprise-only apps (`?include_enterprise=true`), in both files |
 | `APPSTORE_APPDATA_FILE` | empty | `appdata`: the path of `apps.json` |
 | `APPSTORE_OCC` | empty | `appdata`: an `occ` command to derive the path from, when the file is not set |

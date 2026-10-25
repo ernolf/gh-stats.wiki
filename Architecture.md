@@ -7,7 +7,7 @@ This page shows how the hosted setup of gh-stats fits together: the sampler on G
 | Place | What it holds | Written by |
 |---|---|---|
 | branch `main` | the tools under `bin/`, the site under `site/`, the workflows in `.ncmake/workflows/` | the maintainer |
-| release `catalogue` | `apps.json` and `appapi_apps.json`, the App Store catalogue and its ExApps, each with the ETag of its last answer in a `.etag` beside it | `gh-stats-sampler.yml` |
+| release `catalogue` | `apps.json` and `appapi_apps.json`, the App Store catalogue and its ExApps, and `categories.json`, the names of its categories, each with the ETag of its last answer in a `.etag` beside it | `gh-stats-sampler.yml` |
 | release `sampler-db` | `downloads.sqlite.zst`, the sampler database | `gh-stats-sampler.yml` |
 | branch `data` | `catalogue/releases.jsonl`, an extract of the catalogue, and `apps/`, the results of the measurements | `gh-stats-catalogue.yml`, `gh-stats-measure.yml` |
 | GitHub Pages | the site with its database, built fresh by every run | `gh-stats-site.yml` |

@@ -80,7 +80,7 @@ A runner keeps nothing between runs, so what has to survive lives as assets of t
 
 | Release | Assets | Created by |
 |---|---|---|
-| `catalogue` | `apps.json`, `appapi_apps.json`, each with its `.etag` | the workflow, on its first run |
+| `catalogue` | `apps.json`, `appapi_apps.json`, `categories.json`, each with its `.etag` | the workflow, on its first run |
 | `sampler-db` | `downloads.sqlite.zst` | you, once (see below) |
 
 Each file of the catalogue is fetched with the ETag of its last answer and uploaded again only when it changed. The database is uploaded under the name `downloads.sqlite.zst.next` and renamed once the old asset is deleted, so an upload that breaks off never removes the only copy. A run that reported failed requests still uploads what it sampled.
