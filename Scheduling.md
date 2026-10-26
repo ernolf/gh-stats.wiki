@@ -91,7 +91,7 @@ Each file of the catalogue is fetched with the ETag of its last answer and uploa
 ### Setting it up
 
 1. Create a personal access token (classic) without scopes and without expiry, and store it as the repository secret `SAMPLER_TOKEN`. The `GITHUB_TOKEN` of a workflow is limited to 1000 requests per hour and repository, too few for the App Store targets. The token draws from the 5000 per hour of its account, shared with every other sampler of that account (see [The API budget](#the-api-budget)). Every request is conditional and a run starts only when the remaining budget covers it, so two runs per hour fit.
-2. Put the hand-curated targets into `SAMPLER_TARGETS` in the workflow, separated by spaces, as owners or `[host/]owner/repo` slugs.
+2. Optionally, create the Actions variable `SAMPLER_TARGETS` (**Settings** → **Secrets and variables** → **Actions** → **Variables**) with the hand-curated targets, as owners or `[host/]owner/repo` slugs separated by spaces or line breaks. Without it, the sampler samples only the App Store targets.
 3. Seed the database from an existing one. The workflow never starts an empty database: without an intact copy in either release the run stops with an error.
 
    ```sh
