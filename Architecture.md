@@ -10,6 +10,7 @@ This page shows how the hosted setup of gh-stats fits together: the sampler on G
 | release `catalogue` | `apps.json` and `appapi_apps.json`, the App Store catalogue and its ExApps, and `categories.json`, the names of its categories, each with the ETag of its last answer in a `.etag` beside it | `gh-stats-sampler.yml` |
 | release `catalogue` | `shipped.json`, the apps the Nextcloud server ships, by server release | `gh-stats-catalogue.yml` |
 | release `sampler-db` | `downloads.sqlite.zst`, the sampler database, and `tools.json`, the versions of the tools the last run sampled with | `gh-stats-sampler.yml` |
+| release `sampler-db-backup` | the backups of the sampler database, one for each upload, thinned to the newest and one per day | `gh-stats-sampler.yml` |
 | branch `data` | `catalogue/releases.jsonl`, an extract of the catalogue, `apps/`, the results of the measurements, and `tools.json`, the versions of Podman and ncmake the newest results were measured with | `gh-stats-catalogue.yml`, `gh-stats-measure.yml` |
 | GitHub Pages | the site with its database, built fresh by every run | `gh-stats-site.yml` |
 
@@ -38,14 +39,14 @@ Every workflow starts on `workflow_dispatch` or `repository_dispatch` only. A `s
 
 | Workflow | Started by | Reads | Writes | Permissions |
 |---|---|---|---|---|
-| `gh-stats-sampler.yml` | the cron, **Run workflow** | release `catalogue`, release `sampler-db`, the App Store catalogue | both releases | `contents: write`, `actions: write`, the secret `SAMPLER_TOKEN` |
+| `gh-stats-sampler.yml` | the cron, **Run workflow** | release `catalogue`, release `sampler-db`, the App Store catalogue | the three releases | `contents: write`, `actions: write`, the secret `SAMPLER_TOKEN` |
 | `gh-stats-catalogue.yml` | `gh-stats-sampler.yml` on every run, **Run workflow** | release `catalogue`, branch `data`, the runs of `gh-stats-measure.yml`, the issue of the versions without a result, the server archives | `catalogue/releases.jsonl` and the thinned `apps/` on branch `data`, `measure` events, `shipped.json` in release `catalogue` | `contents: write`, `actions: read`, `issues: read` |
 | `gh-stats-measure.yml` | `measure` events, **Run workflow** | release `catalogue` | `apps/` on branch `data`, the issue of the versions without a result | `contents: read`; only its `collect` job has `contents: write` and `issues: write` |
 | `gh-stats-site.yml` | `gh-stats-sampler.yml`, after every database upload | both releases, branch `data` | GitHub Pages | `contents: read`, `pages: write`, `id-token: write` |
 
 ### `gh-stats-sampler.yml`
 
-One run every 30 minutes. It restores the catalogue, derives the targets with `gh-nc-appstore-targets` (see [[Monitoring the App Store]]), keeps each changed file of the catalogue and dispatches `gh-stats-catalogue.yml`, also when nothing changed, since the catalogue may hold versions that were never measured. Only `apps.json` goes into the extract: an ExApp is not built, so it is never measured. Then it restores the database, runs `gh-release-sampler`, thins the database with `gh-stats-prune` and uploads it, and dispatches `gh-stats-site.yml`. The concurrency group `sampler` lets a running sample finish and upload before the next one restores the database. Setting it up is described in [Scheduling](Scheduling#running-on-github-actions).
+One run every 30 minutes. It restores the catalogue, derives the targets with `gh-nc-appstore-targets` (see [[Monitoring the App Store]]), keeps each changed file of the catalogue and dispatches `gh-stats-catalogue.yml`, also when nothing changed, since the catalogue may hold versions that were never measured. Only `apps.json` goes into the extract: an ExApp is not built, so it is never measured. Then it restores the database, runs `gh-release-sampler`, thins the database with `gh-stats-prune` and stores it with `gh-stats-db`, which backs it up first (see [Keeping the database](Scheduling#keeping-the-database)), and dispatches `gh-stats-site.yml`. The concurrency group `sampler` lets a running sample finish and upload before the next one restores the database. Setting it up is described in [Scheduling](Scheduling#running-on-github-actions).
 
 ### `gh-stats-catalogue.yml`
 

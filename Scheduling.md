@@ -84,14 +84,15 @@ A runner keeps nothing between runs, so what has to survive lives as assets of t
 | `catalogue` | `shipped.json` | `gh-stats-catalogue.yml`, on its first run (see [[Architecture]]) |
 | `sampler-db` | `downloads.sqlite.zst` | you, once (see below) |
 | `sampler-db` | `tools.json` | the workflow |
+| `sampler-db-backup` | `downloads-<UTC time>.sqlite.zst`, the backups of the database | the workflow, on its first upload of the database |
 
-Each file of the catalogue is fetched with the ETag of its last answer and uploaded again only when it changed. The database is uploaded under the name `downloads.sqlite.zst.next` and renamed once the old asset is deleted, so an upload that breaks off never removes the only copy. A run that reported failed requests still uploads what it sampled. After the upload, `tools.json` records the versions of GitHub CLI, curl, OpenSSL, jq, sqlite3, zstd and git the run sampled with, uploaded only when one of them changed; the site lists them under **Built with**.
+Each file of the catalogue is fetched with the ETag of its last answer and uploaded again only when it changed. `bin/gh-stats-db` restores and stores the database, here and wherever a workflow reads or writes it (see [Keeping the database](#keeping-the-database)). A run that reported failed requests still uploads what it sampled. After the upload, `tools.json` records the versions of GitHub CLI, curl, OpenSSL, jq, sqlite3, zstd and git the run sampled with, uploaded only when one of them changed; the site lists them under **Built with**.
 
 ### Setting it up
 
 1. Create a personal access token (classic) without scopes and without expiry, and store it as the repository secret `SAMPLER_TOKEN`. The `GITHUB_TOKEN` of a workflow is limited to 1000 requests per hour and repository, too few for the App Store targets. The token draws from the 5000 per hour of its account, shared with every other sampler of that account (see [The API budget](#the-api-budget)). Every request is conditional and a run starts only when the remaining budget covers it, so two runs per hour fit.
 2. Put the hand-curated targets into `SAMPLER_TARGETS` in the workflow, separated by spaces, as owners or `[host/]owner/repo` slugs.
-3. Seed the database from an existing one. The workflow never starts an empty database: without the asset the run stops with an error.
+3. Seed the database from an existing one. The workflow never starts an empty database: without an intact copy in either release the run stops with an error.
 
    ```sh
    gh-stats-prune -o /var/tmp/downloads.sqlite
@@ -115,4 +116,28 @@ gh release download sampler-db -R <owner>/gh-stats -p downloads.sqlite.zst && zs
 GH_STATS_DB=./downloads.sqlite gh-stats
 ```
 
-If a run stops with `No downloads.sqlite.zst in the release sampler-db` while the release holds `downloads.sqlite.zst.next`, a run broke off between deleting the old asset and renaming the new one. Rename the asset back to `downloads.sqlite.zst` in the release.
+### Keeping the database
+
+`gh-stats-db restore` takes the first copy that downloads, decompresses and passes `PRAGMA integrity_check`, in this order: `downloads.sqlite.zst`, `downloads.sqlite.zst.next` and `downloads.sqlite.zst.prev` in `sampler-db`, then the backups in `sampler-db-backup`, newest first. Every copy but the first is taken with a warning that names it. It changes no release, so the site build uses it with read access only.
+
+`gh-stats-db store` writes nothing unless the database passes the integrity check, its compressed form decompresses to the same bytes, its newest run is not older than that of the restored copy, and no table holds fewer rows. A table the run thins keeps every series instead. Then:
+
+1. The database goes to `sampler-db-backup` as `downloads-<UTC time>.sqlite.zst`. The first backup is preceded by the copy it replaces.
+2. When the run restored `.next` or `.prev` because `downloads.sqlite.zst` was gone, that asset is renamed back.
+3. The database is uploaded to `sampler-db` as `downloads.sqlite.zst.next`.
+4. The old asset is renamed to `.prev`, the new one to `downloads.sqlite.zst`, and `.prev` is deleted.
+5. The backups are thinned to the newest `SAMPLER_DB_BACKUPS` and the newest of each UTC day for `SAMPLER_DB_BACKUP_DAYS` days.
+
+An upload counts once the asset is complete and downloads to the same bytes. After every call that changes a release, the release is read again and the next step follows from what it holds, so a call that failed after it took effect is not repeated. At no point does a release hold the only copy.
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `SAMPLER_DB_TAG` | `sampler-db` | the release of the database |
+| `SAMPLER_DB_ASSET` | `downloads.sqlite.zst` | its asset |
+| `SAMPLER_DB_BACKUP_TAG` | `sampler-db-backup` | the release of the backups, created as a prerelease when missing |
+| `SAMPLER_DB_BACKUPS` | `48` | the newest backups that always stay |
+| `SAMPLER_DB_BACKUP_DAYS` | `30` | the days for which the newest backup of each UTC day stays besides them |
+| `SAMPLER_DB_ATTEMPTS` | `5` | how often a call to GitHub is tried |
+| `SAMPLER_DB_CALL_TIMEOUT` | `300` | the seconds after which a call is given up |
+
+A run that stops with `no intact database in the releases sampler-db and sampler-db-backup` found no copy it could use. Seed the database again as in step 3, with `gh release upload sampler-db` instead of `gh release create` while the release exists.

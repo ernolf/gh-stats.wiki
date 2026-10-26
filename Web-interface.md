@@ -155,6 +155,6 @@ The lowest major whose first release, `M.0.0`, or one of the archives read lists
 | `SERVER_DOWNLOAD_URL` | `https://download.nextcloud.com/server` | the download base, with `releases/` and `daily/` below it |
 | `SHIPPED_MAX_READS` | `5` | the archives a run reads besides the newest of each major and master |
 
-`-x` unpacks `apps/<app-id>/` of the archive of one server release, `35.0.2` or `v35.0.2`, or of the daily archive of master, into `<dir>/<app-id>/` and prints the URL of the archive; it reads and writes nothing else. The files of an app lie one after the other in the archive, so one range carries all of them, and each file is cut out of it locally. [`gh-nc-appsdiag -s`](App-diagnostics#apps-the-server-ships) compares that tree with what the app's source builds.
+`-x` unpacks `apps/<app-id>/` of the archive of one server release, `35.0.2` or `v35.0.2`, or of the daily archive of master, into `<dir>/<app-id>/` and prints the URL of the archive, then the `$OC_Build` of its `version.php`: the time the archive was built and the server commit it was built from. It reads and writes nothing else. The files of an app lie one after the other in the archive, so one range carries all of them, and each file is cut out of it locally. [`gh-nc-appsdiag -s`](App-diagnostics#apps-the-server-ships) compares that tree with what the app's source builds.
 
 The workflow `gh-stats-catalogue.yml` runs it after every extract and keeps the file as an asset of the release `catalogue`, uploaded only when it changed.

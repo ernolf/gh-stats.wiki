@@ -106,9 +106,9 @@ A run ends when that directory has no `appinfo/info.xml`. The tag is the reposit
 gh-nc-appsdiag -s <server-version|master> <url|owner/repo>[:<dir>]
 ```
 
-An app the Nextcloud server ships reaches its users in the server release archive, not through the App Store, so `-s` measures it as a server release ships it. The app is named as [`gh-nc-shipped`](Web-interface#gh-nc-shipped) lists it: `nextcloud/server:apps/<id>` for an app of the server tree, the app's own repository for one that has its own. The checkout is the tag of the server release, `v35.0.2` for `35.0.2`, in either repository, or for `master` the default branch, cloned without its history. No tag is offered, and a version on the command line ends the run.
+An app the Nextcloud server ships reaches its users in the server release archive, not through the App Store, so `-s` measures it as a server release ships it. The app is named as [`gh-nc-shipped`](Web-interface#gh-nc-shipped) lists it: `nextcloud/server:apps/<id>` for an app of the server tree, the app's own repository for one that has its own. The checkout is the tag of the server release, `v35.0.2` for `35.0.2`, in either repository. For `master` it is the commit the daily archive was built from. The `$OC_Build` in `version.php` of the archive holds the time of the build and the server commit, and an app of the server tree is checked out at that commit. The archive records no commit of an app with a repository of its own, so of the first-parent commits of its default branch up to the time of the build, the newest whose files are those of the archive, compared by blob id wherever the commit tracks them, is checked out. Of the newest `SERVER_BUILD_CANDIDATES` commits up to that time, the one with the fewest files that differ is taken if none matches, with a warning. No tag is offered, and a version on the command line ends the run.
 
-The targets run as for any other app. The [comparison](#the-release-comparison) holds what `make dist` stages against `apps/<id>/` of the archive of that server release, or of the daily archive `latest-master.zip`, which `gh-nc-shipped -x` unpacks from a single range of the archive. Of the archive only the name is recorded, as the tarball, and no size, since the archive holds the whole server.
+The targets run as for any other app. The [comparison](#the-release-comparison) holds what `make dist` stages against `apps/<id>/` of the archive of that server release, or of the daily archive `latest-master.zip`, which `gh-nc-shipped -x` unpacks from a single range of the archive before anything else is read, so the commit is chosen against the same archive the comparison reads. Of the archive only the name is recorded, as the tarball, and no size, since the archive holds the whole server.
 
 With `-a`, `-s` applies to every app of the batch.
 
@@ -206,6 +206,8 @@ APPLIST_RELEASE_REPOS="nextcloud-releases christianlupus-nextcloud/cookbook-rele
 | `NC_APPSDIAG_AUTO` | `0` | `1` answers every question with its default |
 | `NC_APPSDIAG_SERVER` | none | the server release, as `-s` |
 | `SHIPPED_BIN` | `gh-nc-shipped` beside `gh-nc-appsdiag` | unpacks an app from a server release archive |
+| `SERVER_REPO` | `nextcloud/server` | the server repository; for `master`, an app of its tree is checked out at the commit the daily archive names |
+| `SERVER_BUILD_CANDIDATES` | `50` | for `master`, how many commits of an app with a repository of its own, newest first, are held against the archive |
 | `NC_APPSDIAG_STUB_URL` | the ncmake bootstrap stub on `main` | the stub that goes in as `GNUmakefile` |
 | `NC_APPSDIAG_NCMAKE_REPO` | `https://github.com/ernolf/ncmake.git` | the repository whose main the run is compared with |
 | `TAG_MENU_MAX` | `12` | how many tags the menu offers |
