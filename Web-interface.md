@@ -158,3 +158,33 @@ The lowest major whose first release, `M.0.0`, or one of the archives read lists
 `-x` unpacks `apps/<app-id>/` of the archive of one server release, `35.0.2` or `v35.0.2`, also of a pre-release such as `37.0.0rc1`, or of the daily archive of master, into `<dir>/<app-id>/` and prints the URL of the archive, then the `$OC_Build` of its `version.php`: the time the archive was built and the server commit it was built from. It reads and writes nothing else. The files of an app lie one after the other in the archive, so one range carries all of them, and each file is cut out of it locally. [`gh-nc-appsdiag -s`](App-diagnostics#apps-the-server-ships) compares that tree with what the app's source builds.
 
 The workflow `gh-stats-catalogue.yml` runs it after every extract and keeps the file as an asset of the release `catalogue`, uploaded only when it changed.
+
+## `gh-nc-unlisted`
+
+```sh
+gh-nc-unlisted [-f <file>]
+```
+
+Writes the Nextcloud apps that are neither in the App Store catalogue nor shipped by the server to `<file>` as JSON, by default `unlisted.json` in the state directory. Its owners are those the catalogue, `apps.json` and `appapi_apps.json`, names on GitHub through the download URL of a release, the website or the issue tracker of an app, the owners of the repositories in the `shipped.json` of [`gh-nc-shipped`](#gh-nc-shipped), those the catalogue names on another host that answers `/api/v1/version` as Forgejo and Gitea do, and those `UNLISTED_INCLUDE` names. Every repository of each owner is listed. One that is a fork, a mirror, archived, empty or private is left out, as is one `UNLISTED_EXCLUDE` names; a repository `UNLISTED_INCLUDE` names is read whatever it is, unless it is empty or private.
+
+Of each repository the tree of the default branch is fetched without its blobs, which takes about two seconds, and every tracked `appinfo/info.xml`, at the root or in a directory below it, that declares a `<nextcloud>` dependency is an app: its id, name and version and the `min-version` and `max-version` of that dependency are kept with the directory it is in. Of a repository with an app, the newest tag and whether one of its newest `UNLISTED_RELEASES` releases carries a `.tar.gz` or `.tgz` asset are kept as well.
+
+`repos` holds every repository read, with or without an app, under `[<host>/]<owner>/<repo>` in lower case, with the times it was created and last pushed. A repository whose pushed time is unchanged is taken over from the previous file unread. A run reads at most `UNLISTED_MAX_READS` repositories, the most recently pushed first, and leaves the rest to the next run; one that could not be read keeps its previous entry and is due again in the next run. The repositories of an owner whose listing failed are taken over, those of an owner that no longer exists are dropped.
+
+`apps` lists the apps of `repos` whose id is neither in the catalogue nor in a server release of `shipped.json`, nor named by `UNLISTED_EXCLUDE`, sorted by id. Of several repositories with the same id, the one created first counts.
+
+`UNLISTED_INCLUDE` and `UNLISTED_EXCLUDE` take owners and repositories as `owner`, `owner/repo`, `host/owner` or `host/owner/repo`, separated by spaces or line breaks; a first part with a dot is a host, without one the host is `github.com`. `UNLISTED_EXCLUDE` also takes app ids, as `id:<app-id>`, since a bare word is an owner. An entry of another form ends the run.
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `UNLISTED_FILE` | `$GH_STATS_DIR/unlisted.json` | as `-f` |
+| `APPSTORE_CACHE` | `$GH_STATS_DIR/apps.json` | the App Store catalogue |
+| `APPSTORE_APPAPI_CACHE` | beside `APPSTORE_CACHE` | the AppAPI catalogue `appapi_apps.json` |
+| `SHIPPED_CACHE` | beside `APPSTORE_CACHE` | `shipped.json`, optional |
+| `UNLISTED_INCLUDE` | unset | owners and repositories to scan as well |
+| `UNLISTED_EXCLUDE` | unset | owners, repositories and app ids to leave out |
+| `UNLISTED_MAX_READS` | `3000` | the repositories a run reads |
+| `UNLISTED_JOBS` | `8` | the listings and reads that run at once |
+| `UNLISTED_RELEASES` | `10` | the releases looked at for a tarball |
+
+The workflow `gh-stats-unlisted.yml` runs it once a day, when `gh-stats-catalogue.yml` finds a new daily build of master, and keeps the file as an asset of the release `catalogue`.
