@@ -67,6 +67,7 @@ To keep the file somewhere else, point `GH_STATS_ENV` at it.
 | `SQLITE_BIN` | `/usr/bin/sqlite3` | sampler, `gh-stats`, `gh-stats-prune`, `gh-nc-appstore-targets`, `gh-nc-appslist` | the `sqlite3` binary |
 | `GH_STATS_RETRY_DELAYS` | `2 5 10` | sampler | pauses in seconds before each repetition of a request that got a server error or no answer; one repetition per pause |
 | `GH_STATS_RETRY_GIVE_UP` | `5` | sampler | after this many requests failed through all their repetitions, the run repeats no further request |
+| `SAMPLER_PROGRESS` | `60` under GitHub Actions, `0` otherwise | sampler | seconds between the progress lines of a run, `0` for none; see [Scheduling](Scheduling#running-on-github-actions) |
 | `GH_STATS_CACHE_TTL` | `900` | `gh-stats` | lifetime of a cached `--table` or `--plot` result, in seconds |
 | `GH_STATS_PLOT_HEIGHT` | `16` | `gh-stats` | chart height in rows |
 | `GH_STATS_PRUNE_HOURLY_DAYS` | `35` | `gh-stats-prune` | days that keep one value per hour, see [thinning](Data-model#thinning-the-database) |

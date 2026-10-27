@@ -89,6 +89,14 @@ A runner keeps nothing between runs, so what has to survive lives as assets of t
 
 Each file of the catalogue is fetched with the ETag of its last answer and uploaded again only when it changed. `bin/gh-stats-db` restores and stores the database, here and wherever a workflow reads or writes it (see [Keeping the database](#keeping-the-database)). A run that reported failed requests still uploads what it sampled. After the upload, `tools.json` records the versions of GitHub CLI, curl, OpenSSL, jq, sqlite3, zstd and git the run sampled with, uploaded only when one of them changed; the site lists them under **Built with**.
 
+The step **Sample** takes 10 to 16 minutes for the App Store targets. Before the first request it names the repositories it samples, those it only asks for their name, the API requests the run needs at most and the budget left. Then it writes a line every `SAMPLER_PROGRESS` seconds (default 60):
+
+```
+progress: 1210 of 2950 repositories, 2468 requests (2101 answered 304), 0 failed, 4389 API requests left
+```
+
+The repositories count both kinds, the failed requests are those that got neither a 200, a 304 nor a 404, and the budget is the one the last GitHub answer named, so a progress line costs no request. A run that hangs stops writing them.
+
 ### Setting it up
 
 1. Create a personal access token (classic) without scopes and without expiry, and store it as the repository secret `SAMPLER_TOKEN`. The `GITHUB_TOKEN` of a workflow is limited to 1000 requests per hour and repository, too few for the App Store targets. The token draws from the 5000 per hour of its account, shared with every other sampler of that account (see [The API budget](#the-api-budget)). Every request is conditional and a run starts only when the remaining budget covers it, so two runs per hour fit.
