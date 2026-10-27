@@ -39,7 +39,7 @@ gh-stats-catalogue.yml ── new daily build of master ──► gh-stats-unlis
                                                           unlisted apps ⇄ release catalogue
 ```
 
-Every workflow but `gh-stats-request.yml` starts on `workflow_dispatch` or `repository_dispatch` only; that one starts on the issues the buttons of the site open. A `schedule` trigger never started a single run in this repository, so a cron on a host dispatches the sampler, and the sampler dispatches the rest. Of the events a workflow causes with its `GITHUB_TOKEN`, only these dispatches start another workflow.
+Every `gh-stats-*` workflow but `gh-stats-request.yml` starts on `workflow_dispatch` or `repository_dispatch` only; that one starts on the issues the buttons of the site open. A `schedule` trigger never started a single run in this repository, so a cron on a host dispatches the sampler, and the sampler dispatches the rest. Of the events a workflow causes with its `GITHUB_TOKEN`, only these dispatches start another workflow. The other workflows of the repository are the checks and the upkeep ncmake installs; they touch no data and are described in the [ncmake wiki](https://github.com/ernolf/ncmake/wiki/Workflows).
 
 | Workflow | Started by | Reads | Writes | Permissions |
 |---|---|---|---|---|
