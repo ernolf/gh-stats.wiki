@@ -65,7 +65,7 @@ Runs [`gh-nc-unlisted`](Web-interface#gh-nc-unlisted) once a day, dispatched by 
 
 ### `gh-stats-measure.yml`
 
-Measures app versions with `gh-nc-appsdiag` (see [[App diagnostics]]), in three jobs:
+Builds and checks app versions with ncmake through `gh-nc-appsdiag` (see [[App diagnostics]]), in three jobs:
 
 1. `plan` lists the versions from the event or from the input `versions`; without either, the newest stable version of every app.
 2. `measure` runs one matrix job per version, at most 8 at a time, and uploads its run directory as an artifact.
@@ -73,7 +73,7 @@ Measures app versions with `gh-nc-appsdiag` (see [[App diagnostics]]), in three 
 
 A version whose run says nothing about the app is measured again: one that did not complete, whose rebuild was stopped at its time limit, or whose job left no outcome. A failed target or an app that does not build is a result and stays as it is. `collect` dispatches the versions to measure again as a new run, up to three attempts in all. What still has no result then goes into one open issue titled **App versions without a result**, labelled `appsdiag` and assigned to the owner of the repository; later reports go into it as comments, so a notification goes out only then. Once the issue is closed, `gh-stats-catalogue.yml` sends those versions again.
 
-Results that are kept are `summary.json`, the analyser results and the release diff; a file above 1 MiB is stored as `<name>.gz`. The console log and the build output stay in the artifact.
+Results that are kept are `summary.json`, the results of the ncmake analysers and the release diff; a file above 1 MiB is stored as `<name>.gz`. The console log and the build output stay in the artifact.
 
 ### `gh-stats-site.yml`
 
@@ -95,7 +95,7 @@ Builds the site database with `gh-stats-site-db` from the sampler database, the 
 
 ### The measure jobs hold no secret and cannot write
 
-A measure job builds a foreign app: it runs that app's composer and npm scripts, which is code from outside this repository. So the job gets a read-only `GITHUB_TOKEN`, no secret and no credentials in its checkout. It hands its results on as an artifact, and only `collect`, which runs no app code and reads the artifacts as data, gets write access to push them. The matrix itself never pushes.
+A measure job builds a foreign app with ncmake: it runs that app's composer and npm scripts, which is code from outside this repository. So the job gets a read-only `GITHUB_TOKEN`, no secret and no credentials in its checkout. It hands its results on as an artifact, and only `collect`, which runs no app code and reads the artifacts as data, gets write access to push them. The matrix itself never pushes.
 
 ### The database is a release asset, not a file in git
 

@@ -6,7 +6,7 @@ The download numbers say how much an app is used. Two further tools look at the 
 * **`gh-nc-appslist`** writes the list of apps for a batch run of `gh-nc-appsdiag`, from the same App Store catalogue the sampler's [target list](Monitoring-the-App-Store) comes from.
 
 > [!WARNING]
-> `gh-nc-appsdiag` builds third-party code. The build installs each app's npm and composer dependencies and runs its build scripts. Run it on a machine or VM meant for that, not on a production server.
+> `gh-nc-appsdiag` builds third-party code with ncmake. The build installs each app's npm and composer dependencies and runs its build scripts. Run it on a machine or VM meant for that, not on a production server.
 
 ## Requirements and setup
 
