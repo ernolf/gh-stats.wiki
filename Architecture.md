@@ -39,15 +39,16 @@ gh-stats-catalogue.yml ── new daily build of master ──► gh-stats-unlis
                                                           unlisted apps ⇄ release catalogue
 ```
 
-Every workflow starts on `workflow_dispatch` or `repository_dispatch` only. A `schedule` trigger never started a single run in this repository, so a cron on a host dispatches the sampler, and the sampler dispatches the rest. Of the events a workflow causes with its `GITHUB_TOKEN`, only these dispatches start another workflow.
+Every workflow but `gh-stats-request.yml` starts on `workflow_dispatch` or `repository_dispatch` only; that one starts on the issues the buttons of the site open. A `schedule` trigger never started a single run in this repository, so a cron on a host dispatches the sampler, and the sampler dispatches the rest. Of the events a workflow causes with its `GITHUB_TOKEN`, only these dispatches start another workflow.
 
 | Workflow | Started by | Reads | Writes | Permissions |
 |---|---|---|---|---|
 | `gh-stats-sampler.yml` | the cron, **Run workflow** | release `catalogue`, release `sampler-db`, the App Store catalogue | the three releases | `contents: write`, `actions: write`, the secret `SAMPLER_TOKEN` |
 | `gh-stats-catalogue.yml` | `gh-stats-sampler.yml` on every run, **Run workflow** | release `catalogue`, branch `data`, the runs of `gh-stats-measure.yml`, the issue of the versions without a result, the server archives, the unlisted apps | `catalogue/releases.jsonl` and the thinned `apps/` on branch `data`, `measure` events, `shipped.json` in release `catalogue` | `contents: write`, `actions: write`, `issues: read` |
 | `gh-stats-unlisted.yml` | `gh-stats-catalogue.yml` on a new daily build of master, **Run workflow** | release `catalogue`, the repositories of the owners the catalogue and the shipped apps name | `unlisted.json` in release `catalogue` | `contents: write` |
+| `gh-stats-request.yml` | an issue opened from a button of the site, the label `approved` | release `catalogue`, branch `data`, release `sampler-db` | `requests/` and `apps/` on branch `data`, `measure` events, release `sampler-db`, the request issue | `contents: read`; its `permission` job has `issues: write`, its `request` and `remove` jobs `contents: write`, `issues: write` and `actions: write` |
 | `gh-stats-measure.yml` | `measure` events, **Run workflow** | release `catalogue` | `apps/` on branch `data`, the issue of the versions without a result | `contents: read`; only its `collect` job has `contents: write` and `issues: write` |
-| `gh-stats-site.yml` | `gh-stats-sampler.yml`, after every database upload | both releases, branch `data` | GitHub Pages | `contents: read`, `pages: write`, `id-token: write` |
+| `gh-stats-site.yml` | `gh-stats-sampler.yml`, after every database upload | both releases, branch `data` | GitHub Pages | `contents: read`; only its `deploy` job has `pages: write` and `id-token: write` |
 
 ### `gh-stats-sampler.yml`
 
