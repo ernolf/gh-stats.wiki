@@ -69,9 +69,30 @@ In any ncmake checkout, `make help` lists the targets and `make help-<target>` d
 
 For `consistency-audit`, `build-audit`, `bundle-report`, `changelog-lint`, the `lint-*` targets, `deps-audit`, `build-verify` and `php-compat`, the target runs once with `JSON=<file>`: it prints its report as usual and writes the machine-readable result beside the log in the same run. `reuse` cannot do both in one run, so it runs a second time with `ARGS=--json` for the file, but only when the first run linted: every lint ends in a `# SUMMARY` section. Without one, the REUSE tool never got to the files, because the app is not set up for REUSE, the app check stopped the target or the tool refused its configuration. The log then says so in an `appsdiag:` line with the line the run stopped with, and there is no `reuse.json`. When `build` ran before `build-verify` in the same run and exited 0, `build-verify` also gets `--fresh`: from the files alone it cannot tell an ignored output that `make build` just wrote from a stale one.
 
-The linters read the tracked files and run before the build. `deps-audit` runs after it, since it reads `composer.lock`, which `make build` writes in an app that does not commit it. It runs with `NO_ADVISORIES=1`: the results of a run are public, and a published vulnerability of a package that ships would be named there before the app has a release with the fix. The abandoned packages and the licences stay, and every result carries the note that the advisories were not checked. For the same reason `secrets-audit`, `lint-actions` and `lint-actions-security` are not offered: their findings show where an app can be attacked.
+The linters read the tracked files and run before the build. `deps-audit` runs after it, since it reads `composer.lock`, which `make build` writes in an app that does not commit it. It runs with `NO_ADVISORIES=1`: the results of a run are public, and a published vulnerability of a package that ships would be named there before the app has a release with the fix. The abandoned packages and the licences stay, and every result carries the note that the advisories were not checked. `secrets-audit`, `lint-actions` and `lint-actions-security` are not among them, since their findings show where an app can be attacked; they run among the [security targets](#the-security-targets).
 
 The lists can be changed: `NC_APPSDIAG_TARGETS` sets the offered targets and their order, `NC_APPSDIAG_CLEAN_TARGETS` the clean-up ones, `NC_APPSDIAG_TARGETS_ASK` those that need an explicit yes, `NC_APPSDIAG_JSON` which results are kept as JSON and `NC_APPSDIAG_JSON_RERUN` which of those run a second time for it. Release and deploy targets are not offered by default, since they act outside the checkout.
+
+### The security targets
+
+`secrets-audit`, `lint-actions`, `lint-actions-security` and `deps-audit` a second time, now with the advisories, run once the other targets are done, and apart from them. Their output goes neither to the screen nor to the log: they write into a temporary directory outside the run directory, and what they printed and found leaves the run only as `security.json.age`, encrypted with [age](https://age-encryption.org/) to the recipient in `NC_APPSDIAG_AGE_RECIPIENT`. Without a recipient, or without `age` and `jq`, they do not run. Their exit codes are not in `summary.json`, since one other than 0 would say that something was found. Every run with a recipient writes the file, and its plain text is padded with blanks to a multiple of `NC_APPSDIAG_SECURITY_PAD` bytes before it is encrypted, so neither its presence nor its size tells anything. A finding that another target marks with `"security": true` is taken out of that target's result and goes into the encrypted file as well.
+
+The measure workflow takes the recipient from the repository variable `SECURITY_AGE_RECIPIENT` and installs `age` for it. The key that opens the file is never on the runner. The site maintainer creates it once, on the machine that reads the findings:
+
+```
+age-keygen -o ~/.config/gh-stats/age-identity.txt
+gh variable set SECURITY_AGE_RECIPIENT -R <owner>/gh-stats --body <the public key age-keygen printed>
+```
+
+`gh-stats-security` reads the findings. It fetches the data branch into a shallow clone in `~/.cache/gh-stats/data`, opens the `security.json.age` of the newest run of every version with the identity, and prints what it decrypted; nothing of it is written to a file. It needs `age`, `jq` and `git`.
+
+```
+gh-stats-security                        every app version with a result, warnings per target
+gh-stats-security <app-id>               the warnings of each version of the app, and how to find them again
+gh-stats-security -v <app-id> <version>  the same for one version, with the notes and the output of each target
+```
+
+`-i` names another identity file (default `$GH_STATS_AGE_IDENTITY`, else `~/.config/gh-stats/age-identity.txt`), `-d` another clone, and `-n` reads the clone without fetching.
 
 Every line `gh-nc-appsdiag` writes itself, on the screen or in `console.log`, starts with `appsdiag: `: the prompts, the `=====` and `-----` lines around each target, the inventory, the release comparison and the summary. A warning reads `appsdiag: WARNING: `, an error `appsdiag: ERROR: `. A line without the prefix is the output of make or of a tool it runs.
 
@@ -131,6 +152,7 @@ Each run writes one directory:
     console.log         the full output of the run, without colours
     summary.json        what was measured and with what
     <target>.json       the machine-readable analyser results
+    security.json.age   what the security targets found, encrypted
     <name>.orig         the app's own GNUmakefile, makefile and Makefile,
                         except one that is the ncmake stub byte for byte
     release/diff.txt    the comparison as diff wrote it
@@ -213,6 +235,10 @@ APPLIST_RELEASE_REPOS="nextcloud-releases christianlupus-nextcloud/cookbook-rele
 | `NC_APPSDIAG_TARGETS_ASK` | `help` | targets that need an explicit yes |
 | `NC_APPSDIAG_JSON` | `consistency-audit build-audit bundle-report reuse changelog-lint lint-containerfiles lint-markdown lint-php-syntax lint-shell lint-vue-imports lint-web lint-yaml deps-audit build-verify php-compat` | targets whose `--json` result is kept |
 | `NC_APPSDIAG_JSON_RERUN` | `reuse` | of those, the targets that run a second time with `ARGS=--json` for it; `reuse` only after a run that linted |
+| `NC_APPSDIAG_SECURITY_TARGETS` | `secrets-audit lint-actions lint-actions-security deps-audit` | the [security targets](#the-security-targets) |
+| `NC_APPSDIAG_AGE_RECIPIENT` | none | the age recipient their results are encrypted to; without one they do not run |
+| `NC_APPSDIAG_SECURITY_PAD` | `65536` | the plain text is padded to a multiple of this many bytes |
+| `AGE_BIN` | `/usr/bin/age` | the age binary |
 | `NC_APPSDIAG_AUTO` | `0` | `1` answers every question with its default |
 | `NC_APPSDIAG_SERVER` | none | the server release, as `-s` |
 | `SHIPPED_BIN` | `gh-nc-shipped` beside `gh-nc-appsdiag` | unpacks an app from a server release archive |
