@@ -50,7 +50,15 @@ A run goes through these steps:
 | `consistency-audit` | whether the files of the app agree with each other, for instance the version in `info.xml` and `package.json`, or the PHP and Node versions named in several places |
 | `reuse` | whether every file carries licence and copyright information, as the [REUSE](https://reuse.software/) specification asks |
 | `changelog-lint` | whether the App Store finds this release in the changelog: `CHANGELOG.md` under exactly that name, a section for the version, translated `CHANGELOG.<code>.md` with a code the store reads |
+| `lint-containerfiles` | what hadolint finds in the Containerfiles and Dockerfiles |
+| `lint-markdown` | what markdownlint finds in the Markdown files |
+| `lint-php-syntax` | whether every PHP file passes `php -l`, once per PHP version: those of a `.php-version` in the checkout, else the default of ncmake |
+| `lint-shell` | what shellcheck finds in the shell scripts |
+| `lint-vue-imports` | which files import from the root of `@nextcloud/vue` instead of the path of a component |
+| `lint-web` | what ESLint, Stylelint and html-validate find in an app without a `package.json`, as the lint-web workflow of ncmake-workflows does |
+| `lint-yaml` | what yamllint finds in the YAML files |
 | `build` | builds the app with ncmake |
+| `deps-audit` | which of the dependencies that ship are abandoned, and under which licences they ship |
 | `build-audit` | why the bundle is the size it is: what in the bundler config, `package.json` and `src/` costs bytes in the delivered build |
 | `bundle-report` | what a browser downloads when a page of the app opens |
 | `build-verify` | whether the build output in the checkout comes from the source beside it; it builds the app twice in a scratch tree and compares |
@@ -59,7 +67,9 @@ A run goes through these steps:
 
 In any ncmake checkout, `make help` lists the targets and `make help-<target>` describes one in full.
 
-For `consistency-audit`, `build-audit`, `bundle-report`, `changelog-lint`, `build-verify` and `php-compat`, the target runs once with `JSON=<file>`: it prints its report as usual and writes the machine-readable result beside the log in the same run. `reuse` cannot do both in one run, so it runs a second time with `ARGS=--json` for the file, but only when the first run linted: every lint ends in a `# SUMMARY` section. Without one, the REUSE tool never got to the files, because the app is not set up for REUSE, the app check stopped the target or the tool refused its configuration. The log then says so in an `appsdiag:` line with the line the run stopped with, and there is no `reuse.json`. When `build` ran before `build-verify` in the same run and exited 0, `build-verify` also gets `--fresh`: from the files alone it cannot tell an ignored output that `make build` just wrote from a stale one.
+For `consistency-audit`, `build-audit`, `bundle-report`, `changelog-lint`, the `lint-*` targets, `deps-audit`, `build-verify` and `php-compat`, the target runs once with `JSON=<file>`: it prints its report as usual and writes the machine-readable result beside the log in the same run. `reuse` cannot do both in one run, so it runs a second time with `ARGS=--json` for the file, but only when the first run linted: every lint ends in a `# SUMMARY` section. Without one, the REUSE tool never got to the files, because the app is not set up for REUSE, the app check stopped the target or the tool refused its configuration. The log then says so in an `appsdiag:` line with the line the run stopped with, and there is no `reuse.json`. When `build` ran before `build-verify` in the same run and exited 0, `build-verify` also gets `--fresh`: from the files alone it cannot tell an ignored output that `make build` just wrote from a stale one.
+
+The linters read the tracked files and run before the build. `deps-audit` runs after it, since it reads `composer.lock`, which `make build` writes in an app that does not commit it. It runs with `NO_ADVISORIES=1`: the results of a run are public, and a published vulnerability of a package that ships would be named there before the app has a release with the fix. The abandoned packages and the licences stay, and every result carries the note that the advisories were not checked. For the same reason `secrets-audit`, `lint-actions` and `lint-actions-security` are not offered: their findings show where an app can be attacked.
 
 The lists can be changed: `NC_APPSDIAG_TARGETS` sets the offered targets and their order, `NC_APPSDIAG_CLEAN_TARGETS` the clean-up ones, `NC_APPSDIAG_TARGETS_ASK` those that need an explicit yes, `NC_APPSDIAG_JSON` which results are kept as JSON and `NC_APPSDIAG_JSON_RERUN` which of those run a second time for it. Release and deploy targets are not offered by default, since they act outside the checkout.
 
@@ -198,10 +208,10 @@ APPLIST_RELEASE_REPOS="nextcloud-releases christianlupus-nextcloud/cookbook-rele
 | `NC_APPSDIAG_DIR` | `~/Projekte/appstorestats` | base directory |
 | `NC_APPSDIAG_CHECKOUTS` | `<base>/checkouts` | where apps are cloned |
 | `NC_APPSDIAG_LOGS` | `<base>/logs` | where results are written |
-| `NC_APPSDIAG_TARGETS` | `help consistency-audit reuse changelog-lint build build-audit bundle-report build-verify php-compat dist` | offered targets, in order |
+| `NC_APPSDIAG_TARGETS` | `help consistency-audit reuse changelog-lint lint-containerfiles lint-markdown lint-php-syntax lint-shell lint-vue-imports lint-web lint-yaml build deps-audit build-audit bundle-report build-verify php-compat dist` | offered targets, in order |
 | `NC_APPSDIAG_CLEAN_TARGETS` | `clean dist-clean` | targets offered after the release comparison |
 | `NC_APPSDIAG_TARGETS_ASK` | `help` | targets that need an explicit yes |
-| `NC_APPSDIAG_JSON` | `consistency-audit build-audit bundle-report reuse changelog-lint build-verify php-compat` | targets whose `--json` result is kept |
+| `NC_APPSDIAG_JSON` | `consistency-audit build-audit bundle-report reuse changelog-lint lint-containerfiles lint-markdown lint-php-syntax lint-shell lint-vue-imports lint-web lint-yaml deps-audit build-verify php-compat` | targets whose `--json` result is kept |
 | `NC_APPSDIAG_JSON_RERUN` | `reuse` | of those, the targets that run a second time with `ARGS=--json` for it; `reuse` only after a run that linted |
 | `NC_APPSDIAG_AUTO` | `0` | `1` answers every question with its default |
 | `NC_APPSDIAG_SERVER` | none | the server release, as `-s` |
