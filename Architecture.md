@@ -11,6 +11,7 @@ This page shows how the hosted setup of gh-stats fits together: the sampler on G
 | release `catalogue` | `shipped.json`, the apps the Nextcloud server ships, by server release | `gh-stats-catalogue.yml` |
 | release `catalogue` | `unlisted.json`, the Nextcloud apps that are neither in the catalogue nor shipped by the server | `gh-stats-unlisted.yml` |
 | release `sampler-db` | `downloads.sqlite.zst`, the sampler database, and `tools.json`, the versions of the tools the last run sampled with | `gh-stats-sampler.yml` |
+| release `security` | `security-overdue.json`, the apps with an overdue security finding | `gh-stats-security.yml` |
 | release `sampler-db-backup` | the backups of the sampler database, one for each upload, thinned to the newest and one per day | `gh-stats-sampler.yml` |
 | branch `data` | `catalogue/releases.jsonl`, an extract of the catalogue, `apps/`, the results of the measurements, and `tools.json`, the versions of Podman and ncmake the newest results were measured with | `gh-stats-catalogue.yml`, `gh-stats-measure.yml` |
 | GitHub Pages | the site with its database, built fresh by every run | `gh-stats-site.yml` |
@@ -37,9 +38,12 @@ gh-stats-site.yml ◄── branch data (results)           plan ─► measure 
 
 gh-stats-catalogue.yml ── new daily build of master ──► gh-stats-unlisted.yml
                                                           unlisted apps ⇄ release catalogue
+
+gh-stats-measure.yml ── new results ──► gh-stats-security.yml ◄── cron on a host, daily
+                                          overdue apps ──► release security
 ```
 
-Every `gh-stats-*` workflow but `gh-stats-request.yml` starts on `workflow_dispatch` or `repository_dispatch` only; that one starts on the issues the buttons of the site open. A `schedule` trigger never started a single run in this repository, so a cron on a host dispatches the sampler, and the sampler dispatches the rest. Of the events a workflow causes with its `GITHUB_TOKEN`, only these dispatches start another workflow. The other workflows of the repository are the checks and the upkeep ncmake installs; they touch no data and are described in the [ncmake wiki](https://github.com/ernolf/ncmake/wiki/Workflows).
+Every `gh-stats-*` workflow but `gh-stats-request.yml` starts on `workflow_dispatch` or `repository_dispatch` only; that one starts on the issues the buttons of the site open. A `schedule` trigger never started a single run in this repository, so a cron on a host dispatches the sampler, and the sampler dispatches the rest; `gh-stats-security.yml` has a daily cron of its own. Of the events a workflow causes with its `GITHUB_TOKEN`, only these dispatches start another workflow. The other workflows of the repository are the checks and the upkeep ncmake installs; they touch no data and are described in the [ncmake wiki](https://github.com/ernolf/ncmake/wiki/Workflows).
 
 | Workflow | Started by | Reads | Writes | Permissions |
 |---|---|---|---|---|
@@ -47,8 +51,9 @@ Every `gh-stats-*` workflow but `gh-stats-request.yml` starts on `workflow_dispa
 | `gh-stats-catalogue.yml` | `gh-stats-sampler.yml` on every run, **Run workflow** | release `catalogue`, branch `data`, the runs of `gh-stats-measure.yml`, the issue of the versions without a result, the server archives, the unlisted apps | `catalogue/releases.jsonl` and the thinned `apps/` on branch `data`, `measure` events, `shipped.json` in release `catalogue` | `contents: write`, `actions: write`, `issues: read` |
 | `gh-stats-unlisted.yml` | `gh-stats-catalogue.yml` on a new daily build of master, **Run workflow** | release `catalogue`, the repositories of the owners the catalogue and the shipped apps name | `unlisted.json` in release `catalogue` | `contents: write` |
 | `gh-stats-request.yml` | an issue opened from a button of the site, the label `approved` | release `catalogue`, branch `data`, release `sampler-db` | `requests/` and `apps/` on branch `data`, `measure` events, release `sampler-db`, the request issue | `contents: read`; its `permission` job has `issues: write`, its `request` and `remove` jobs `contents: write`, `issues: write` and `actions: write` |
-| `gh-stats-measure.yml` | `measure` events, **Run workflow** | release `catalogue` | `apps/` on branch `data`, the issue of the versions without a result | `contents: read`; only its `collect` job has `contents: write` and `issues: write` |
-| `gh-stats-site.yml` | `gh-stats-sampler.yml`, after every database upload | both releases, branch `data` | GitHub Pages | `contents: read`; only its `deploy` job has `pages: write` and `id-token: write` |
+| `gh-stats-measure.yml` | `measure` events, **Run workflow** | release `catalogue` | `apps/` on branch `data`, the issue of the versions without a result | `contents: read`; only its `collect` job has `contents: write`, `issues: write` and `actions: write` |
+| `gh-stats-security.yml` | `gh-stats-measure.yml` after new results, a daily cron, **Run workflow** | branch `data`, the variable `SECURITY_STAGES` | `security-overdue.json` in release `security` | `contents: read`; its `overdue` job has `contents: write` and, in the environment `security`, the secret `SECURITY_AGE_IDENTITY` |
+| `gh-stats-site.yml` | `gh-stats-sampler.yml`, after every database upload | releases `catalogue`, `sampler-db` and `security`, branch `data` | GitHub Pages | `contents: read`; only its `deploy` job has `pages: write` and `id-token: write` |
 
 ### `gh-stats-sampler.yml`
 
@@ -76,6 +81,10 @@ A version whose run says nothing about the app is measured again: one that did n
 
 Results that are kept are `summary.json`, the results of the ncmake analysers, the release diff and, with the variable `SECURITY_AGE_RECIPIENT` set, the encrypted `security.json.age` of the [security targets](App-diagnostics#the-security-targets); a file above 1 MiB other than that one is stored as `<name>.gz`. The console log and the build output stay in the artifact.
 
+### `gh-stats-security.yml`
+
+Decides which apps have an overdue security finding with `gh-stats-security --overdue` (see [The stages of a finding](App-diagnostics#the-stages-of-a-finding)) and uploads the list as `security-overdue.json` to the release `security`, which its first run creates. It checks out only `summary.json` and `security.json.age` of the branch `data`, decrypts them and the variable `SECURITY_STAGES` with the secret `SECURITY_AGE_IDENTITY`, and writes nothing it decrypts to the log or to a file beyond that list. Without the secret it fails. The concurrency group `security` keeps two runs apart.
+
 ### `gh-stats-site.yml`
 
 Builds the site database with `gh-stats-site-db` from the sampler database, the catalogue, the shipped and the unlisted apps and the results on the branch `data`, adds sql.js, uPlot, marked and DOMPurify from the npm registry, each checked against its integrity, and deploys everything to GitHub Pages. `config.json` names the versions of these libraries and of the tools from both `tools.json`, which the page shows under **Built with**. Nothing of it is committed. The details are in [Web interface](Web-interface#how-the-site-is-built).
@@ -86,6 +95,7 @@ Builds the site database with `gh-stats-site-db` from the sampler database, the 
 |---|---|---|
 | `MEASURE_LINES` | `1` | release lines before the newest whose newest version is measured as well, 0 to 4; `gh-stats-catalogue.yml` fails on another value, `gh-stats-measure.yml` keeps every line |
 | `MEASURE_PRUNE_LINES` | unset | `true` removes the results of the release lines beyond `MEASURE_LINES`; otherwise a lowered value only stops new measurements of them |
+| `SECURITY_AGE_RECIPIENT` | unset | the age recipient the [security targets](App-diagnostics#the-security-targets) encrypt their findings to; without it they do not run, and `gh-stats-measure.yml` does not dispatch `gh-stats-security.yml` |
 | `SAMPLER_TARGETS` | unset | the hand-curated targets `gh-stats-sampler.yml` samples besides the App Store targets and the repositories of `UNLISTED_TOOLS`, as owners or `[host/]owner/repo` slugs separated by spaces or line breaks |
 | `STALE_FINDINGS` | unset | findings an analyser no longer reports, as `<tool>:<finding id>` separated by spaces, for example `bundle-report:split-not-effective`; `gh-stats-catalogue.yml` measures again every run that still carries one and fails on an entry of another form |
 | `UNLISTED_EXCLUDE` | unset | owners, repositories and app ids that `gh-stats-unlisted.yml` leaves out, as `[host/]owner[/repo]` or `id:<app-id>` separated by spaces or line breaks; it fails on an entry of another form |
@@ -97,6 +107,10 @@ Builds the site database with `gh-stats-site-db` from the sampler database, the 
 ### The measure jobs hold no secret and cannot write
 
 A measure job builds a foreign app with ncmake: it runs that app's composer and npm scripts, which is code from outside this repository. So the job gets a read-only `GITHUB_TOKEN`, no secret and no credentials in its checkout. It hands its results on as an artifact, and only `collect`, which runs no app code and reads the artifacts as data, gets write access to push them. The matrix itself never pushes.
+
+### Only one workflow holds the key to the security findings
+
+The findings of the security targets and their stages are public only as encrypted text. The identity that opens them is a secret of the environment `security`, which only jobs on `main` can use and only `gh-stats-security.yml` does. That workflow builds nothing and runs no code of an app, so no code from outside the repository runs next to the key. What it makes public is the list of the overdue apps, the one thing the site shows.
 
 ### The database is a release asset, not a file in git
 

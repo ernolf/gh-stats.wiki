@@ -94,6 +94,38 @@ gh-stats-security -v <app-id> <version>  the same for one version, with the note
 
 `-i` names another identity file (default `$GH_STATS_AGE_IDENTITY`, else `~/.config/gh-stats/age-identity.txt`), `-d` another clone, and `-n` reads the clone without fetching.
 
+#### The stages of a finding
+
+A warning the site maintainer acts on goes through stages. Each warning of the view of an app names its finding, `<target>:<id>`, followed by `:<file>` where it names a file, and the stage commands take the app id and that finding:
+
+```
+gh-stats-security --confirm <app-id> <finding>                          the warning of the newest measured release is a real issue
+gh-stats-security --report <app-id> <finding> <channel> [<YYYY-MM-DD>]  it was reported to the maintainer of the app, through <channel>, on that day or today
+gh-stats-security --deadline <app-id> <finding> <YYYY-MM-DD>            moves the deadline of a reported finding, to shorten or extend it
+gh-stats-security --forget <app-id> <finding>                           drops the finding from the stages
+gh-stats-security --stages                                              every finding with a stage and what it is now
+```
+
+Only a warning of the newest measured release of the app can be confirmed, and only a confirmed finding reported. The deadline is `GH_STATS_SECURITY_DAYS` days after the report, 90 by default. Two stages are never stored but computed from the newest measured release of the app: **fixed** once that release no longer has the finding, and **overdue** once the deadline has passed and the finding is not fixed. A finding that was never confirmed never becomes overdue.
+
+The stages are kept encrypted to the same recipient, in the variable `SECURITY_STAGES` of the environment `security` of the repository. `gh-stats-security` reads and writes it with `gh`, logged in with write access to the repository; nothing but the encrypted text leaves the machine, and a finding without a stage is not in it.
+
+`--overdue <file>` writes the only part of the stages that is public: the ids of the apps with an overdue finding, each with the day its earliest overdue finding was reported, as JSON. The workflow `gh-stats-security.yml` (see [[Architecture]]) runs it on GitHub and keeps the file in the release `security`, from which the site build takes it. The site marks those apps and says nothing about the finding (see [Web interface](Web-interface#the-start-page)).
+
+That workflow is the only place besides the machine of the site maintainer that holds the identity. It runs no code of an app, reads the branch `data` as data, and gets the identity from the secret `SECURITY_AGE_IDENTITY` of the environment `security`. To set it up, create the environment under **Settings** → **Environments**, limit its **Deployment branches** to `main`, and store the identity file in it:
+
+```
+gh secret set SECURITY_AGE_IDENTITY -e security -R <owner>/gh-stats < ~/.config/gh-stats/age-identity.txt
+```
+
+The measure workflow dispatches it after every push of new results, so a release that fixes a finding counts at once. A deadline passes without a measurement, so a cron on a host dispatches it once a day as well, for example with a drop-in `/etc/cron.d/gh-stats-security`:
+
+```
+23 4 * * * root gh workflow run gh-stats-security.yml -R <owner>/gh-stats >/dev/null 2>&1
+```
+
+The site shows the new list with its next build.
+
 Every line `gh-nc-appsdiag` writes itself, on the screen or in `console.log`, starts with `appsdiag: `: the prompts, the `=====` and `-----` lines around each target, the inventory, the release comparison and the summary. A warning reads `appsdiag: WARNING: `, an error `appsdiag: ERROR: `. A line without the prefix is the output of make or of a tool it runs.
 
 ### The release comparison

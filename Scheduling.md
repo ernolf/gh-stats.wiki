@@ -76,7 +76,7 @@ Instead of cron on a host, the workflow `.github/workflows/gh-stats-sampler.yml`
 
 The workflow has no `schedule` trigger: in this repository a schedule never started a single run. It starts on `workflow_dispatch` only, every 30 minutes from a cron on a host (step 5 below) and on demand through **Run workflow**.
 
-A runner keeps nothing between runs, so what has to survive lives as assets of two prereleases of the repository:
+A runner keeps nothing between runs, so what has to survive lives as assets of prereleases of the repository:
 
 | Release | Assets | Created by |
 |---|---|---|
@@ -86,6 +86,7 @@ A runner keeps nothing between runs, so what has to survive lives as assets of t
 | `sampler-db` | `downloads.sqlite.zst` | you, once (see below) |
 | `sampler-db` | `tools.json` | the workflow |
 | `sampler-db-backup` | `downloads-<UTC time>.sqlite.zst`, the backups of the database | the workflow, on its first upload of the database |
+| `security` | `security-overdue.json` | `gh-stats-security.yml`, on its first run (see [App diagnostics](App-diagnostics#the-stages-of-a-finding)) |
 
 Each file of the catalogue is fetched with the ETag of its last answer and uploaded again only when it changed. `bin/gh-stats-db` restores and stores the database, here and wherever a workflow reads or writes it (see [Keeping the database](#keeping-the-database)). A run that reported failed requests still uploads what it sampled. After the upload, `tools.json` records the versions of GitHub CLI, curl, OpenSSL, jq, sqlite3, zstd and git the run sampled with, uploaded only when one of them changed; the site lists them under **Built with**.
 
