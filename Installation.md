@@ -17,6 +17,7 @@ All tools assume a **Linux** host: they rely on GNU coreutils (`date -d`, `env -
 | `gh-nc-appsdiag` | `bash`, `git`, `curl`, `jq`, `gh`, `make`, `rsync`, plus what [ncmake](https://github.com/ernolf/ncmake) needs to build an app: a container runtime (podman or docker), or `composer` and `npm` on the `PATH` with `RUNTIME=bare` |
 | `gh-nc-shipped` | `bash`, `curl`, `gzip`, `git`, `jq` |
 | `gh-nc-unlisted` | `bash`, `curl`, `git`, `jq`, `gh` |
+| `gh-nc-sources` | `bash`, `curl`, `git`, `jq` |
 | `gh-stats-measure-lines` | `bash`, `jq` |
 | `gh-stats-db` | `bash`, `gh`, `sqlite3`, `zstd` |
 | `gh-stats-data-prune` | `bash` |
@@ -47,7 +48,7 @@ for t in gh-release-sampler gh-stats; do sudo curl -fL "$R/$t" -o "/usr/local/bi
 sudo chmod 0755 /usr/local/bin/gh-release-sampler /usr/local/bin/gh-stats
 ```
 
-Add `gh-stats-prune`, `gh-stats-site-db`, `gh-nc-appstore-targets`, `gh-nc-appslist`, `gh-nc-appsdiag`, `gh-nc-shipped`, `gh-nc-unlisted`, `gh-stats-measure-lines`, `gh-stats-db`, `gh-stats-data-prune`, `gh-stats-security` or `gh-stats-security-site` to the loop when you use them. Alternatively clone the repository and install from the tree:
+Add `gh-stats-prune`, `gh-stats-site-db`, `gh-nc-appstore-targets`, `gh-nc-appslist`, `gh-nc-appsdiag`, `gh-nc-shipped`, `gh-nc-unlisted`, `gh-nc-sources`, `gh-stats-measure-lines`, `gh-stats-db`, `gh-stats-data-prune`, `gh-stats-security` or `gh-stats-security-site` to the loop when you use them. Alternatively clone the repository and install from the tree:
 
 ```sh
 git clone https://github.com/ernolf/gh-stats.git && cd gh-stats && sudo make install

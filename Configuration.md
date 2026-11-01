@@ -78,4 +78,4 @@ To keep the file somewhere else, point `GH_STATS_ENV` at it.
 
 ### App Store and app diagnostics
 
-The `APPSTORE_*` variables of `gh-nc-appstore-targets` are listed in [[Monitoring the App Store]]; the `NC_APPSDIAG_*` and `APPLIST_*` variables of `gh-nc-appsdiag` and `gh-nc-appslist` in [[App diagnostics]]. They all belong in the same `gh-stats.env`.
+The `APPSTORE_*` variables of `gh-nc-appstore-targets` are listed in [[Monitoring the App Store]]; the `NC_APPSDIAG_*`, `APPLIST_*` and `SOURCES_*` variables of `gh-nc-appsdiag`, `gh-nc-appslist` and `gh-nc-sources` in [[App diagnostics]]. They all belong in the same `gh-stats.env`.

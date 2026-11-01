@@ -28,12 +28,12 @@ Both tools work in one base directory, by default `~/Projekte/appstorestats`:
 gh-nc-appsdiag <url|[host/]owner/repo>[:<dir>] [version]
 ```
 
-`https://github.com/nextcloud/calendar`, `git@github.com:nextcloud/calendar.git` and `nextcloud/calendar` all name the same app. A repository on a Forgejo or Gitea host is named by its URL or as `host/owner/repo`, such as `codeberg.org/owner/repo`, and is cloned from that host. Without a version, the tool asks along the way; with one, it measures exactly that release.
+`https://github.com/nextcloud/calendar`, `git@github.com:nextcloud/calendar.git` and `nextcloud/calendar` all name the same app. A repository on another host is named by its URL or as `host/<path>`, such as `codeberg.org/owner/repo`, or `gitlab.com/group/subgroup/repo` for one in nested groups, and is cloned from that host. Without a version, the tool asks along the way; with one, it measures exactly that release.
 
 A run goes through these steps:
 
 1. **Clone.** The app is cloned into the checkout directory. An existing checkout is offered for removal and cloned afresh. Code kept in submodules is part of the release like any other file, so an app with a `.gitmodules` gets its submodules initialised at the commits the checked-out tree records, after the clone and again after every tag checkout. Where that fails, the run goes on and `console.log` says `submodules: not initialised`.
-2. **Version.** With a version on the command line, its tag is checked out before anything is read, and a missing tag ends the run rather than measuring the default branch. The tag is the one the App Store download URL of that version names (`https://github.com/<owner>/<repo>/releases/download/<tag>/…`), also for an app whose releases come from one of the release repositories in `APPLIST_RELEASE_REPOS`. The store keeps one nightly per app, and it can carry the version of a stable release; the stable release is what was shipped, so the nightly counts only for a version the store has as nightly alone. For a version the store does not ship, it is `v<version>` or `<version>`, else the one tag whose version, read from its first digit on as `gh-stats` reads it, is this one, such as `v.<version>` or `<component>-v<version>`. Without a version, the tool lists the newest tags that name a version, by the pattern and in the order [`gh-nc-unlisted`](Web-interface#gh-nc-unlisted) keeps them with (12 by default, `TAG_MENU_MAX`), and marks each one the App Store has a tarball of. A repository without such a tag is measured as its default branch. The offered answer is the newest such tag; `0` keeps the default branch, which then has nothing to be compared against. The version of the run is the one asked for, else that of the tag picked, else the one `appinfo/info.xml` declares. It names the run directory and picks the App Store release and the tarball compared, also where `info.xml` declares another: an app that sets its version only when it builds a release declares the same placeholder in every tag.
+2. **Version.** With a version on the command line, its tag is checked out before anything is read, and a missing tag ends the run rather than measuring the default branch. The tag is the one the App Store download URL of that version names (`https://github.com/<owner>/<repo>/releases/download/<tag>/…`), also for an app whose releases come from one of the release repositories in `APPLIST_RELEASE_REPOS`. For a download that is no release asset it is the tag [`gh-nc-sources`](#gh-nc-sources) found for that version, read from `SOURCES_CACHE`. The store keeps one nightly per app, and it can carry the version of a stable release; the stable release is what was shipped, so the nightly counts only for a version the store has as nightly alone. For a version the store does not ship, it is `v<version>` or `<version>`, else the one tag whose version, read from its first digit on as `gh-stats` reads it, is this one, such as `v.<version>` or `<component>-v<version>`. Without a version, the tool lists the newest tags that name a version, by the pattern and in the order [`gh-nc-unlisted`](Web-interface#gh-nc-unlisted) keeps them with (12 by default, `TAG_MENU_MAX`), and marks each one the App Store has a tarball of. A repository without such a tag is measured as its default branch. The offered answer is the newest such tag; `0` keeps the default branch, which then has nothing to be compared against. The version of the run is the one asked for, else that of the tag picked, else the one `appinfo/info.xml` declares. It names the run directory and picks the App Store release and the tarball compared, also where `info.xml` declares another: an app that sets its version only when it builds a release declares the same placeholder in every tag.
 3. **Inventory.** What the app states about itself before ncmake sees it: which build files it has (`package.json`, lock files, bundler configs, `composer.json`, `krankerl.toml`, `.gitmodules`, an own `GNUmakefile`, `makefile` or `Makefile` and more), which of those build files make reads and of which kind it is, whether `js/`, `dist/`, `vendor/` and similar directories are committed or ignored, the app id, version and the `min-version` and `max-version` bounds from `appinfo/info.xml`, and the npm scripts and engines.
 4. **Stub.** On confirmation, the ncmake [bootstrap stub](https://github.com/ernolf/ncmake/blob/main/bootstrap/GNUmakefile) is added as `GNUmakefile`. GNU make reads the first of `GNUmakefile`, `makefile` and `Makefile` it finds, so the stub is read before any build file of the app, and an own `makefile` or `Makefile` stays where it is. Only an own `GNUmakefile` has to make room: it is moved aside to `GNUmakefile.orig`, unless it is the stub byte for byte, as in an app that commits the stub under that name; then it stays in place. A copy of every own build file is kept beside the results, except one that is the stub byte for byte. `make dev-init` then fetches the developer modules that carry the analysers. The tool compares the stub and the ncmake files in the cache with the tree of ncmake's main branch, after `make dev-init` and again at the end of the run, and records the head of main as the ncmake ref only when all of them match it. Nothing tracked goes missing, except where an own `GNUmakefile` was moved: every target that reads the tracked files then reports it as an uncommitted change.
 5. **Targets.** Each target is offered in turn: `y` runs it, `n` skips it, `q` stops asking. Every target runs on an empty answer except `help`, which only lists targets and has to be said yes to. A failing target is a result, not the end of the run.
@@ -217,7 +217,7 @@ Each run writes one directory:
     release/diff.json   the same, with tarball, signature and counts
 ```
 
-A repository on a Forgejo or Gitea host gets a directory of its host above the owner; one on GitHub has none. For an app below the repository root, its app id comes between repository and version: `<logs>/[<host>/]<owner>/<repo>/<app-id>/<version>/<timestamp>/`. With `-s` the server release takes the place of the version, as `server-35.0.2` or `server-master`, because a shipped app keeps its version over several server releases. The version is that of the run, as asked for or picked, so two releases of an app never share a directory, also where their `info.xml` declares the same version, and a version measured twice gets two timestamps side by side, so an older release can be measured later without touching what a newer one wrote.
+A repository on another host gets a directory of its host above the owner, and one in nested groups a directory for each group; one on GitHub has none. For an app below the repository root, its app id comes between repository and version: `<logs>/[<host>/]<owner>/<repo>/<app-id>/<version>/<timestamp>/`. With `-s` the server release takes the place of the version, as `server-35.0.2` or `server-master`, because a shipped app keeps its version over several server releases. The version is that of the run, as asked for or picked, so two releases of an app never share a directory, also where their `info.xml` declares the same version, and a version measured twice gets two timestamps side by side, so an older release can be measured later without touching what a newer one wrote.
 
 `info.xml` is the `appinfo/info.xml` of the checkout at the ref the run measured, the file the analysers read and their findings quote. For a run with `-s` that is the checkout at the commit the archive was built from, not the copy unpacked from the archive. `summary.json` lists it among the result files.
 
@@ -244,7 +244,7 @@ A single app can also run unattended with `NC_APPSDIAG_AUTO=1`.
 gh-nc-appslist [-f] [-s <year>] [-L <n>] [-o <file>|-]
 ```
 
-`gh-nc-appslist` writes one line per repository: the repository an app is developed in, as `host/owner/repo` for one on a Forgejo or Gitea host, and the newest stable version the App Store ships for it.
+`gh-nc-appslist` writes one line per repository: the repository an app is developed in, as `host/<path>` for one on another host, and the newest stable version the App Store ships for it.
 
 ```
 # App Store, ebtb source, releases since 2025, 2026-10-03: 564 repositories
@@ -276,11 +276,56 @@ Some apps are developed in one repository and publish their releases from anothe
 APPLIST_RELEASE_REPOS="nextcloud-releases christianlupus-nextcloud/cookbook-releases someone/app-releases" gh-nc-appslist -f
 ```
 
+### Releases that are no release asset
+
+A release downloaded from a host of its own, from a package registry or as a file in a repository names no repository the targets hold. `gh-nc-appslist` lists it under the repository [`gh-nc-sources`](#gh-nc-sources) found for it in `SOURCES_CACHE`, by default `sources.json` beside `APPSTORE_CACHE`, with the host in front unless it is GitHub, as long as that repository has a tag for it and the newest such release of the app is from the cutoff year or later. Without the file no such release is listed.
+
+Some apps build several App Store versions from one tag. Where the App Store lists one tag under several versions, the newest of them stands for the tag, so the tag is measured once, and the site shows that result for every version built from it. With 2026.10.10 and 2026.10.20 both built from the tag 2026.10.0, the list names 2026.10.20.
+
 ### Where the catalogue comes from
 
 `gh-nc-appslist` reads the App Store catalogue through the same `APPSTORE_*` variables as [`gh-nc-appstore-targets`](Monitoring-the-App-Store#where-appsjson-comes-from). With the `appdata` source it needs `APPSTORE_APPDATA_FILE`; deriving the path through `APPSTORE_OCC` is not supported here. `APPSTORE_TARGETS` names the `gh-nc-appstore-targets` command, if it is not on the `PATH`.
 
 `gh-nc-appsdiag` reads the catalogue through the same `APPSTORE_*` variables and, like `gh-nc-appslist`, never asks the App Store for it, which rate-limits its catalogue strictly. `APPSTORE_SOURCE` picks the copy: `download` reads `APPSTORE_CACHE`, the file `gh-nc-appstore-targets` keeps; `appdata` reads `APPSTORE_APPDATA_FILE`; `ebtb` reads the catalogue `nc-apps` keeps, through its database `APPSTORE_EBTB_DB`. The file is looked up again on every read, so a batch picks up what `nc-apps` refreshes while it runs. Keeping that copy current is up to the source: a batch that runs for many hours with the `ebtb` source wants `nc-apps` run every half hour or hour meanwhile, otherwise a release published during the batch stays unmarked in the tag list.
+
+## Finding the repository of a release: `gh-nc-sources`
+
+```
+gh-nc-sources [-f <file>]
+```
+
+`gh-nc-sources` writes the repository and the tag of every App Store release that is no release asset to `<file>` as JSON, by default `sources.json` beside `APPSTORE_CACHE`:
+
+```json
+{
+  "scanned": "2026-11-01T00:20:00Z",
+  "apps": [{"id": "passwords", "host": "git.example.org",
+            "repo": "group/passwords", "checked": "2026-11-01T00:20:00Z",
+            "versions": [{"version": "2026.10.20",
+                          "download": "https://...", "tag": "2026.10.0"}]}]
+}
+```
+
+A release counts when it is stable, no nightly and a version of numbers only, and its download is no release asset: neither one on GitHub nor one under `/releases/download/` of another host. An app counts when the newest of these releases is from `APPSTORE_SINCE_YEAR` or later, the cutoff `gh-nc-appslist` applies.
+
+The repository is the first of these candidates that answers as a git repository:
+
+1. the download URL of the newest release: the project of a GitLab package or release URL, read from the API of its host; the path in front of `/-/`, such as a release, a job artefact or an archive; the first two elements of a path on GitHub, also of `raw.githubusercontent.com`; the path in front of `/archive/`,
+2. the issue tracker of the app,
+3. the website of the app.
+
+Of the issue tracker and the website, the host is read without `www.`, a path on GitHub by its first two elements, any other path in front of `/-/` or of `/issues`, `/pulls`, `/merge_requests`, `/tree`, `/src`, `/blob`, `/raw`, `/wiki`, `/releases` or `/archive` and without `.git`. It takes two elements at least, and groups in groups are kept.
+
+The tag of a version is the first of these that the repository has: the tag the download URL names, as in `/packages/generic/<package>/<tag>/<file>` and `/-/releases/<tag>/downloads/<file>`, `v<version>`, `<version>`. Several versions can name the same tag, when the App Store lists one tarball under several versions. `host` and `repo` are null for an app that no candidate resolved, `tag` for a version without a tag.
+
+A resolved app is taken over from the previous file while its versions and downloads are unchanged and it was checked less than `SOURCES_RECHECK_DAYS` days ago. Every other app is resolved again; one that resolved before with the same releases and does not now keeps its previous entry, so a host that does not answer for a while loses no app.
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `SOURCES_FILE` | `sources.json` beside `APPSTORE_CACHE` | as `-f` |
+| `APPSTORE_CACHE` | `$GH_STATS_DIR/apps.json` | the App Store catalogue |
+| `APPSTORE_SINCE_YEAR` | last year | the year the newest release is from at least |
+| `SOURCES_RECHECK_DAYS` | `7` | the days a resolved app is taken over |
 
 ## Variables
 
@@ -314,5 +359,6 @@ APPLIST_RELEASE_REPOS="nextcloud-releases christianlupus-nextcloud/cookbook-rele
 | `APPLIST_FILE` | `<base>/apps-all.txt` | `gh-nc-appslist`: the list file |
 | `APPLIST_RELEASE_REPOS` | `nextcloud-releases christianlupus-nextcloud/cookbook-releases` | `gh-nc-appslist`: the release repositories |
 | `APPLIST_LINES` | `0` | `gh-nc-appslist`: as `-L` |
+| `SOURCES_CACHE` | `sources.json` beside `APPSTORE_CACHE` | `gh-nc-appslist` and `gh-nc-appsdiag`: the repositories and tags of the releases that are no release asset, from [`gh-nc-sources`](#gh-nc-sources) |
 
 Like all others, they can be set in [`gh-stats.env`](Configuration#the-site-config-etcgh-statsgh-statsenv).
