@@ -85,7 +85,7 @@ The description is Markdown with HTML allowed. It is rendered with [marked](http
 
 Images in the description and the screenshots stay placeholders until **Load images** is clicked, which loads all images of the page at once, without a referrer: loading an image tells its host the address of the visitor. The catalogue lists the screenshots through the image proxy of the App Store; the page loads them from the URL the author gave, which the proxy URL holds, so the browser never contacts the App Store.
 
-Below follow the downloads: the release lines of the app's project with the figures and checks of the start page, and the charts for these lines. The charts are the ones of the start page, which get back the rows ticked there when the app page closes. An app whose releases are not downloaded from a release on GitHub, Forgejo or Gitea has no downloads on its page.
+Below follow the downloads: the release lines of the app's project with the figures, the **Abandoned** packages and the **Checks** of the start page, and the charts for these lines. The charts are the ones of the start page, which get back the rows ticked there when the app page closes. An app whose releases are not downloaded from a release on GitHub, Forgejo or Gitea has no downloads on its page.
 
 ## How the site is built
 
