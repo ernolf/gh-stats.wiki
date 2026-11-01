@@ -134,7 +134,7 @@ The terminal shows the findings app by app. To read them as a table that sorts a
 gh-stats-security-site [-i <identity>] [-d <dir>] [-g <group>] <site-dir>
 ```
 
-`-i` and `-d` are passed to `gh-stats-security`, and `-g` names the group the web server reads the build as; the files are not readable for others. `gh` must be logged in to download the artifact. `gh-stats-security --export <out-dir>` alone writes the same results as SQL, and the output of every security target as a file, into a new directory.
+`-i` and `-d` are passed to `gh-stats-security`, and `-g` names the group the web server reads the build as; the files are not readable for others. `gh` must be logged in to download the artifact. A call to GitHub that fails is tried again after a pause, up to `GH_STATS_SITE_ATTEMPTS` times, 5 by default, and `GH_STATS_SECURITY_ATTEMPTS` sets the same for the calls of `gh-stats-security`. `gh-stats-security --export <out-dir>` alone writes the same results as SQL, and the output of every security target as a file, into a new directory.
 
 Everything below `<site-dir>` is plain text. Serve it only on a port that no router forwards, from a host that only the site maintainer reaches. [`etc/gh-stats-security-site.apache.conf.sample`](https://github.com/ernolf/gh-stats/blob/main/etc/gh-stats-security-site.apache.conf.sample) is an Apache virtual host for it: it serves `<site-dir>/current` over TLS on a port of its own, with basic authentication against `<site-dir>/htpasswd`. The authentication is on while the line `Define GH_STATS_SITE_AUTH` stands, and off once it is commented out, for a network that only the site maintainer reaches. A user is added with
 
