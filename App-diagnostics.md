@@ -84,7 +84,7 @@ age-keygen -o ~/.config/gh-stats/age-identity.txt
 gh variable set SECURITY_AGE_RECIPIENT -R <owner>/gh-stats --body <the public key age-keygen printed>
 ```
 
-`gh-stats-security` reads the findings. It fetches the data branch into a shallow clone in `~/.cache/gh-stats/data`, opens the `security.json.age` of the newest run of every version with the identity, and prints what it decrypted; nothing of it is written to a file. It needs `age`, `jq` and `git`.
+`gh-stats-security` reads the findings. It fetches the data branch into a shallow clone in `~/.cache/gh-stats/data`, opens the `security.json.age` of the newest run of every version with the identity, and prints what it decrypted; nothing of it is written to a file but by `--export` (see [below](#a-private-copy-of-the-site)). It needs `age`, `jq` and `git`.
 
 ```
 gh-stats-security                        every app version with a result, warnings per target
@@ -125,6 +125,30 @@ The measure workflow dispatches it after every push of new results, so a release
 ```
 
 The site shows the new list with its next build.
+
+#### A private copy of the site
+
+The terminal shows the findings app by app. To read them as a table that sorts and opens like the public site, `gh-stats-security-site` keeps a private copy of the whole site with the security results in it. It downloads the site that the newest successful run of `gh-stats-site.yml` uploaded for Pages, adds what `gh-stats-security --export` decrypted to its database, and switches `<site-dir>/current` to the new build. The build before it stays as the fallback, and a run that the database of the site does not hold is left out.
+
+```
+gh-stats-security-site [-i <identity>] [-d <dir>] [-g <group>] <site-dir>
+```
+
+`-i` and `-d` are passed to `gh-stats-security`, and `-g` names the group the web server reads the build as; the files are not readable for others. `gh` must be logged in to download the artifact. `gh-stats-security --export <out-dir>` alone writes the same results as SQL, and the output of every security target as a file, into a new directory.
+
+Everything below `<site-dir>` is plain text. Serve it only on a port that no router forwards, from a host that only the site maintainer reaches. [`etc/gh-stats-security-site.apache.conf.sample`](https://github.com/ernolf/gh-stats/blob/main/etc/gh-stats-security-site.apache.conf.sample) is an Apache virtual host for it: it serves `<site-dir>/current` over TLS on a port of its own, with basic authentication against `<site-dir>/htpasswd`. The authentication is on while the line `Define GH_STATS_SITE_AUTH` stands, and off once it is commented out, for a network that only the site maintainer reaches. A user is added with
+
+```
+htpasswd -c <site-dir>/htpasswd <user>
+```
+
+A drop-in `/etc/cron.d/gh-stats-security-site` refreshes the copy once an hour:
+
+```
+5 * * * * root /usr/local/bin/gh-stats-security-site -g www-data <site-dir> >/dev/null
+```
+
+The page shows the column **Security** (see [Web interface](Web-interface#the-start-page)) and the findings of each security target only where its database has security results, so the public site stays as it is.
 
 Every line `gh-nc-appsdiag` writes itself, on the screen or in `console.log`, starts with `appsdiag: `: the prompts, the `=====` and `-----` lines around each target, the inventory, the release comparison and the summary. A warning reads `appsdiag: WARNING: `, an error `appsdiag: ERROR: `. A line without the prefix is the output of make or of a tool it runs.
 

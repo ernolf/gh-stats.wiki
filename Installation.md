@@ -20,6 +20,7 @@ All tools assume a **Linux** host: they rely on GNU coreutils (`date -d`, `env -
 | `gh-stats-db` | `bash`, `gh`, `sqlite3`, `zstd` |
 | `gh-stats-data-prune` | `bash` |
 | `gh-stats-security` | `bash`, `age`, `jq`, `git`; for the stages also `gh` and `age-keygen` |
+| `gh-stats-security-site` | `bash`, `gh` (authenticated), `jq`, `sqlite3`, `tar`, `flock`, `gh-stats-security`, a web server for the result |
 
 On Debian or Ubuntu the packaged tools are one line:
 
@@ -45,7 +46,7 @@ for t in gh-release-sampler gh-stats; do sudo curl -fL "$R/$t" -o "/usr/local/bi
 sudo chmod 0755 /usr/local/bin/gh-release-sampler /usr/local/bin/gh-stats
 ```
 
-Add `gh-stats-prune`, `gh-stats-site-db`, `gh-nc-appstore-targets`, `gh-nc-appslist`, `gh-nc-appsdiag`, `gh-nc-shipped`, `gh-nc-unlisted`, `gh-stats-db`, `gh-stats-data-prune` or `gh-stats-security` to the loop when you use them. Alternatively clone the repository and install from the tree:
+Add `gh-stats-prune`, `gh-stats-site-db`, `gh-nc-appstore-targets`, `gh-nc-appslist`, `gh-nc-appsdiag`, `gh-nc-shipped`, `gh-nc-unlisted`, `gh-stats-db`, `gh-stats-data-prune`, `gh-stats-security` or `gh-stats-security-site` to the loop when you use them. Alternatively clone the repository and install from the tree:
 
 ```sh
 git clone https://github.com/ernolf/gh-stats.git && cd gh-stats && sudo make install
@@ -53,7 +54,7 @@ git clone https://github.com/ernolf/gh-stats.git && cd gh-stats && sudo make ins
 
 `make install` copies every tool in `bin/` to `/usr/local/bin/` with mode 0755. The repository's Makefile is the [ncmake](https://github.com/ernolf/ncmake) bootstrap stub, which fetches ncmake from GitHub on its first call.
 
-`etc/` in the repository holds a sample of both configuration files, [`targets.sample.json`](https://github.com/ernolf/gh-stats/blob/main/etc/targets.sample.json) and [`gh-stats.env.sample`](https://github.com/ernolf/gh-stats/blob/main/etc/gh-stats.env.sample). Both are described in [[Configuration]].
+`etc/` in the repository holds a sample of both configuration files, [`targets.sample.json`](https://github.com/ernolf/gh-stats/blob/main/etc/targets.sample.json) and [`gh-stats.env.sample`](https://github.com/ernolf/gh-stats/blob/main/etc/gh-stats.env.sample). Both are described in [[Configuration]]. The Apache virtual host beside them is described in [App diagnostics](App-diagnostics#a-private-copy-of-the-site).
 
 ## Authenticating `gh`
 
