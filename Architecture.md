@@ -79,7 +79,7 @@ Builds and checks app versions with ncmake through `gh-nc-appsdiag` (see [[App d
 
 A version whose run says nothing about the app is measured again: one that did not complete, whose rebuild was stopped at its time limit, or whose job left no outcome. A failed target or an app that does not build is a result and stays as it is. `collect` dispatches the versions to measure again as a new run, up to three attempts in all. What still has no result then goes into one open issue titled **App versions without a result**, labelled `appsdiag` and assigned to the owner of the repository; later reports go into it as comments, so a notification goes out only then. Once the issue is closed, `gh-stats-catalogue.yml` sends those versions again.
 
-Results that are kept are `summary.json`, the results of the ncmake analysers, the release diff and, with the variable `SECURITY_AGE_RECIPIENT` set, the encrypted `security.json.age` of the [security targets](App-diagnostics#the-security-targets); a file above 1 MiB other than that one is stored as `<name>.gz`. The console log and the build output stay in the artifact.
+Results that are kept are `summary.json`, the results of the ncmake analysers, the `info.xml` they read, the release diff and, with the variable `SECURITY_AGE_RECIPIENT` set, the encrypted `security.json.age` of the [security targets](App-diagnostics#the-security-targets); a file above 1 MiB other than that one is stored as `<name>.gz`. The console log and the build output stay in the artifact.
 
 ### `gh-stats-security.yml`
 

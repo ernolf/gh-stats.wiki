@@ -50,7 +50,7 @@ A click on the count opens a row below with one block per measured app, so a rep
 * the `ok` and `info` findings of each analyser as counts, which fold out on a click; a skipped result is an `info` finding with the reason it was skipped,
 * the counts of the [release comparison](App-diagnostics#the-release-comparison) by kind and class, and whether the tarball is signed,
 * the licences of the packages that ship, with the number of packages under each, as `deps-audit` counts them,
-* a link to the run directory, which holds every [result](App-diagnostics#results) of the run.
+* a link to the run directory, which holds every [result](App-diagnostics#results) of the run, and one to the `info.xml` the checks read. That is the copy the run kept; a run from before such copies links the file at the ref it measured on GitHub instead: for a shipped app the tag or branch of the server release in its repository, which for master is the branch as it stands now, not the build the run measured, and for any other app the tag measured. A run of a repository on another host without a copy has no such link.
 
 ## The charts
 
@@ -127,7 +127,7 @@ Writes the database the site serves to `<file>`, which must not exist yet. It re
 | `releases.mismatch` | 1 when the App Store lists the release as stable while its host flags it as a pre-release or its tag names one |
 | `projects` | the project every repository belongs to and when its sampling began |
 | `summary` | one row per project and release line with its newest release, its Nextcloud range and the figures of the start page: `total`, `d1`, `d7`, `d30` |
-| `measurements` | the newest run of every measured app version, from its `summary.json`: run directory, host, owner, repository, subdirectory, app id, the version the run was asked for (else the one its `info.xml` declares), whether the server can restrict the app to groups, the server release of a shipped app measured as that release ships it, tag, status and reason, the tarball, whether it is signed, and the counts of the release comparison |
+| `measurements` | the newest run of every measured app version, from its `summary.json`: run directory, host, owner, repository, subdirectory, app id, the version the run was asked for (else the one its `info.xml` declares), whether the server can restrict the app to groups, the server release of a shipped app measured as that release ships it, tag, status and reason, the tarball, whether it is signed, the counts of the release comparison, and whether the run kept the `info.xml` it read |
 | `targets` | the make targets of each run with exit code, why a result was skipped, and whether the target left a JSON result |
 | `findings` | the findings of the ncmake analysers of each run with level, id, text and the file and line they name, and one finding of its own for an incomplete run, a failed target, a skipped result, a JSON result the branch `data` no longer holds and the REUSE lint |
 | `fields` | the fields of the analyser results the run block reads, as JSON, by run, analyser and field name: `toolchain` of `build-audit`, `range` and `next` of `php-compat`, and `licence-summary/licences` of `deps-audit`, the field of one finding named by its id |
