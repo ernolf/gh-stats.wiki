@@ -147,8 +147,10 @@ htpasswd -c <site-dir>/htpasswd <user>
 A drop-in `/etc/cron.d/gh-stats-security-site` refreshes the copy once an hour:
 
 ```
-5 * * * * root /usr/local/bin/gh-stats-security-site -g www-data <site-dir> >/dev/null
+5 * * * * root /usr/local/bin/gh-stats-security-site -g www-data <site-dir> 2>&1 | logger -t gh-stats-security-site
 ```
+
+`logger` puts the line of each build and every error into the journal, where `journalctl -t gh-stats-security-site` shows them.
 
 The page shows the column **Security** (see [Web interface](Web-interface#the-start-page)) and the findings of each security target only where its database has security results, so the public site stays as it is.
 
