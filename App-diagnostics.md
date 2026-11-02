@@ -77,6 +77,8 @@ The lists can be changed: `NC_APPSDIAG_TARGETS` sets the offered targets and the
 
 `secrets-audit`, `lint-actions`, `lint-actions-security` and `deps-audit` a second time, now with the advisories, run once the other targets are done, and apart from them. Their output goes neither to the screen nor to the log: they write into a temporary directory outside the run directory, and what they printed and found leaves the run only as `security.json.age`, encrypted with [age](https://age-encryption.org/) to the recipient in `NC_APPSDIAG_AGE_RECIPIENT`. Without a recipient, or without `age` and `jq`, they do not run. Their exit codes are not in `summary.json`, since one other than 0 would say that something was found. Every run with a recipient writes the file, and its plain text is padded with blanks to a multiple of `NC_APPSDIAG_SECURITY_PAD` bytes before it is encrypted, so neither its presence nor its size tells anything. A finding that another target marks with `"security": true` is taken out of that target's result and goes into the encrypted file as well.
 
+A run of `master` scans the whole history of the app with `secrets-audit` only once. It keeps that scan as `secrets-history.json.age`, encrypted like `security.json.age`, and beside it `secrets-history.json`, which holds only the newest commits the scan read and a checksum of the rules it scanned with, so it tells nothing about what was found. A later run of `master` looks for both in the newest earlier run of the same app below `NC_APPSDIAG_PRIOR`, copies them into its own run directory and scans only the commits that came since: every branch and tag without the commits of the kept scan. When the rules changed, through another version of gitleaks or of the analyser or a changed `.gitleaks.toml` or `.gitleaksignore`, it scans the whole history again and keeps that scan instead. A run of `master` without a kept scan clones the whole history; one with a kept scan clones without the contents of older files, and git fetches what the scan of the new commits needs. `gh-stats-security` adds the findings of the kept scan to those of the run. The runner cannot read the kept scan, so a finding in it stays even after its commit has left the repository, until the next scan of the whole history replaces it.
+
 The measure workflow takes the recipient from the repository variable `SECURITY_AGE_RECIPIENT` and installs `age` for it. The key that opens the file is never on the runner. The site maintainer creates it once, on the machine that reads the findings:
 
 ```
@@ -84,7 +86,7 @@ age-keygen -o ~/.config/gh-stats/age-identity.txt
 gh variable set SECURITY_AGE_RECIPIENT -R <owner>/gh-stats --body <the public key age-keygen printed>
 ```
 
-`gh-stats-security` reads the findings. It fetches the data branch into a shallow clone in `~/.cache/gh-stats/data`, opens the `security.json.age` of the newest run of every version with the identity, and prints what it decrypted; nothing of it is written to a file but by `--export` (see [below](#a-private-copy-of-the-site)). It needs `age`, `jq` and `git`.
+`gh-stats-security` reads the findings. It fetches the data branch into a shallow clone in `~/.cache/gh-stats/data`, opens the `security.json.age` of the newest run of every version with the identity, together with the `secrets-history.json.age` a run of `master` carries, and prints what it decrypted; nothing of it is written to a file but by `--export` (see [below](#a-private-copy-of-the-site)). It needs `age`, `jq` and `git`.
 
 ```
 gh-stats-security                        every app version with a result, warnings per target
@@ -210,6 +212,11 @@ Each run writes one directory:
     info.xml            appinfo/info.xml of the measured tree
     <target>.json       the machine-readable analyser results
     security.json.age   what the security targets found, encrypted
+    secrets-history.json.age
+                        the scan of the whole history by secrets-audit,
+                        encrypted (master only)
+    secrets-history.json
+                        the newest commits and the rules of that scan
     <name>.orig         the app's own GNUmakefile, makefile and Makefile,
                         except one that is the ncmake stub byte for byte
     release/diff.txt    the comparison as diff wrote it
@@ -342,6 +349,7 @@ A resolved app is taken over from the previous file while its versions and downl
 | `NC_APPSDIAG_SECURITY_TARGETS` | `secrets-audit lint-actions lint-actions-security deps-audit` | the [security targets](#the-security-targets) |
 | `NC_APPSDIAG_AGE_RECIPIENT` | none | the age recipient their results are encrypted to; without one they do not run |
 | `NC_APPSDIAG_SECURITY_PAD` | `65536` | the plain text is padded to a multiple of this many bytes |
+| `NC_APPSDIAG_PRIOR` | none | the results of earlier runs, laid out like the logs, such as `apps/` of the branch `data`; a run of `master` carries the [history scan](#the-security-targets) of its newest earlier run on from there |
 | `AGE_BIN` | `/usr/bin/age` | the age binary |
 | `NC_APPSDIAG_AUTO` | `0` | `1` answers every question with its default |
 | `NC_APPSDIAG_SERVER` | none | the server release, as `-s` |
