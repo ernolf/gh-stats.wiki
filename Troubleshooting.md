@@ -1,5 +1,19 @@
 # Troubleshooting
 
+> [!TIP]
+> **TL;DR:** Find the symptom in the table below and jump to its section. Most gaps in the numbers come from the API budget; a hanging machine points to an out-of-tree kernel module in the network path.
+
+| Symptom | Section |
+|---|---|
+| A repository answers 404, or was renamed | [A target is gone or was renamed](#a-target-is-gone-or-was-renamed) |
+| `hosts without a Forgejo or Gitea API` | [A host is reported without a Forgejo or Gitea API](#a-host-is-reported-without-a-forgejo-or-gitea-api) |
+| A gap in the numbers, then a jump | [The numbers show a gap, then a jump](#the-numbers-show-a-gap-then-a-jump) |
+| `ERROR: ... not found - has the sampler run yet?` | [ERROR: ... not found - has the sampler run yet?](#error--not-found---has-the-sampler-run-yet) |
+| The machine hangs during a sampler run | [The machine hangs during a sampler run](#the-machine-hangs-during-a-sampler-run) |
+| A chart is too wide | [A chart is too wide](#a-chart-is-too-wide) |
+| A chart still shows old data | [A chart still shows old data](#a-chart-still-shows-old-data) |
+| The App Store no longer answers | [The App Store no longer answers](#the-app-store-no-longer-answers) |
+
 ## A target is gone or was renamed
 
 Nothing breaks. A repository that was deleted or made private answers 404; the sampler carries on with the rest. An explicit `owner/repo` entry for it, including one that comes from the App Store catalogue, is listed under `repositories not found (404):` at the end of every run until the entry goes from the list. The run does not fail for it. Under a bare owner it simply drops out of the listing. Its rows already in the database stay, and since no new sample arrives, its last value carries on unchanged in every query.

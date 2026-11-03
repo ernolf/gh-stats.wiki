@@ -1,0 +1,110 @@
+# Site build
+
+> [!TIP]
+> **TL;DR:** the [[Site workflow]] downloads the sampler database and the catalogue files, builds the site database with `gh-stats-site-db` and deploys it to GitHub Pages. Nothing is committed. The database is loaded whole, the findings of each run lie beside it as JSON.
+
+## How the site is built
+
+The workflow `.github/workflows/gh-stats-site.yml` builds the site and deploys it to GitHub Pages. The sampler workflow dispatches it after every upload of its database; **Run workflow** starts it by hand. A new measurement shows on the site with the next build. A build
+
+1. downloads
+   * the sampler database and `tools.json` from the release `sampler-db`,
+   * the App Store catalogue, the shipped and the unlisted apps and the sources of the releases that are no release asset from the release `catalogue`,
+   * the apps with an overdue security finding from the release `security`,
+   * and checks out the JSON results of the measurements and `tools.json` from the branch `data`, without `reuse.json`, which lists every file of a checkout and is by far the largest,
+2. builds the site database with `gh-stats-site-db` (see below),
+3. adds the libraries the pages use, sql.js, uPlot, marked and DOMPurify, each from its npm tarball, pinned to one version and checked against the integrity hash the npm registry lists for it, so visitors load nothing from a third-party host,
+4. deploys the pages under `site/` together with the database as a Pages artifact.
+
+Nothing of it is committed, so the git history does not grow with every build.
+
+To deploy the site in a fork, set **Settings → Pages → Build and deployment → Source** to **GitHub Actions**.
+
+### Paths and `config.json`
+
+* The database lies under `db/<run id>/`, with the findings of each measurement beside it, and `config.json` points to it.
+* Pages lets a browser cache every file for 10 minutes; with a fixed name, a cached file of one build could meet a file of the next.
+
+### Built with
+
+`config.json` also names the versions shown under **Built with** at the foot of the page:
+
+* those of the four libraries from `site/package-lock.json`;
+* those of the tools the sampler ran with from `tools.json` in the release `sampler-db`;
+* those of Podman and ncmake from `tools.json` on the branch `data`. ncmake runs from its main branch, so its commit stands in for a version;
+* the SQLite version is the one sql.js reports.
+
+Every component is a badge in its brand colour, with its logo where it has one; the logos are served with the site, so the page loads no badge from a third-party service.
+
+## Why the database is loaded whole
+
+* Pages compresses every file with gzip when the browser accepts it, binary files included, and then counts a byte range in compressed bytes.
+* A request for a part of the database would therefore return part of a gzip stream instead of database pages.
+* Fetched whole, the file arrives compressed and the browser decompresses it on the fly; a database of 130 MB transfers as roughly a sixth of that.
+* The progress bar counts the decompressed bytes against the size `config.json` announces.
+
+### The findings beside it
+
+* The findings of the measurements are most of what the analysers write, while only an opened measurement needs them.
+* They are therefore not in the database: each measurement has them in a JSON file of its own beside it, `findings/<run dir>.json`, which the page fetches when the row of the measurement opens.
+* The counts of the overview are columns of `measurements`.
+
+## `gh-stats-site-db`
+
+```sh
+gh-stats-site-db -o <file> [-r <dir>]
+```
+
+Writes the database the site serves to `<file>` and the findings of each measurement to `findings/<run dir>.json` beside it, neither of which may exist yet.
+
+### What it reads
+
+It changes none of these:
+
+| Input | Variable | When |
+|---|---|---|
+| the sampler database | `GH_STATS_DB` | always |
+| the App Store catalogue | `APPSTORE_CACHE` | always |
+| the names of its categories | `APPSTORE_CATEGORIES_CACHE` | when there is a `categories.json` |
+| the shipped apps | `SHIPPED_CACHE`, by default beside `APPSTORE_CACHE` | when there is a `shipped.json` of [`gh-nc-shipped`](Shipped-apps-list) |
+| the apps outside both | `UNLISTED_CACHE`, likewise beside it | when there is an `unlisted.json` of [`gh-nc-unlisted`](Unlisted-apps-list) |
+| the repositories and tags of the releases that are no release asset | `SOURCES_CACHE`, likewise beside it | when there is a `sources.json` of [`gh-nc-sources`](Release-sources) |
+| the apps with an overdue security finding | `SECURITY_OVERDUE_CACHE`, likewise beside it | when there is a `security-overdue.json` of [`gh-stats-security`](Security-findings#the-public-part---overdue) |
+| the run directories below `<dir>`, the directory `apps/` of a checkout of the branch `data` | `-r` | with `-r`; without it the four measurement tables stay empty |
+
+### What the copy changes
+
+* It is written without a journal and vacuumed.
+* It drops the tables `etags` and `repos`, which only the sampler needs.
+* It keeps only the spelling sampled first of a repository the sampler lists in two spellings, as the hosts do not tell them apart.
+* It moves the rows of a renamed repository to its current name.
+* It adds what the browser cannot derive cheaply:
+
+| Table or column | Holds |
+|---|---|
+| `apps` | app id, name, host, owner and repository of every App Store app, from `apps.json` and `appapi_apps.json`, whose releases are downloaded from a release on GitHub, Forgejo or Gitea |
+| `platforms` | the Nextcloud version range the catalogue lists for every release whose download is a release asset |
+| `releases.vkey` | the version sort key of `gh-stats`: the version from its first digit, without a suffix, its first four components zero-padded, taken from the highest App Store version the catalogue links the release under, or from the tag when the catalogue does not link it |
+| `releases.pre_tag` | 1 when the tag is named like a pre-release |
+| `releases.store` | 1 when the catalogue links the release as stable, 0 when only as a nightly or with a pre-release version, empty when it does not link it |
+| `releases.pre` | 1 when the release is a pre-release: by `store` when the catalogue links it, else by the flag of its host or `pre_tag` |
+| `releases.mismatch` | 1 when the App Store lists the release as stable while its host flags it as a pre-release or its tag names one |
+| `projects` | the project every repository belongs to and when its sampling began |
+| `summary` | one row per project and release line with its newest release, its Nextcloud range and the figures of the start page: `total`, `d1`, `d7`, `d30` |
+| `measurements` | the newest run of every measured app version, from its `summary.json`: run directory, host, owner, repository, subdirectory, app id, the version the run was asked for (else the one its `info.xml` declares), whether the server can restrict the app to groups, the server release of a shipped app measured as that release ships it, tag, status and reason, the tarball, whether it is signed, the counts of the release comparison, and whether the run kept the `info.xml` it read |
+| `measurements.warn`, `measurements.abandoned` | the warnings of the run as **Checks** counts them, and the abandoned packages `deps-audit` found, empty without its JSON result |
+| `measurements.sec` | the warnings of the security targets, set only in the [private copy of the site](Private-site-copy), empty for a run without security results |
+| `targets` | the make targets of each run with exit code, why a result was skipped, and whether the target left a JSON result |
+| `findings/<run dir>.json` | not a table but a file beside the database for each run: the findings of the ncmake analysers with tool, level, id, text and the file and line they name, and one finding of its own for an incomplete run, a failed target, a skipped result, a JSON result the branch `data` no longer holds and the REUSE lint |
+| `fields` | the fields of the analyser results the run block reads, as JSON, by run, analyser and field name: `toolchain`, `frameworks`, `libraries` and `defects` of `build-audit`, `range` and `next` of `php-compat`, and `licence-summary/licences` of `deps-audit`, the field of one finding named by its id |
+| `app_details` | what the [app page](App-page) shows of every app in the catalogue, and in `exapp` whether it is an AppAPI app: categories, authors with name and homepage but without mail address, the links, the ratings with their counts, when it was added and last changed, and the screenshots with the URL the author gave instead of the proxy URL |
+| `app_texts` | name, summary and description of every app per language |
+| `categories` | the English name of every App Store category, which `app_details` lists by id, from `categories.json`; empty without it |
+| `app_releases` | every release of every app in the catalogue: version, date, whether it is a nightly, whether the App Store lists it as stable, whether that contradicts its host, the host of its download and whether that is a release asset, licences, Nextcloud and PHP range, and the databases and PHP extensions with the versions it requires |
+| `shipped` | every app the server ships, by server release: the server version, its major, its tag or master, the date of its archive, whether it is master or the newest release of its major, and the app's id, name and version with the repository, path and tag or branch its source is at, whether that release enables it always, by default or not, whether the server can restrict it to groups, and the server release before it that ships the app with the version it ships; empty without `shipped.json` |
+| `shipped_since` | the Nextcloud major every shipped app is shipped since |
+| `unlisted` | every app outside the catalogue and the server: its id, name and the version its default branch declares, its Nextcloud range in the form of a catalogue release, host, repository and directory, its newest tag, its newest tags as a JSON array, newest first, whether it is an ExApp and whether a template or developer tool, whether one of its newest releases carries a tarball, which leaves it unmeasured, and when it was last pushed; empty without `unlisted.json` |
+| `sources` | every App Store release that is no release asset whose tag `gh-nc-sources` found: app id, version, host, repository, which on GitLab can hold groups, and tag; empty without `sources.json` |
+| `security_overdue` | the id of every app with an overdue security finding and the day its earliest overdue finding was reported; empty without `security-overdue.json` |
+
+The figures in `summary` refer to the last sampler run of the database, `max(ts)` of `runs`. The [[Data model]] describes the tables the copy keeps from the sampler.

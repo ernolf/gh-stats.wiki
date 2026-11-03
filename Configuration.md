@@ -1,5 +1,8 @@
 # Configuration
 
+> [!TIP]
+> **TL;DR:** The sampler needs only `/etc/gh-stats/targets.json`, the owners and repositories to watch. Drop-ins in `/etc/gh-stats/targets.d/` add to it. Every default can be changed in `/etc/gh-stats/gh-stats.env` or in the environment.
+
 The sampler needs one thing: a list of what to watch. Everything else has a built-in default, and any default can be changed in one site config file or in the environment.
 
 ## The target list: `/etc/gh-stats/targets.json`
@@ -67,10 +70,10 @@ To keep the file somewhere else, point `GH_STATS_ENV` at it.
 | `SQLITE_BIN` | `/usr/bin/sqlite3` | sampler, `gh-stats`, `gh-stats-prune`, `gh-nc-appstore-targets`, `gh-nc-appslist` | the `sqlite3` binary |
 | `GH_STATS_RETRY_DELAYS` | `2 5 10` | sampler | pauses in seconds before each repetition of a request that got a server error or no answer; one repetition per pause |
 | `GH_STATS_RETRY_GIVE_UP` | `5` | sampler | after this many requests failed through all their repetitions, the run repeats no further request |
-| `SAMPLER_PROGRESS` | `60` under GitHub Actions, `0` otherwise | sampler | seconds between the progress lines of a run, `0` for none; see [Scheduling](Scheduling#running-on-github-actions) |
+| `SAMPLER_PROGRESS` | `60` under GitHub Actions, `0` otherwise | sampler | seconds between the progress lines of a run, `0` for none; see [[Sampler workflow]] |
 | `GH_STATS_CACHE_TTL` | `900` | `gh-stats` | lifetime of a cached `--table` or `--plot` result, in seconds |
 | `GH_STATS_PLOT_HEIGHT` | `16` | `gh-stats` | chart height in rows |
-| `GH_STATS_PRUNE_HOURLY_DAYS` | `35` | `gh-stats-prune` | days that keep one value per hour, see [thinning](Data-model#thinning-the-database) |
+| `GH_STATS_PRUNE_HOURLY_DAYS` | `35` | `gh-stats-prune` | days that keep one value per hour, see [[Thinning the database]] |
 | `GH_STATS_PRUNE_DAILY_DAYS` | `0` | `gh-stats-prune` | age in days beyond which one value per week stays; `0` keeps one per day without end |
 
 > [!NOTE]

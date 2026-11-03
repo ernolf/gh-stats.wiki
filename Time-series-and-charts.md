@@ -1,5 +1,8 @@
 # Time series and charts
 
+> [!TIP]
+> **TL;DR:** `--table` and `--plot` split an interval into buckets and show the downloads of each, as a table or as a bar chart in the terminal. `--by` gives one coloured bar per group, `--log` shows peaks and quiet hours in one view. Results are cached for 15 minutes; `--no-cache` skips that.
+
 An interval query on the [[Querying]] page answers how many downloads there were. `--table` and `--plot` answer when: they split the interval into buckets and show the downloads of each.
 
 ## `--table` and `--plot`

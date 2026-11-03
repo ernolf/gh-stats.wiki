@@ -1,5 +1,8 @@
 # Monitoring the App Store
 
+> [!TIP]
+> **TL;DR:** `gh-nc-appstore-targets` reads the Nextcloud App Store catalogue and writes every app whose releases are downloaded from GitHub, Forgejo or Gitea as a drop-in target list. Run it from cron once a night; the sampler then watches the whole store.
+
 The Nextcloud App Store publishes its catalogue in two files with every app and every release and the download URL of each: `apps.json`, and `appapi_apps.json` with the AppAPI apps (ExApps), which `apps.json` leaves out. `gh-nc-appstore-targets` reads both, picks every app whose releases are downloaded from a release on GitHub or on a Forgejo or Gitea host, and writes them as a [drop-in](Configuration#drop-in-files-etcgh-statstargetsdjson) the sampler merges with its own list. The download numbers of the whole store can then be watched without listing a single repository by hand, and the list follows the store as apps come and go.
 
 The result goes to `/etc/gh-stats/targets.d/appstore.json`, written atomically. Your `targets.json` is never touched.

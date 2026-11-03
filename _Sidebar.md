@@ -1,13 +1,14 @@
 ### gh-stats
 
 - [[Home]]
+- [[Common tasks]]
+- [[Glossary]]
 
 **Getting started**
 
 - [[Installation]]
 - [[Configuration]]
 - [[Scheduling]]
-- [[Architecture]]
 
 **Collecting**
 
@@ -16,13 +17,47 @@
 **Reading the numbers**
 
 - [[Querying]]
+  - [[Query filters]]
+  - [[Query output]]
+  - [[Repository popularity]]
 - [[Time series and charts]]
-- [[Web interface]]
 - [[Data model]]
+  - [[Thinning the database]]
 
-**Nextcloud apps**
+**Web interface**
+
+- [[Web interface]]
+  - [[Start page]]
+  - [[Checks and findings]]
+  - [[Site charts]]
+  - [[App page]]
+  - [[Site build]]
+  - [[Shipped apps list]]
+  - [[Unlisted apps list]]
+
+**App diagnostics**
 
 - [[App diagnostics]]
+  - [[Diagnostic targets]]
+  - [[Security findings]]
+  - [[Private site copy]]
+  - [[Release comparison]]
+  - [[Run results]]
+  - [[Batch runs]]
+  - [[Release sources]]
+  - [[App diagnostics variables]]
+
+**Hosted setup**
+
+- [[Architecture]]
+- [[Sampler workflow]]
+  - [[Keeping the database]]
+- [[Catalogue workflow]]
+- [[Unlisted workflow]]
+- [[Request workflow]]
+- [[Measure workflow]]
+- [[Security workflow]]
+- [[Site workflow]]
 
 **Help**
 

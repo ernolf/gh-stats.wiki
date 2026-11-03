@@ -1,0 +1,64 @@
+# App diagnostics variables
+
+> [!TIP]
+> **TL;DR:** every variable of `gh-nc-appsdiag` and `gh-nc-appslist`, with its default. Like all others, they can be set in [`gh-stats.env`](Configuration#the-site-config-etcgh-statsgh-statsenv).
+
+## Directories
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `NC_APPSDIAG_DIR` | `~/Projekte/appstorestats` | base directory |
+| `NC_APPSDIAG_CHECKOUTS` | `<base>/checkouts` | where apps are cloned |
+| `NC_APPSDIAG_LOGS` | `<base>/logs` | where results are written |
+
+## Targets
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `NC_APPSDIAG_TARGETS` | `help consistency-audit reuse changelog-lint lint-containerfiles lint-markdown lint-php-syntax lint-shell lint-vue-imports lint-web lint-yaml build deps-audit build-audit bundle-report build-verify php-compat dist` | offered targets, in order |
+| `NC_APPSDIAG_CLEAN_TARGETS` | `clean dist-clean` | targets offered after the release comparison |
+| `NC_APPSDIAG_TARGETS_ASK` | `help` | targets that need an explicit yes |
+| `NC_APPSDIAG_JSON` | `consistency-audit build-audit bundle-report reuse changelog-lint lint-containerfiles lint-markdown lint-php-syntax lint-shell lint-vue-imports lint-web lint-yaml deps-audit build-verify php-compat` | targets whose `--json` result is kept |
+| `NC_APPSDIAG_JSON_RERUN` | `reuse` | of those, the targets that run a second time with `ARGS=--json` for it; `reuse` only after a run that linted |
+
+## Security targets
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `NC_APPSDIAG_SECURITY_TARGETS` | `secrets-audit lint-actions lint-actions-security deps-audit` | the [security targets](Security-findings#the-security-targets) |
+| `NC_APPSDIAG_AGE_RECIPIENT` | none | the age recipient their results are encrypted to; without one they do not run |
+| `NC_APPSDIAG_SECURITY_PAD` | `65536` | the plain text is padded to a multiple of this many bytes |
+| `NC_APPSDIAG_PRIOR` | none | the results of earlier runs, laid out like the logs, such as `apps/` of the branch `data`; a run of `master` carries the [history scan](Security-findings#the-history-scan) of its newest earlier run on from there |
+| `AGE_BIN` | `/usr/bin/age` | the age binary |
+
+## Run behaviour
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `NC_APPSDIAG_AUTO` | `0` | `1` answers every question with its default |
+| `NC_APPSDIAG_SERVER` | none | the server release, as `-s` |
+| `SHIPPED_BIN` | `gh-nc-shipped` beside `gh-nc-appsdiag` | unpacks an app from a server release archive |
+| `SERVER_REPO` | `nextcloud/server` | the server repository; for `master`, an app of its tree is checked out at the commit the daily archive names |
+| `SERVER_BUILD_CANDIDATES` | `50` | for `master`, how many commits of an app with a repository of its own, newest first, are held against the archive |
+| `NC_APPSDIAG_STUB_URL` | the ncmake bootstrap stub on `main` | the stub that goes in as `GNUmakefile` |
+| `NC_APPSDIAG_NCMAKE_REPO` | `https://github.com/ernolf/ncmake.git` | the repository whose main the run is compared with |
+| `TAG_MENU_MAX` | `12` | how many tags the menu offers |
+| `RUNTIME` | podman, else docker | the container runtime ncmake uses |
+
+## Catalogue
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `APPSTORE_SOURCE` | `download` | where the catalogue comes from: `download`, `appdata` or `ebtb` |
+| `APPSTORE_CACHE` | `/var/lib/gh-stats/apps.json` | the catalogue of the `download` source |
+| `APPSTORE_APPDATA_FILE` | none | the catalogue of the `appdata` source |
+| `APPSTORE_EBTB_DB` | none | the `nc-apps` database of the `ebtb` source |
+| `SOURCES_CACHE` | `sources.json` beside `APPSTORE_CACHE` | `gh-nc-appslist` and `gh-nc-appsdiag`: the repositories and tags of the releases that are no release asset, from [`gh-nc-sources`](Release-sources) |
+
+## `gh-nc-appslist`
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `APPLIST_FILE` | `<base>/apps-all.txt` | the list file |
+| `APPLIST_RELEASE_REPOS` | `nextcloud-releases christianlupus-nextcloud/cookbook-releases` | the release repositories |
+| `APPLIST_LINES` | `0` | as `-L` |

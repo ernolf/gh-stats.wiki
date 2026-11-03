@@ -1,0 +1,37 @@
+# Release comparison
+
+> [!TIP]
+> **TL;DR:** `gh-nc-appsdiag` fetches the tarball the App Store ships for the version, runs `make dist` and compares the two trees file by file. Each difference has a kind and a class; only the class `content` is worth reading.
+
+The App Store is what people install from, so its tarball is the only reference that matters.
+
+## Which tarball
+
+* The tool takes the download URL of exactly this version from the App Store catalogue.
+* If the catalogue has none, it falls back, for an app on GitHub, to a `.tar.gz` attached to the GitHub release of the tag, in the app's repository or in `nextcloud-releases/<repo>`.
+* For an app below the repository root, see [App diagnostics](App-diagnostics#apps-below-the-repository-root); for an app the server ships, see [App diagnostics](App-diagnostics#apps-the-server-ships).
+
+## Kinds and classes
+
+The tarball is unpacked, `make dist` is run if nothing is staged yet, and the two trees are compared file by file. Every difference has a **kind**:
+
+| Kind | Meaning |
+|---|---|
+| `shipped-only` | in the tarball, not in the staged tree |
+| `staged-only` | in the staged tree, not in the tarball |
+| `differ` | in both, with different content |
+
+and a **class**, which separates what every comparison shows from what this app shows:
+
+| Class | Covers | Why |
+|---|---|---|
+| `signature` | `appinfo/signature.json`, shipped only | only the App Store signs a release |
+| `composer-autoload` | `vendor/autoload.php` and `vendor/composer/`, differing | another composer run writes another autoloader for the same packages |
+| `sourcemap` | `*.map` | |
+| `content` | everything else | the part worth reading |
+
+## Output
+
+* The console lists the `content` differences in full and counts the rest.
+* `release/diff.txt`, `release/diff.tsv` and `release/diff.json` carry every entry (see [[Run results]]).
+* The tarball and the unpacked tree are tens of megabytes and can be fetched again, so they are offered for removal afterwards, while the diff files stay.

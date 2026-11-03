@@ -1,0 +1,109 @@
+# Checks and findings
+
+> [!TIP]
+> **TL;DR:** **Checks** counts the warnings the ncmake analysers found in the release a row shows, a tick means none. **Abandoned** counts abandoned packages. A click on the count opens the run block: badges, warnings, comparison counts, licences and links to the run.
+
+## Abandoned
+
+**Abandoned**, in the same tabs as Checks, gives the number of packages that ship with the release the row shows and that `deps-audit` names as abandoned by their maintainers.
+
+* The row of a line sums it over the apps of its release.
+* It stays empty while no run of the release kept a `deps-audit` result, and sorts like Checks.
+
+## Checks
+
+**Checks**, in the tabs **Apps**, **Shipped Apps** and **Tools** only, since only those projects are built and measured, gives the number of warnings the [ncmake](https://github.com/ernolf/ncmake) analysers found when [`gh-nc-appsdiag`](App-diagnostics) ran them on the release the row shows, and a tick when it found none.
+
+### How the count is made
+
+* A version measured more than once counts with its newest run.
+* A measurement belongs to the project of the repository it measured and to those of the repositories the catalogue links for its app.
+* A `lint-*` target counts one warning per file it found something in, however many messages it has for that file.
+* Besides the warnings of the analysers, three things count as a warning, so a release never looks clean only because an analyser did not get to run:
+  * a run that did not complete;
+  * a target that failed without leaving a result;
+  * a REUSE lint that found the checkout not compliant.
+* The column sorts by the number of warnings, the unmeasured rows last in either direction.
+
+### Lines and unmeasured rows
+
+* The host may have a newer release of a line than the App Store ships, which is not measured yet; the line row then shows the checks of the newest measured release of the line, with its version beside them.
+* A line without any measured release stays empty.
+* An unmeasured catalogue row names the reason in the cell instead, with the sentence as its tooltip:
+  * **no stable release** when the App Store lists only nightlies or pre-releases, since only stable releases are measured;
+  * else the reason its downloads are empty, the host for one on another host than GitHub.
+* That of an app outside the App Store says **not measured yet** while the build ncmake makes of it has no result, or **no versioned tag** when no tag of its repository names a version, which leaves the app unmeasured.
+
+### Shipped apps
+
+A line of a shipped app shows the run of the app [as its server release ships it](App-diagnostics#apps-the-server-ships), which compares the build with the directory of the app in the server archive; it is apart from the runs of the App Store releases, also where the version is the same.
+
+* **Changelog.** The App Store does not deliver such an app, so its changelog is judged by the server release: [https://nextcloud.com/changelog/](https://nextcloud.com/changelog/) lists the changes of a server release together with those of the apps it ships.
+  * A missing `CHANGELOG.md`, and a missing section in an app of the server tree, is a note that points there.
+  * A `CHANGELOG.md` without a section for the version is a warning only when the server release before, in the order of `shipped.json`, shipped another version of the app or none.
+  * The note on how the App Store shows a pre-release is left out, and a section found is said to be there.
+* **Links.** Its links reach the users with the `info.xml` of the server release, not with an App Store page, and a server release never changes again: a dead link or a screenshot URL that serves no image is a warning only on the newest release of its major and on master, and a note on every older release.
+* **Version range.** A range of exactly the major of its server release, as min-version and max-version, is right for such an app, also on master, whose major is not released yet, so it is a note; any other range keeps the level the audit gave.
+* **Repository.** An app of the server tree has no repository of its own, since its source is `nextcloud/server`, so a missing `<repository>` is a note there; a missing `<bugs>`, and a missing `<repository>` of a shipped app with a repository of its own, stay warnings.
+
+## Security
+
+**Security** is there only in the [private copy of the site](Private-site-copy), whose database holds the decrypted security results; the public site has neither the column nor the results.
+
+* It stands beside **Checks**, also on the app page.
+* It gives the number of warnings the security targets found in the release the row shows, counted as **Checks** counts, with a security target that failed without leaving a result as one warning.
+* These warnings do not count in **Checks**.
+* A click opens the same row as **Checks**, which lists the findings of the security targets first and names each security target with its exit code and a link to its output.
+* A release without security results stays empty, and the column sorts as **Checks** does.
+
+## The run block
+
+A click on the count opens a row below with one block per measured app, so a repository with [several apps](App-diagnostics#apps-below-the-repository-root) shows each of them.
+
+* The arrow after the count points down while the row is open; a second click on the count, or **Collapse** at the top right of each measurement, closes it again.
+* On the start page the head of a measurement, its name, its links and its badges, stays in view below the column headings while its findings scroll beneath it, and leaves with the end of that measurement; while it stays, **↑ Start** beside Collapse goes back to where the measurement begins.
+
+The row holds, in this order:
+
+1. the badges (see below);
+2. a note for the maintainer where `build-audit` found a known defect of the toolchain that leaves the source maps short: the package and the version the lock file holds, what the defect does, how far the map falls short, the version that fixes it with the link to where it is tracked, and what the build with the fixing versions showed. The frameworks and libraries of the badges are then read from the `.license` files, and the sizes stay those of the app's own build;
+3. the warnings in full, grouped by the ncmake analyser that found them, the analysers with warnings first; a `lint-*` target shows one entry per file, which folds out to its numbered messages, and names the `make` target that finds them and the [ncmake-workflows](https://github.com/ernolf/ncmake-workflows) workflow that runs the same check on every pull request;
+4. the `ok` and `info` findings of each analyser as counts, which fold out on a click; a skipped result is an `info` finding with the reason it was skipped;
+5. the counts of the [release comparison](Release-comparison) by kind and class, and whether the tarball is signed;
+6. the licences of the packages that ship, with the number of packages under each, as `deps-audit` counts them;
+7. a link to the run directory, which holds every [result](Run-results) of the run, and one to the `info.xml` the checks read (see below).
+
+### Badges
+
+The badges are a positive list for what the run found to hold: a badge appears only when its check passed, and a check that failed, did not run or does not apply leaves it out rather than showing it red. The tooltip of a badge is the finding behind it.
+
+| Badge | When |
+|---|---|
+| **Reproducible** | every committed file in `js/` is what the source builds |
+| **Clean build** | the build left the checkout as it was |
+| **REUSE compliant** | the REUSE lint found the checkout compliant |
+| **PHP** | with the range of PHP minors the app passed |
+| **PHP *x.y* ready** | it also passed the next PHP release |
+| **Changelog** | the App Store finds the release in `CHANGELOG.md` |
+| **Versions agree** | `info.xml`, `composer.json` and `package.json` name the same version |
+| **Lean bundle** | the bundle holds no module twice and no stale file |
+
+Badges for facts, not checks:
+
+* A first badge in the brand colour of the bundler names the bundler the app is built with and the version range `package.json` declares for it, or for the Nextcloud wrapper of it.
+* Facts of the same kind follow it: one badge for each framework the delivered packages are written against, by name and major version, such as **Vue 3**, **React 17** or **AngularJS 1**, with the version the build used beside it, and **Libraries** with the number of the other delivered libraries.
+* A click on one of them unfolds the delivered packages behind it with their versions and the bytes of the page that loads the most of each.
+* A package that only its `.license` file names, where a known defect of the toolchain leaves the source maps short, has no bytes there.
+* A run measured before `build-audit` named them shows neither.
+
+### The `info.xml` link
+
+* It links the copy the run kept.
+* A run from before such copies links the file at the ref it measured on GitHub instead: for a shipped app the tag or branch of the server release in its repository, which for master is the branch as it stands now, not the build the run measured, and for any other app the tag measured.
+* A run of a repository on another host without a copy has no such link.
+
+### Loading
+
+* The findings, and the badges taken from them, follow once their file has arrived.
+* A file that could not be loaded is named in their place, with **Try again** beside it.
+* A rebuild of the site removes the files of the build before it. A page loaded before the rebuild offers **Reload** in their place.

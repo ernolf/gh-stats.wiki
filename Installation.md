@@ -1,5 +1,8 @@
 # Installation
 
+> [!TIP]
+> **TL;DR:** Every tool is a single bash script: put it on the `PATH` and make it executable. Install `gh`, `jq`, `sqlite3` and the other requirements, authenticate `gh`, then write the target list described in [[Configuration]].
+
 Every tool is a single bash script with no build step. Installing one means putting it on the `PATH` and making it executable; there is nothing to compile and no package to register.
 
 ## Requirements
@@ -56,7 +59,7 @@ git clone https://github.com/ernolf/gh-stats.git && cd gh-stats && sudo make ins
 
 `make install` copies every tool in `bin/` to `/usr/local/bin/` with mode 0755. The repository's Makefile is the [ncmake](https://github.com/ernolf/ncmake) bootstrap stub, which fetches ncmake from GitHub on its first call.
 
-`etc/` in the repository holds a sample of both configuration files, [`targets.sample.json`](https://github.com/ernolf/gh-stats/blob/main/etc/targets.sample.json) and [`gh-stats.env.sample`](https://github.com/ernolf/gh-stats/blob/main/etc/gh-stats.env.sample). Both are described in [[Configuration]]. The Apache virtual host beside them is described in [App diagnostics](App-diagnostics#a-private-copy-of-the-site).
+`etc/` in the repository holds a sample of both configuration files, [`targets.sample.json`](https://github.com/ernolf/gh-stats/blob/main/etc/targets.sample.json) and [`gh-stats.env.sample`](https://github.com/ernolf/gh-stats/blob/main/etc/gh-stats.env.sample). Both are described in [[Configuration]]. The Apache virtual host beside them is described in [[Private site copy]].
 
 ## Authenticating `gh`
 

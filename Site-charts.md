@@ -1,0 +1,25 @@
+# Site charts
+
+> [!TIP]
+> **TL;DR:** tick rows on the start page to put them into the charts above the table. **Shares** is a ring of downloads in a period, **Over time** draws them per hour, day or week.
+
+## Picking the rows
+
+* Ticking rows in the table puts them into the charts above it, in the order they were ticked; **Clear** unticks them all.
+* **Each ticked row counts** picks what a row stands for: its release line, the release it shows, or its whole project.
+* **Split by** divides each row into its releases or its asset types.
+
+## Shares
+
+**Shares** is a ring of the downloads in the last 7, 30 or 90 days, in the last year or in total.
+
+* A repository that was not sampled yet when the period began counts from its first sample.
+* More than 10 series would repeat a colour, so the rest fold into one slice.
+
+## Over time
+
+**Over time** shows the downloads per hour, day or week, or the downloads in total at the end of each, over the last 7, 30 or 90 days, the last year or since the sampling began, as lines or bars, optionally on a log scale.
+
+* A bucket that would give more than 2500 points over the range is disabled, and a disabled choice moves to the finest one left.
+* The first sample of a repository is where its counting begins, not downloads within its bucket.
+* Of more than 10 series, the 10 with the most downloads are drawn, and a note below the chart says so.
