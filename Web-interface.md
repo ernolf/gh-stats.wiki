@@ -57,6 +57,8 @@ A click on the count opens a row below with one block per measured app, so a rep
 
 The findings, and the badges taken from them, follow once their file has arrived. A file that could not be loaded is named in their place, with **Try again** beside it.
 
+A rebuild of the site removes the files of the build before it. A page loaded before the rebuild offers **Reload** in their place.
+
 ## The charts
 
 Ticking rows in the table puts them into the charts above it, in the order they were ticked; **Clear** unticks them all. **Each ticked row counts** picks what a row stands for: its release line, the release it shows, or its whole project. **Split by** divides each row into its releases or its asset types.
