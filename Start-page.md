@@ -103,6 +103,7 @@ In place of the download columns come four columns:
 
 * The filter and **Released since** stand beside the tabs and apply to every tab.
 * Below them, in the tabs **Apps**, **ExApps**, **Shipped Apps** and **Tools** only, come the category and **Nextcloud**.
+* In **Apps** and **ExApps** the choice of [App Store](#app-store) follows **Nextcloud**.
 * In **Shipped Apps** two more come, both judging an app by the line on its row:
   * whether the server release enables the app: **always enabled**, **can be disabled**, which takes both of the other two, **enabled by default** or **disabled by default**;
   * where the app is developed, in the **server tree** or in an **own repository**.
@@ -131,6 +132,18 @@ In place of the download columns come four columns:
 * The majors compare as the App Store compares them: a release for `<=33` runs on every 33.x, one without an upper bound on every later major.
 * A catalogue row counts by the release the App Store lists, a line of a shipped app by the major of its server release, and a line without Nextcloud versions does not count.
 * The select offers the majors from the lowest to the highest a catalogue release requires as its minimum, since an upper bound such as `<=99` names no real major.
+
+### App Store
+
+The choice beside **Nextcloud**, in the tabs **Apps** and **ExApps** only, keeps the apps by whether they are in the App Store.
+
+| Choice | Shows |
+|---|---|
+| **All apps** (default) | the apps of the App Store and the [unlisted apps](Unlisted-apps-list) |
+| **In the App Store** | the apps of the App Store only |
+| **Not in the App Store** | the unlisted apps only |
+
+* An unlisted app carries no category, so the category drop-down is hidden while **Not in the App Store** is chosen.
 
 ## Release lines
 
@@ -161,7 +174,7 @@ A project has one **release line** per major.minor version. The row shows the ne
 
 ## Across a reload
 
-The start page keeps its settings across a reload: the tab, the filter and Invert, Released since, the category, Nextcloud, Enabled, the repository, the column and direction the table is sorted by, and every control of the charts.
+The start page keeps its settings across a reload: the tab, the filter and Invert, Released since, the category, Nextcloud, the App Store choice, Enabled, the repository, the column and direction the table is sorted by, and every control of the charts.
 
 * They live in the `localStorage` of the browser, under the key `gh-stats.settings`, and only those that differ from the defaults; no cookie is set and nothing leaves the browser.
 * A stored choice the page no longer offers, such as a category the catalogue has dropped, falls back to its default.
