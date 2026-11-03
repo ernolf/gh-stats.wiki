@@ -10,6 +10,7 @@ One row per **project**: the repositories that publish one app or one piece of s
 * Two repositories belong to one project when the App Store catalogue lists both for the same app, or when they share a name and their owners are listed together for one app elsewhere in the catalogue, which also covers projects that are no App Store app.
 * Names compare without case, as the hosts do, and an owner is one owner on one host.
 * The row names the apps of the project, each linked to [its page](App-page), and links all of its repositories on their host.
+* A link that leaves the site opens in a new tab, so the view keeps its open rows and its scroll position; a link to an app page stays in the tab.
 * The figures of a release add up the assets of all of them.
 * A repository the sampler holds under two spellings that differ only in case counts once, in the spelling sampled first.
 * A renamed repository counts under its current name, the rows of its old name filling in what the new one lacks.
@@ -65,6 +66,7 @@ Where the release is no release asset and [`gh-nc-sources`](Release-sources) fou
 * The row shows master, and **older lines** folds out the majors below it, newest first; an app that master no longer ships shows its newest major on the row.
 * A line gives the version of the app in that archive, linked to its source at the tag of the server release or at master, and the server release in the column **Nextcloud**, as the version string of its `version.php` gives it, `35.0.0 RC1` for a pre-release, for master `master 36.0.0 dev`.
 * An app of the server tree links its directory `apps/<id>` in `nextcloud/server`, an app with a repository of its own that repository, and where an app lives can change from one major to the next.
+* Beside its name, the row links the same: an app of the server tree its directory `apps/<id>` at the tag of the server release the row shows or at master, an app with a repository of its own that repository.
 * Nobody downloads the server archives from a host gh-stats samples, so the tab has no download columns, and there is nothing to tick or compare.
 * Each line has the **Checks** of the app as that server release ships it.
 * An app the App Store lists as well keeps its App Store releases under **Apps**, so the two tabs overlap on purpose.
