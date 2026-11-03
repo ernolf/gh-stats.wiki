@@ -51,9 +51,10 @@ A line of a shipped app shows the run of the app [as its server release ships it
 **Security** is there only in the [private copy of the site](Private-site-copy), whose database holds the decrypted security results; the public site has neither the column nor the results.
 
 * It stands beside **Checks**, also on the app page.
-* It gives the number of warnings the security targets found in the release the row shows, counted as **Checks** counts, with a security target that failed without leaving a result as one warning.
+* It gives the number of security findings in the release the row shows: the warnings a security target marks with `"security": true`, counted as **Checks** counts.
+* The other warnings of the security targets follow as a number of their own, `+N`, such as a shellcheck warning in a `run:` script or a security target that failed without leaving a result.
 * These warnings do not count in **Checks**.
-* A click opens the same row as **Checks**, which lists the findings of the security targets first and names each security target with its exit code and a link to its output.
+* A click opens the same row as **Checks**. It lists the security targets first, those with a security finding before the others, and within each target the security findings first, with both counts beside its name. It names each security target with its exit code and a link to its output.
 * A release without security results stays empty, and the column sorts as **Checks** does.
 
 ## The run block
