@@ -55,6 +55,8 @@ A click on the count opens a row below with one block per measured app, so a rep
 * the licences of the packages that ship, with the number of packages under each, as `deps-audit` counts them,
 * a link to the run directory, which holds every [result](App-diagnostics#results) of the run, and one to the `info.xml` the checks read. That is the copy the run kept; a run from before such copies links the file at the ref it measured on GitHub instead: for a shipped app the tag or branch of the server release in its repository, which for master is the branch as it stands now, not the build the run measured, and for any other app the tag measured. A run of a repository on another host without a copy has no such link.
 
+The findings, and the badges taken from them, follow once their file has arrived. A file that could not be loaded is named in their place, with **Try again** beside it.
+
 ## The charts
 
 Ticking rows in the table puts them into the charts above it, in the order they were ticked; **Clear** unticks them all. **Each ticked row counts** picks what a row stands for: its release line, the release it shows, or its whole project. **Split by** divides each row into its releases or its asset types.
@@ -101,7 +103,7 @@ The workflow `.github/workflows/gh-stats-site.yml` builds the site and deploys i
 
 Nothing of it is committed, so the git history does not grow with every build.
 
-The database lies under `db/<run id>/` and `config.json` points to it. Pages lets a browser cache every file for 10 minutes; with a fixed name, a cached file of one build could meet a file of the next.
+The database lies under `db/<run id>/`, with the findings of each measurement beside it, and `config.json` points to it. Pages lets a browser cache every file for 10 minutes; with a fixed name, a cached file of one build could meet a file of the next.
 
 `config.json` also names the versions shown under **Built with** at the foot of the page: those of the four libraries from `site/package-lock.json`, those of the tools the sampler ran with from `tools.json` in the release `sampler-db`, and those of Podman and ncmake from `tools.json` on the branch `data`. ncmake runs from its main branch, so its commit stands in for a version. The SQLite version is the one sql.js reports. Every component is a badge in its brand colour, with its logo where it has one; the logos are served with the site, so the page loads no badge from a third-party service.
 
@@ -111,13 +113,15 @@ To deploy the site in a fork, set **Settings → Pages → Build and deployment 
 
 Pages compresses every file with gzip when the browser accepts it, binary files included, and then counts a byte range in compressed bytes. A request for a part of the database would therefore return part of a gzip stream instead of database pages. Fetched whole, the file arrives compressed and the browser decompresses it on the fly; a database of 130 MB transfers as roughly a sixth of that. The progress bar counts the decompressed bytes against the size `config.json` announces.
 
+The findings of the measurements are most of what the analysers write, while only an opened measurement needs them. They are therefore not in the database: each measurement has them in a JSON file of its own beside it, `findings/<run dir>.json`, which the page fetches when the row of the measurement opens. The counts of the overview are columns of `measurements`.
+
 ## `gh-stats-site-db`
 
 ```sh
 gh-stats-site-db -o <file> [-r <dir>]
 ```
 
-Writes the database the site serves to `<file>`, which must not exist yet. It reads the sampler database (`GH_STATS_DB`), the App Store catalogue (`APPSTORE_CACHE`), the names of its categories when there is a `categories.json` (`APPSTORE_CATEGORIES_CACHE`), the shipped apps when there is a `shipped.json` of [`gh-nc-shipped`](#gh-nc-shipped) (`SHIPPED_CACHE`, by default beside `APPSTORE_CACHE`), the apps outside both when there is an `unlisted.json` of [`gh-nc-unlisted`](#gh-nc-unlisted) (`UNLISTED_CACHE`, likewise beside it), the repositories and tags of the releases that are no release asset when there is a `sources.json` of [`gh-nc-sources`](App-diagnostics#gh-nc-sources) (`SOURCES_CACHE`, likewise beside it), the apps with an overdue security finding when there is a `security-overdue.json` of [`gh-stats-security`](App-diagnostics#the-stages-of-a-finding) (`SECURITY_OVERDUE_CACHE`, likewise beside it) and, with `-r`, the run directories below `<dir>`, the directory `apps/` of a checkout of the branch `data`, and changes none of them. Without `-r` the four measurement tables stay empty. The copy is written without a journal and vacuumed, drops the tables `etags` and `repos`, which only the sampler needs, keeps only the spelling sampled first of a repository the sampler lists in two spellings, as the hosts do not tell them apart, moves the rows of a renamed repository to its current name, and adds what the browser cannot derive cheaply:
+Writes the database the site serves to `<file>` and the findings of each measurement to `findings/<run dir>.json` beside it, neither of which may exist yet. It reads the sampler database (`GH_STATS_DB`), the App Store catalogue (`APPSTORE_CACHE`), the names of its categories when there is a `categories.json` (`APPSTORE_CATEGORIES_CACHE`), the shipped apps when there is a `shipped.json` of [`gh-nc-shipped`](#gh-nc-shipped) (`SHIPPED_CACHE`, by default beside `APPSTORE_CACHE`), the apps outside both when there is an `unlisted.json` of [`gh-nc-unlisted`](#gh-nc-unlisted) (`UNLISTED_CACHE`, likewise beside it), the repositories and tags of the releases that are no release asset when there is a `sources.json` of [`gh-nc-sources`](App-diagnostics#gh-nc-sources) (`SOURCES_CACHE`, likewise beside it), the apps with an overdue security finding when there is a `security-overdue.json` of [`gh-stats-security`](App-diagnostics#the-stages-of-a-finding) (`SECURITY_OVERDUE_CACHE`, likewise beside it) and, with `-r`, the run directories below `<dir>`, the directory `apps/` of a checkout of the branch `data`, and changes none of them. Without `-r` the four measurement tables stay empty. The copy is written without a journal and vacuumed, drops the tables `etags` and `repos`, which only the sampler needs, keeps only the spelling sampled first of a repository the sampler lists in two spellings, as the hosts do not tell them apart, moves the rows of a renamed repository to its current name, and adds what the browser cannot derive cheaply:
 
 | Table or column | Holds |
 |---|---|
@@ -131,8 +135,10 @@ Writes the database the site serves to `<file>`, which must not exist yet. It re
 | `projects` | the project every repository belongs to and when its sampling began |
 | `summary` | one row per project and release line with its newest release, its Nextcloud range and the figures of the start page: `total`, `d1`, `d7`, `d30` |
 | `measurements` | the newest run of every measured app version, from its `summary.json`: run directory, host, owner, repository, subdirectory, app id, the version the run was asked for (else the one its `info.xml` declares), whether the server can restrict the app to groups, the server release of a shipped app measured as that release ships it, tag, status and reason, the tarball, whether it is signed, the counts of the release comparison, and whether the run kept the `info.xml` it read |
+| `measurements.warn`, `measurements.abandoned` | the warnings of the run as **Checks** counts them, and the abandoned packages `deps-audit` found, empty without its JSON result |
+| `measurements.sec` | the warnings of the security targets, set only in the [private copy of the site](App-diagnostics#a-private-copy-of-the-site), empty for a run without security results |
 | `targets` | the make targets of each run with exit code, why a result was skipped, and whether the target left a JSON result |
-| `findings` | the findings of the ncmake analysers of each run with level, id, text and the file and line they name, and one finding of its own for an incomplete run, a failed target, a skipped result, a JSON result the branch `data` no longer holds and the REUSE lint |
+| `findings/<run dir>.json` | not a table but a file beside the database for each run: the findings of the ncmake analysers with tool, level, id, text and the file and line they name, and one finding of its own for an incomplete run, a failed target, a skipped result, a JSON result the branch `data` no longer holds and the REUSE lint |
 | `fields` | the fields of the analyser results the run block reads, as JSON, by run, analyser and field name: `toolchain`, `frameworks`, `libraries` and `defects` of `build-audit`, `range` and `next` of `php-compat`, and `licence-summary/licences` of `deps-audit`, the field of one finding named by its id |
 | `app_details` | what the [app page](#the-app-page) shows of every app in the catalogue, and in `exapp` whether it is an AppAPI app: categories, authors with name and homepage but without mail address, the links, the ratings with their counts, when it was added and last changed, and the screenshots with the URL the author gave instead of the proxy URL |
 | `app_texts` | name, summary and description of every app per language |

@@ -130,7 +130,7 @@ The site shows the new list with its next build.
 
 #### A private copy of the site
 
-The terminal shows the findings app by app. To read them as a table that sorts and opens like the public site, `gh-stats-security-site` keeps a private copy of the whole site with the security results in it. It downloads the site that the newest successful run of `gh-stats-site.yml` uploaded for Pages, adds what `gh-stats-security --export` decrypted to its database, and switches `<site-dir>/current` to the new build. The build before it stays as the fallback, and a run that the database of the site does not hold is left out.
+The terminal shows the findings app by app. To read them as a table that sorts and opens like the public site, `gh-stats-security-site` keeps a private copy of the whole site with the security results in it. It downloads the site that the newest successful run of `gh-stats-site.yml` uploaded for Pages, adds what `gh-stats-security --export` decrypted to its database, with the findings of each run in `security/<run dir>/findings.json` beside the output of its security targets, and switches `<site-dir>/current` to the new build. The build before it stays as the fallback, and a run that the database of the site does not hold is left out.
 
 ```
 gh-stats-security-site [-i <identity>] [-d <dir>] [-g <group>] <site-dir>
