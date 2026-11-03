@@ -45,6 +45,7 @@ A line of a shipped app shows the run of the app [as its server release ships it
 * **Links.** Its links reach the users with the `info.xml` of the server release, not with an App Store page, and a server release never changes again: a dead link or a screenshot URL that serves no image is a warning only on the newest release of its major and on master, and a note on every older release.
 * **Version range.** A range of exactly the major of its server release, as min-version and max-version, is right for such an app, also on master, whose major is not released yet, so it is a note; any other range keeps the level the audit gave.
 * **Repository.** An app of the server tree has no repository of its own, since its source is `nextcloud/server`, so a missing `<repository>` is a note there; a missing `<bugs>`, and a missing `<repository>` of a shipped app with a repository of its own, stay warnings.
+* **Name.** The App Store rules keep Nextcloud out of the name of an app it offers. An app of the server tree is part of Nextcloud and not offered by the App Store, so such a name is a note there; a shipped app with a repository of its own keeps the warning.
 
 ## Security
 
