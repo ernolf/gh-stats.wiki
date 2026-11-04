@@ -12,7 +12,7 @@
 
 ## Checks
 
-**Checks**, in the tabs **Apps**, **Shipped Apps** and **Tools** only, since only those projects are built and measured, gives the number of warnings the [ncmake](https://github.com/ernolf/ncmake) analysers found when [`gh-nc-appsdiag`](App-diagnostics) ran them on the release the row shows, and a tick when it found none.
+**Checks**, in the tabs **Apps**, **Shipped Apps**, **Tools** and **Other**, since only those projects are built or measured, gives the number of warnings the [ncmake](https://github.com/ernolf/ncmake) analysers found when [`gh-nc-appsdiag`](App-diagnostics) ran them on the release the row shows, and a tick when it found none.
 
 ### How the count is made
 
@@ -22,13 +22,14 @@
 * Besides the warnings of the analysers, three things count as a warning, so a release never looks clean only because an analyser did not get to run:
   * a run that did not complete;
   * a target that failed without leaving a result; its finding names the line it stopped with, and for an analyser it says that this is no finding in the app but a check that did not run, whose cause lies with ncmake or the run;
-  * a REUSE lint that found the checkout not compliant.
+  * a REUSE lint that found the checkout not compliant, and for an app of the server tree, files of its directory that are not.
 * The column sorts by the number of warnings, the unmeasured rows last in either direction.
 
 ### Lines and unmeasured rows
 
 * The host may have a newer release of a line than the App Store ships, which is not measured yet; the line row then shows the checks of the newest measured release of the line, with its version beside them.
 * A line without any measured release stays empty.
+* The server, in the tab **Other**, is measured in `nextcloud/server` at the newest release of each major and at master. A line shows the run of its newest release, and the row **master** below the newest line that of master.
 * An unmeasured catalogue row names the reason in the cell instead, with the sentence as its tooltip:
   * **no stable release** when the App Store lists only nightlies or pre-releases, since only stable releases are measured;
   * else the reason its downloads are empty, the host for one on another host than GitHub.
@@ -46,6 +47,11 @@ A line of a shipped app shows the run of the app [as its server release ships it
 * **Version range.** A range of exactly the major of its server release, as min-version and max-version, is right for such an app, also on master, whose major is not released yet, so it is a note; any other range keeps the level the audit gave.
 * **Repository.** An app of the server tree has no repository of its own, since its source is `nextcloud/server`, so a missing `<repository>` is a note there; a missing `<bugs>`, and a missing `<repository>` of a shipped app with a repository of its own, stay warnings.
 * **Name.** The App Store rules keep Nextcloud out of the name of an app it offers. An app of the server tree is part of Nextcloud and not offered by the App Store, so such a name is a note there; a shipped app with a repository of its own keeps the warning.
+* **REUSE.** An app of the server tree is no REUSE project of its own, `nextcloud/server` is, so its run leaves out the REUSE lint.
+  * Its result comes from the [run of `nextcloud/server`](App-diagnostics#the-server-repository) at the same server release, by the files below `apps/<id>/`.
+  * The app is compliant when none of them lacks copyright or licensing information and none of the licences they name is missing from `LICENSES/`.
+  * The finding names the files that are not and the server run it comes from, and **REUSE compliant** follows from it.
+  * Without a run of `nextcloud/server` at its server release that has a REUSE result, the app has none, and its finding says so.
 
 ## Security
 
@@ -83,7 +89,7 @@ The badges are a positive list for what the run found to hold: a badge appears o
 |---|---|
 | **Reproducible** | every committed file in `js/` is what the source builds |
 | **Clean build** | the build left the checkout as it was |
-| **REUSE compliant** | the REUSE lint found the checkout compliant |
+| **REUSE compliant** | the REUSE lint found the checkout compliant, for an app of the server tree the files of its directory |
 | **PHP** | with the range of PHP minors the app passed |
 | **PHP *x.y* ready** | it also passed the next PHP release |
 | **Changelog** | the App Store finds the release in `CHANGELOG.md` |

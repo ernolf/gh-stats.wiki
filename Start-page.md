@@ -24,7 +24,7 @@ One row per **project**: the repositories that publish one app or one piece of s
 | **ExApps** | those whose apps are all AppAPI apps |
 | **Shipped Apps** | the apps that come with the Nextcloud server |
 | **Tools** | the templates and developer tools outside the App Store |
-| **Other** | the Nextcloud server, its clients and every other project without an app |
+| **Other** | the Nextcloud server, its clients and every other project without an app; the server has a row **master** below its newest line |
 
 Each tab keeps its own ticks, so the [charts](Site-charts) show the rows of the tab shown.
 

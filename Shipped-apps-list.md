@@ -1,13 +1,14 @@
 # Shipped apps list
 
 > [!TIP]
-> **TL;DR:** `gh-nc-shipped` writes the apps the Nextcloud server ships, per server release, to `shipped.json`. It reads only byte ranges of the release archives. `-x` unpacks one app from one archive for `gh-nc-appsdiag -s`.
+> **TL;DR:** `gh-nc-shipped` writes the apps the Nextcloud server ships, per server release, to `shipped.json`. It reads only byte ranges of the release archives. `-x` unpacks one app from one archive for `gh-nc-appsdiag -s`, and `-b` reads only the build of one archive.
 
 ## Running it
 
 ```sh
 gh-nc-shipped [-f <file>]
 gh-nc-shipped -x <server-version|master> <app-id> <dir>
+gh-nc-shipped -b <server-version|master>
 ```
 
 Writes the apps the Nextcloud server ships to `<file>` as JSON, by default `shipped.json` in the state directory.
@@ -65,6 +66,10 @@ The workflow `gh-stats-catalogue.yml` runs it after every extract and keeps the 
 * It reads and writes nothing else.
 * The files of an app lie one after the other in the archive, so one range carries all of them, and each file is cut out of it locally.
 * [`gh-nc-appsdiag -s`](App-diagnostics#apps-the-server-ships) compares that tree with what the app's source builds.
+
+## The build of one archive: `-b`
+
+`-b` prints the same two lines as `-x` for the archive of one server release or the daily archive of master, and unpacks nothing. [`gh-nc-appsdiag -s`](App-diagnostics#the-server-repository) checks the server repository out at the commit it names.
 
 ## Variables
 

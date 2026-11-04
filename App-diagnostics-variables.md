@@ -18,6 +18,7 @@
 | `NC_APPSDIAG_TARGETS` | `help consistency-audit reuse changelog-lint lint-containerfiles lint-markdown lint-php-syntax lint-shell lint-vue-imports lint-web lint-yaml build deps-audit build-audit bundle-report build-verify php-compat dist` | offered targets, in order |
 | `NC_APPSDIAG_CLEAN_TARGETS` | `clean dist-clean` | targets offered after the release comparison |
 | `NC_APPSDIAG_TARGETS_ASK` | `help` | targets that need an explicit yes |
+| `NC_APPSDIAG_SERVER_TARGETS` | `reuse lint-markdown lint-shell lint-yaml` | the targets of a run of the [server repository](App-diagnostics#the-server-repository), in place of `NC_APPSDIAG_TARGETS` |
 | `NC_APPSDIAG_JSON` | `consistency-audit build-audit bundle-report reuse changelog-lint lint-containerfiles lint-markdown lint-php-syntax lint-shell lint-vue-imports lint-web lint-yaml deps-audit build-verify php-compat` | targets whose `--json` result is kept |
 | `NC_APPSDIAG_JSON_RERUN` | `reuse` | of those, the targets that run a second time with `ARGS=--json` for it; `reuse` only after a run that linted |
 
@@ -26,6 +27,7 @@
 | Variable | Default | Meaning |
 |---|---|---|
 | `NC_APPSDIAG_SECURITY_TARGETS` | `secrets-audit lint-actions lint-actions-security deps-audit` | the [security targets](Security-findings#the-security-targets) |
+| `NC_APPSDIAG_SERVER_SECURITY_TARGETS` | `lint-actions` | the security targets of a run of the [server repository](App-diagnostics#the-server-repository) |
 | `NC_APPSDIAG_AGE_RECIPIENT` | none | the age recipient their results are encrypted to; without one they do not run |
 | `NC_APPSDIAG_SECURITY_PAD` | `65536` | the plain text is padded to a multiple of this many bytes |
 | `NC_APPSDIAG_PRIOR` | none | the results of earlier runs, laid out like the logs, such as `apps/` of the branch `data`; a run of `master` carries the [history scan](Security-findings#the-history-scan) of its newest earlier run on from there |

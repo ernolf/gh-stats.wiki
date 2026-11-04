@@ -44,6 +44,7 @@ The same holds for the apps the server ships, each as a server release ships it:
 
 * An app of the newest release of each server major in the `shipped.json` of the release `catalogue`, the newest pre-release of a major without a release among them, is sent with that server release when no complete run of the release names it.
 * An app of the server tree is sent from `nextcloud/server` with its directory.
+* `nextcloud/server` itself is sent the same way, once per such server release and for master, since the REUSE result of every app of its tree comes from that run.
 * An app of master is sent when no complete run names the build of its daily archive or a later one, the `build` that `shipped.json` keeps and `server_build` in `summary.json`, so each new build of master is measured again.
 * An older release of a major is measured on request only.
 

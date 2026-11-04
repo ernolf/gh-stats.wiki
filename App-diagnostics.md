@@ -116,3 +116,15 @@ An app the Nextcloud server ships reaches its users in the server release archiv
 The targets run as for any other app. The [comparison](Release-comparison) holds what `make dist` stages against `apps/<id>/` of the archive of that server release, or of the daily archive `latest-master.zip`, which `gh-nc-shipped -x` unpacks from a single range of the archive before anything else is read, so the commit is chosen against the same archive the comparison reads. Of the archive only the name is recorded, as the tarball, and no size, since the archive holds the whole server.
 
 With `-a`, `-s` applies to every app of the batch.
+
+### The server repository
+
+```
+gh-nc-appsdiag -s <server-version|master> nextcloud/server
+```
+
+`nextcloud/server` without a directory measures the server repository itself. It is the REUSE project of every app of its tree, so its run gives their REUSE result.
+
+* **Checkout.** The tag of the server release, or for master the commit the `$OC_Build` of the daily archive names, which `gh-nc-shipped -b` reads. The apps of master are measured at the same commit.
+* **Targets.** No app is measured and nothing is unpacked. The run takes `NC_APPSDIAG_SERVER_TARGETS` in place of the target list and `NC_APPSDIAG_SERVER_SECURITY_TARGETS` in place of the security targets (see [[App diagnostics variables]]).
+* **Apps of the server tree.** Their runs leave out `reuse`, and the site takes their REUSE result from this run (see [[Checks and findings]]).
