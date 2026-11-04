@@ -19,9 +19,10 @@
 * A version measured more than once counts with its newest run.
 * A measurement belongs to the project of the repository it measured and to those of the repositories the catalogue links for its app.
 * A `lint-*` target counts one warning per file it found something in, however many messages it has for that file.
-* Besides the warnings of the analysers, three things count as a warning, so a release never looks clean only because an analyser did not get to run:
+* Besides the warnings of the analysers, four things count as a warning, so a release never looks clean only because an analyser did not get to run:
   * a run that did not complete;
   * a target that failed without leaving a result; its finding names the line it stopped with, and for an analyser it says that this is no finding in the app but a check that did not run, whose cause lies with ncmake or the run;
+  * a target whose result jq cannot read, which was not kept; its finding names the jq error;
   * a REUSE lint that found the checkout not compliant, and for an app of the server tree, files of its directory that are not.
 * The column sorts by the number of warnings, the unmeasured rows last in either direction.
 

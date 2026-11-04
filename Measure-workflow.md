@@ -20,6 +20,7 @@ A version whose run says nothing about the app is measured again:
 
 * one that did not complete;
 * one whose rebuild was stopped at its time limit;
+* one with a result jq cannot read;
 * one whose job left no outcome.
 
 A failed target or an app that does not build is a result and stays as it is.
