@@ -128,6 +128,7 @@ The limits of GitHub that shape this setup, as documented by GitHub:
 | Release asset | under 2 GiB each, up to 1000 per release | the database and the catalogue |
 | Job on a GitHub-hosted runner | 6 hours | `gh-stats-measure.yml` stops a measurement after 330 minutes, so it still writes its `summary.json` |
 | Job matrix | 256 jobs per run | `gh-stats-measure.yml` splits a longer list into runs that follow one another |
+| `repository_dispatch` | `client_payload` below 64 KB | a list of versions goes to `gh-stats-measure.yml` as the artifact `apps` of the run that sends it |
 | Concurrent jobs, GitHub Free | 20 | `gh-stats-measure.yml` runs at most 8 at once, leaving room for the sampler and the other workflows |
 | `GITHUB_TOKEN` | 1000 requests per hour and repository | why the sampler uses `SAMPLER_TOKEN`, see [The API budget](Scheduling#the-api-budget) |
 | GitHub Pages | 1 GB per site, 10 minutes per deployment, 100 GB per month soft bandwidth | the site and its database |

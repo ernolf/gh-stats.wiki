@@ -12,7 +12,7 @@ It builds and checks app versions with ncmake through `gh-nc-appsdiag` (see [[Ap
 2. `measure` runs one matrix job per version, at most 8 at a time.
    * With `SECURITY_AGE_RECIPIENT` set, it checks out the history scans the branch `data` keeps.
    * It uploads its run directory as an artifact.
-3. `collect` adds all results to `apps/` on the branch `data`, thins them with `gh-stats-data-prune`, records the versions of Podman and ncmake in `tools.json` and dispatches the versions beyond the first 256 as a new run.
+3. `collect` adds all results to `apps/` on the branch `data`, thins them with `gh-stats-data-prune`, records the versions of Podman and ncmake in `tools.json` and dispatches the versions beyond the first 256 as a new run. The list goes as the artifact `apps` of the run, which the event names, since it can exceed what a `repository_dispatch` event carries.
 
 ### Measuring again
 
@@ -75,5 +75,5 @@ Results that are kept:
 |---|---|
 | release `catalogue` | `apps/` on branch `data`, the issue of the versions without a result |
 
-* Permissions: `contents: read`; only its `collect` job has `contents: write`, `issues: write` and `actions: write`.
+* Permissions: `contents: read`; only its `collect` job has `contents: write`, `issues: write` and `actions: write`, and its `plan` job has `actions: read` to download the list of the run that dispatched it.
 * A measure job holds no secret and cannot write, see [Architecture](Architecture#the-measure-jobs-hold-no-secret-and-cannot-write).

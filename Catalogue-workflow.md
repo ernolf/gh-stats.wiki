@@ -24,6 +24,7 @@
 * A run is complete while it holds every result its `summary.json` lists and none of the findings `STALE_FINDINGS` names.
 * A version with an incomplete run is sent as well, also one that is not the newest of its line.
 * So a run that lost a report, or that still shows a finding an analyser no longer reports, is measured again and replaced on the site.
+* These versions go out in one event, the list as the artifact `apps` of the run, since it can exceed what a `repository_dispatch` event carries.
 
 Not sent are:
 
