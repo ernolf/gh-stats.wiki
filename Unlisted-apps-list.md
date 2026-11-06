@@ -60,8 +60,12 @@ Of each repository the tree of the default branch is fetched without its blobs, 
 
 * `UNLISTED_INCLUDE` and `UNLISTED_EXCLUDE` take owners and repositories as `owner`, `owner/repo`, `host/owner` or `host/owner/repo`, separated by spaces or line breaks; a first part with a dot is a host, without one the host is `github.com`.
 * `UNLISTED_EXCLUDE` also takes app ids, as `id:<app-id>`, since a bare word is an owner.
-* An entry of another form ends the run.
-* `UNLISTED_TOOLS` takes repositories only, in the same forms, and they are read as those `UNLISTED_INCLUDE` names; an owner or an app id ends the run.
+* `UNLISTED_TOOLS` takes repositories only, in the same forms, and they are read as those `UNLISTED_INCLUDE` names.
+* An entry of another form, an app id in `UNLISTED_INCLUDE` and an owner or an app id in `UNLISTED_TOOLS` are left out, and the other entries are used.
+  * Each one is reported with its variable and the forms it takes, on GitHub Actions as an error annotation and a line of the step summary.
+  * For a directory of a repository, such as `owner/repo/<directory>`, the report names the repository to enter instead.
+  * Once `unlisted.json` is written, the run exits with 1.
+* [`gh-release-sampler`](Configuration#the-target-list-etcgh-statstargetsjson) leaves out the same entries of `UNLISTED_TOOLS`.
 
 ## Variables
 

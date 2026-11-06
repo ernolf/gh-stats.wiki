@@ -23,6 +23,11 @@ Only the `targets` array is read; any other key is ignored, so keys like `_doc` 
 * **An explicit `"owner/repo"`**, such as `"nextcloud-releases/desktop"`. It is used as it is.
 * **A `"host/owner/repo"`** names a repository on a Forgejo or Gitea host, such as `"codeberg.org/owner/repo"`. The sampler reads it through the API of that host, `https://<host>/api/v1`, in the same way as one on GitHub. A host that does not answer its version as Forgejo and Gitea do is reported as `hosts without a Forgejo or Gitea API, their repositories are not sampled:` and left out, and the run goes on. A bare owner is listed whole on GitHub only.
 
+Each part is made of letters, digits, `_`, `.` and `-`. A target of another form, such as a directory of a repository (`owner/repo/<directory>`) or an owner on another host, is left out before the API is asked, and the other targets are sampled:
+
+* The report names the file or the variable it comes from and the forms it takes, on GitHub Actions as an error annotation and a line of the step summary. For a directory, it names the repository to enter instead.
+* Once the run has committed what it sampled, it exits with 1.
+
 There is deliberately no include or exclude filter at this level. The sampler collects, and [`gh-stats`](Querying) filters at query time.
 
 > [!TIP]
@@ -34,7 +39,14 @@ Besides the main file, the sampler reads every `*.json` in `/etc/gh-stats/target
 
 This keeps a generated list apart from the hand-curated one: [`gh-nc-appstore-targets`](Monitoring-the-App-Store) writes `targets.d/appstore.json`, and `targets.json` stays yours.
 
-Both sources are optional. `targets.json` need not exist when the drop-ins supply targets, and the drop-in directory need not exist when `targets.json` does. The sampler stops with an error only when the two together yield no target at all.
+### `SAMPLER_TARGETS` and `UNLISTED_TOOLS`
+
+The sampler also samples the targets of the variables `SAMPLER_TARGETS` and `UNLISTED_TOOLS`, separated by spaces or line breaks, from the environment or from [`gh-stats.env`](#the-site-config-etcgh-statsgh-statsenv). They are merged and de-duplicated with the files.
+
+* `SAMPLER_TARGETS` takes the same forms as `targets.json`.
+* `UNLISTED_TOOLS` names the repositories of the templates and developer tools, as [`gh-nc-unlisted`](Unlisted-apps-list#include-exclude-tools) reads it, so the downloads of their releases are sampled as well. It takes repositories only; both tools leave out the same entries of it.
+
+All sources are optional. The sampler stops with an error only when together they yield no target at all.
 
 Overlap is harmless. If an owner is listed whole and some of its repositories also appear as explicit pairs, for instance from the App Store drop-in, the sampler expands the owner first and then de-duplicates, so each repository is sampled once per run.
 
@@ -64,6 +76,8 @@ To keep the file somewhere else, point `GH_STATS_ENV` at it.
 |---|---|---|---|
 | `GH_STATS_CONFIG` | `/etc/gh-stats/targets.json` | sampler | the main target list |
 | `GH_STATS_TARGETS_DIR` | `/etc/gh-stats/targets.d` | sampler | the drop-in directory |
+| `SAMPLER_TARGETS` | unset | sampler | further targets, see [`SAMPLER_TARGETS` and `UNLISTED_TOOLS`](#sampler_targets-and-unlisted_tools) |
+| `UNLISTED_TOOLS` | unset | sampler, `gh-nc-unlisted` | the repositories of the templates and developer tools, see [`SAMPLER_TARGETS` and `UNLISTED_TOOLS`](#sampler_targets-and-unlisted_tools) |
 | `GH_STATS_DIR` | `/var/lib/gh-stats` | sampler, `gh-stats-prune` | state directory; the sampler creates it if missing |
 | `GH_STATS_DB` | `${GH_STATS_DIR}/downloads.sqlite` in the sampler and `gh-stats-prune`, `/var/lib/gh-stats/downloads.sqlite` in `gh-stats` | sampler, `gh-stats`, `gh-stats-prune` | the database |
 | `GH_BIN` | `/usr/bin/gh` | sampler, `gh-nc-appsdiag` | the `gh` binary |
