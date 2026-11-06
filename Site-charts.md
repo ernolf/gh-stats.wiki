@@ -23,3 +23,9 @@
 * A bucket that would give more than 2500 points over the range is disabled, and a disabled choice moves to the finest one left.
 * The first sample of a repository is where its counting begins, not downloads within its bucket.
 * Of more than 10 series, the 10 with the most downloads are drawn, and a note below the chart says so.
+
+## Loading
+
+* The downloads of a project are loaded the first time a chart needs them; until they have arrived, the charts drawn before stay.
+* Downloads that could not be loaded are named in place of the charts, with **Try again** beside it.
+* A rebuild of the site removes the files of the build before it. A page loaded before the rebuild offers **Reload** in their place.

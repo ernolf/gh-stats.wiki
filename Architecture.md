@@ -116,7 +116,7 @@ The push is a force-push with `--force-with-lease` against the commit the write 
 
 ### The site database lives under a directory of its own per build
 
-Pages lets browsers cache a file for 10 minutes. With a fixed name, a cached `config.json` could point to a newer or older database. Each build therefore puts its database, with the findings of its measurements, under `db/<run id>/` and `config.json` names that path.
+Pages lets browsers cache a file for 10 minutes. With a fixed name, a cached `config.json` could point to a newer or older database. Each build therefore puts its database, with the findings of its measurements and the samples of its projects, under `db/<run id>/` and `config.json` names that path.
 
 ## Limits
 

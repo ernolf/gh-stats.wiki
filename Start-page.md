@@ -172,6 +172,7 @@ A project has one **release line** per major.minor version. The row shows the ne
 **Compare with** adds a row below a line for any other release of the same project, with the same figures computed in the browser.
 
 * The drop-down groups the releases by line, the row's own line first.
+* The figures follow once the downloads of the project have arrived, as in the [charts](Site-charts#loading).
 * No fixed rule picks the release worth comparing to: sometimes it is the previous one, sometimes the newest release of an older line, and sometimes the previous release says nothing because the newest replaced it after a few hours.
 
 ## Across a reload

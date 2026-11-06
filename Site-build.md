@@ -1,7 +1,7 @@
 # Site build
 
 > [!TIP]
-> **TL;DR:** the [[Site workflow]] downloads the sampler database and the catalogue files, builds the site database with `gh-stats-site-db` and deploys it to GitHub Pages. Nothing is committed. The database is loaded whole, the findings of each run lie beside it as JSON.
+> **TL;DR:** the [[Site workflow]] downloads the sampler database and the catalogue files, builds the site database with `gh-stats-site-db` and deploys it to GitHub Pages. Nothing is committed. The database is loaded whole, the findings of each run and the download samples of each project lie beside it as JSON.
 
 ## How the site is built
 
@@ -22,7 +22,7 @@ To deploy the site in a fork, set **Settings → Pages → Build and deployment 
 
 ### Paths and `config.json`
 
-* The database lies under `db/<run id>/`, with the findings of each measurement beside it, and `config.json` points to it.
+* The database lies under `db/<run id>/`, with the findings of each measurement and the samples of each project beside it, and `config.json` points to it.
 * Pages lets a browser cache every file for 10 minutes; with a fixed name, a cached file of one build could meet a file of the next.
 
 ### Built with
@@ -49,13 +49,20 @@ Every component is a badge in its brand colour, with its logo where it has one; 
 * They are therefore not in the database: each measurement has them in a JSON file of its own beside it, `findings/<run dir>.json`, which the page fetches when the row of the measurement opens.
 * The counts of the overview are columns of `measurements`.
 
+### The samples beside it
+
+* The download samples are the other large part of the sampler database, while only the charts and **Compare with** read them.
+* They are therefore not in the database either: each project has them in a JSON file of its own beside it, `samples/<project>.json`, which the page fetches the first time a chart or a comparison needs the project.
+* The page writes them into the table `samples`, which the database brings empty, so the charts and the comparison query it as before.
+* The figures of the start page are columns of `summary`.
+
 ## `gh-stats-site-db`
 
 ```sh
 gh-stats-site-db -o <file> [-r <dir> [-u <file>]]
 ```
 
-Writes the database the site serves to `<file>` and the findings of each measurement to `findings/<run dir>.json` beside it, neither of which may exist yet.
+Writes the database the site serves to `<file>`, the findings of each measurement to `findings/<run dir>.json` and the samples of each project to `samples/<project>.json` beside it, none of which may exist yet.
 
 ### What it reads
 
@@ -82,6 +89,7 @@ It changes none of these:
 
 * It is written without a journal and vacuumed.
 * It drops the tables `etags` and `repos`, which only the sampler needs.
+* It empties the table `samples`, after writing the samples of each project to its file.
 * It keeps only the spelling sampled first of a repository the sampler lists in two spellings, as the hosts do not tell them apart.
 * It moves the rows of a renamed repository to its current name.
 * It adds what the browser cannot derive cheaply:
@@ -102,6 +110,7 @@ It changes none of these:
 | `measurements.sec`, `measurements.sec_other` | the security findings of the security targets and their other warnings, set only in the [private copy of the site](Private-site-copy), empty for a run without security results |
 | `targets` | the make targets of each run with exit code, why a result was skipped, whether the target left a JSON result, whether it is an analyser with a JSON result, the line a failed one stopped with, and the jq error of one whose result jq could not read |
 | `findings/<run dir>.json` | not a table but a file beside the database for each run: the findings of the ncmake analysers with tool, level, id, text and the file and line they name, and one finding of its own for an incomplete run, a failed target, a skipped result, a JSON result the branch `data` no longer holds and the REUSE lint |
+| `samples/<project>.json` | not a table but a file beside the database for each project, named by the lowercase `owner/repo` of one of its repositories, with the host in front off GitHub: the samples of the assets the summary counts, one entry per asset as `[host, owner, repo, tag, asset, [[ts, downloads], ...]]`; a project without samples has an empty array |
 | `fields` | the fields of the analyser results the run block reads, as JSON, by run, analyser and field name: `toolchain`, `frameworks`, `libraries` and `defects` of `build-audit`, `range` and `next` of `php-compat`, and `licence-summary/licences` of `deps-audit`, the field of one finding named by its id |
 | `app_details` | what the [app page](App-page) shows of every app in the catalogue, and in `exapp` whether it is an AppAPI app: categories, authors with name and homepage but without mail address, the links, the ratings with their counts, when it was added and last changed, and the screenshots with the URL the author gave instead of the proxy URL |
 | `app_texts` | name, summary and description of every app per language |
