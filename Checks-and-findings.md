@@ -62,7 +62,7 @@ A line of a shipped app shows the run of the app [as its server release ships it
 * It gives the number of security findings in the release the row shows: the warnings a security target marks with `"security": true`, counted as **Checks** counts.
 * The other warnings of the security targets follow as a number of their own, `+N`, such as a shellcheck warning in a `run:` script or a security target that failed without leaving a result.
 * These warnings do not count in **Checks**.
-* A click opens the same row as **Checks**. It lists the security targets first, those with a security finding before the others, and within each target the security findings first, with both counts beside its name. It names each security target with its exit code and a link to its output.
+* A click opens the same row as **Checks**. It lists the security targets first, those with a security finding before the others, and within each target the security findings first, with both counts beside its name. The findings of a target that name a file come as one entry per file, which folds out to its numbered findings, the security findings of a file apart from its others. It names each security target with its exit code and a link to its output.
 * A release without security results stays empty, and the column sorts as **Checks** does.
 
 ## The run block
