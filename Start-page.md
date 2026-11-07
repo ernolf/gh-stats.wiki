@@ -182,7 +182,7 @@ The start page keeps its settings across a reload: the tab, the filter and Inver
 * They live in the `localStorage` of the browser, under the key `gh-stats.settings`, and only those that differ from the defaults; no cookie is set and nothing leaves the browser.
 * A stored choice the page no longer offers, such as a category the catalogue has dropped, falls back to its default.
 * A browser that blocks the site data, or a private window once it is closed, keeps nothing, and the page starts from the defaults.
-* The ticked rows are not kept.
+* The ticked rows are not kept, except across the reload after a rebuild.
 
 | Button | Effect |
 |---|---|
@@ -190,3 +190,16 @@ The start page keeps its settings across a reload: the tab, the filter and Inver
 | **Collapse**, beside it | closes every open older line, every open check report, or both, as the choice after it says, and leaves the controls as they are |
 
 Both reach the rows the filter hides as well.
+
+### After a rebuild
+
+A rebuild of the site removes the files of the build before it. A page loaded before the rebuild notices when it next needs one of them, for a check report, a chart or a comparison, then reloads by itself and opens again what was open, on the start page and on the page of an app:
+
+* the older lines, the check reports, and the comparisons with the release they compared to;
+* the ticked rows;
+* the part that was asked for, at the same place in the window.
+
+What was unfolded inside a check report closes, and a part the rebuilt site no longer has stays closed.
+
+* The tab keeps what was open in its `sessionStorage`, under the key `gh-stats.reopen`, for the one load that follows. A browser that blocks the site data reloads with all closed.
+* Where a file is missing again within a minute of such a reload, the page offers **Reload** instead of reloading once more, so it never reloads in a loop.

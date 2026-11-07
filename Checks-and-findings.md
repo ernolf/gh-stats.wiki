@@ -115,4 +115,4 @@ Badges for facts, not checks:
 
 * The findings, and the badges taken from them, follow once their file has arrived.
 * A file that could not be loaded is named in their place, with **Try again** beside it.
-* A rebuild of the site removes the files of the build before it. A page loaded before the rebuild offers **Reload** in their place.
+* A rebuild of the site removes the files of the build before it. A page loaded before the rebuild reloads by itself and opens the report again, see [after a rebuild](Start-page#after-a-rebuild).

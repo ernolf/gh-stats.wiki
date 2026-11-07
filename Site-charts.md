@@ -28,4 +28,4 @@
 
 * The downloads of a project are loaded the first time a chart needs them; until they have arrived, the charts drawn before stay.
 * Downloads that could not be loaded are named in place of the charts, with **Try again** beside it.
-* A rebuild of the site removes the files of the build before it. A page loaded before the rebuild offers **Reload** in their place.
+* A rebuild of the site removes the files of the build before it. A page loaded before the rebuild reloads by itself with the same rows ticked, see [after a rebuild](Start-page#after-a-rebuild).
