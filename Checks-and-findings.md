@@ -96,6 +96,7 @@ The badges are a positive list for what the run found to hold: a badge appears o
 | **Changelog** | the App Store finds the release in `CHANGELOG.md` |
 | **Versions agree** | `info.xml`, `composer.json` and `package.json` name the same version |
 | **Lean bundle** | the bundle holds no module twice and no stale file |
+| **Signed** | the signature of the release holds, see [signature](Release-comparison#signature) |
 
 Badges for facts, not checks:
 

@@ -30,6 +30,21 @@ and a **class**, which separates what every comparison shows from what this app 
 | `sourcemap` | `*.map` | |
 | `content` | everything else | the part worth reading |
 
+## Signature
+
+A shipped tree with `appinfo/signature.json` is checked with ncmake's `make integrity-check`, as the server checks an installed app.
+
+* The root is `resources/codesigning/root.crt` of `SERVER_REPO`, fetched for the check and removed after it.
+* The result is `integrity-check.json` beside the other analyser results.
+
+| State | Meaning |
+|---|---|
+| `valid` | hashes, signature and issuer hold; the run shows the **Signed** badge |
+| `invalid` | one warning per problem, with its class and path or detail |
+| `unsigned` | no `signature.json`: not checked, no finding |
+
+The classes are those of ncmake: `EXTRA_FILE`, `FILE_MISSING`, `INVALID_HASH`, `CERTIFICATE_CN`, `CERTIFICATE_MISMATCH`, `CERTIFICATE_UNTRUSTED` and `INVALID_SIGNATURE`.
+
 ## Output
 
 * The console lists the `content` differences in full and counts the rest.

@@ -30,7 +30,7 @@ In any ncmake checkout, `make help` lists the targets and `make help-<target>` d
 
 ## JSON results
 
-* `consistency-audit`, `build-audit`, `bundle-report`, `changelog-lint`, the `lint-*` targets, `deps-audit`, `build-verify` and `php-compat` run once with `JSON=<file>`: each prints its report as usual and writes the machine-readable result beside the log in the same run.
+* `consistency-audit`, `build-audit`, `bundle-report`, `changelog-lint`, the `lint-*` targets, `deps-audit`, `build-verify`, `php-compat` and the [signature check](Release-comparison#signature) `integrity-check` run once with `JSON=<file>`: each prints its report as usual and writes the machine-readable result beside the log in the same run.
 * `reuse` cannot do both in one run, so it runs a second time with `ARGS=--json` for the file, but only when the first run linted: every lint ends in a `# SUMMARY` section.
 * Without that section, the REUSE tool never got to the files, because the app is not set up for REUSE, the app check stopped the target or the tool refused its configuration. The log then says so in an `appsdiag:` line with the line the run stopped with, and there is no `reuse.json`.
 

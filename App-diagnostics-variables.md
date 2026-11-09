@@ -19,7 +19,7 @@
 | `NC_APPSDIAG_CLEAN_TARGETS` | `clean dist-clean` | targets offered after the release comparison |
 | `NC_APPSDIAG_TARGETS_ASK` | `help` | targets that need an explicit yes |
 | `NC_APPSDIAG_SERVER_TARGETS` | `reuse lint-markdown lint-shell lint-yaml` | the targets of a run of the [server repository](App-diagnostics#the-server-repository), in place of `NC_APPSDIAG_TARGETS` |
-| `NC_APPSDIAG_JSON` | `consistency-audit build-audit bundle-report reuse changelog-lint lint-containerfiles lint-markdown lint-php-syntax lint-shell lint-vue-imports lint-web lint-yaml deps-audit build-verify php-compat` | targets whose `--json` result is kept |
+| `NC_APPSDIAG_JSON` | `consistency-audit build-audit bundle-report reuse changelog-lint lint-containerfiles lint-markdown lint-php-syntax lint-shell lint-vue-imports lint-web lint-yaml deps-audit build-verify php-compat integrity-check` | targets whose `--json` result is kept; `integrity-check` runs in the [release comparison](Release-comparison#signature) only |
 | `NC_APPSDIAG_JSON_RERUN` | `reuse` | of those, the targets that run a second time with `ARGS=--json` for it; `reuse` only after a run that linted |
 
 ## Security targets
@@ -40,7 +40,7 @@
 | `NC_APPSDIAG_AUTO` | `0` | `1` answers every question with its default |
 | `NC_APPSDIAG_SERVER` | none | the server release, as `-s` |
 | `SHIPPED_BIN` | `gh-nc-shipped` beside `gh-nc-appsdiag` | unpacks an app from a server release archive |
-| `SERVER_REPO` | `nextcloud/server` | the server repository; for `master`, an app of its tree is checked out at the commit the daily archive names |
+| `SERVER_REPO` | `nextcloud/server` | the server repository; for `master`, an app of its tree is checked out at the commit the daily archive names; its `resources/codesigning/root.crt` is the root of the [signature check](Release-comparison#signature) |
 | `SERVER_BUILD_CANDIDATES` | `50` | for `master`, how many commits of an app with a repository of its own, newest first, are held against the archive |
 | `NC_APPSDIAG_STUB_URL` | the ncmake bootstrap stub on `main` | the stub that goes in as `GNUmakefile` |
 | `NC_APPSDIAG_NCMAKE_REPO` | `https://github.com/ernolf/ncmake.git` | the repository whose main the run is compared with |
