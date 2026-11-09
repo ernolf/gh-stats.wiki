@@ -18,7 +18,9 @@
 
 * A version measured more than once counts with its newest run.
 * A measurement belongs to the project of the repository it measured and to those of the repositories the catalogue links for its app.
-* A `lint-*` target counts one warning per file it found something in, however many messages it has for that file.
+* One cause counts as one warning:
+  * a `lint-*` target with warnings counts one warning, however many messages it has in however many files;
+  * a warning that another warning of the run names as covered, the same cause found by another target, does not count; the warning that covers it counts.
 * Besides the warnings of the analysers, four things count as a warning, so a release never looks clean only because an analyser did not get to run:
   * a run that did not complete;
   * a target that failed without leaving a result; its finding names the line it stopped with, and for an analyser it says that this is no finding in the app but a check that did not run, whose cause lies with ncmake or the run;
@@ -59,10 +61,10 @@ A line of a shipped app shows the run of the app [as its server release ships it
 **Security** is there only in the [private copy of the site](Private-site-copy), whose database holds the decrypted security results; the public site has neither the column nor the results.
 
 * It stands beside **Checks**, also on the app page.
-* It gives the number of security findings in the release the row shows: the warnings a security target marks with `"security": true`, counted as **Checks** counts.
+* It gives the number of security findings in the release the row shows: the warnings a security target marks with `"security": true`, counted as **Checks** counts, a security target of `lint-*` once.
 * The other warnings of the security targets follow as a number of their own, `+N`, such as a shellcheck warning in a `run:` script or a security target that failed without leaving a result.
 * These warnings do not count in **Checks**.
-* A click opens the same row as **Checks**. It lists the security targets first, those with a security finding before the others, and within each target the security findings first, with both counts beside its name. The findings of a target that name a file come as one entry per file, which folds out to its numbered findings, the security findings of a file apart from its others. It names each security target with its exit code and a link to its output.
+* A click opens the same row as **Checks**. It lists the security targets first, those with a security finding before the others, and within each target the security findings first, with both counts beside its name. A `lint-*` security target shows one entry with the number of its findings and files, which folds out to one entry per file and from there to its numbered findings, the security findings of a file apart from its others. It names each security target with its exit code and a link to its output.
 * A release without security results stays empty, and the column sorts as **Checks** does.
 
 ## The run block
@@ -76,7 +78,7 @@ The row holds, in this order:
 
 1. the badges (see below);
 2. a note for the maintainer where `build-audit` found a known defect of the toolchain that leaves the source maps short: the package and the version the lock file holds, what the defect does, how far the map falls short, the version that fixes it with the link to where it is tracked, and what the build with the fixing versions showed. The frameworks and libraries of the badges are then read from the `.license` files, and the sizes stay those of the app's own build;
-3. the warnings in full, grouped by the ncmake analyser that found them, the analysers with warnings first; a `lint-*` target shows one entry per file, which folds out to its numbered messages, and names the `make` target that finds them and the [ncmake-workflows](https://github.com/ernolf/ncmake-workflows) workflow that runs the same check on every pull request;
+3. the warnings in full, grouped by the ncmake analyser that found them, the analysers with warnings first; a `lint-*` target shows one entry with the number of its messages and files, which folds out to the `make` target that finds them, the [ncmake-workflows](https://github.com/ernolf/ncmake-workflows) workflow that runs the same check on every pull request and one entry per file with its numbered messages. A finding covered by a finding of another analyser shows only beneath that one, folded as **Also reported by**, and an analyser all of whose findings are covered has no section. A finding of `integrity-check` that groups files folds its list of files;
 4. the `ok` and `info` findings of each analyser as counts, which fold out on a click; a skipped result is an `info` finding with the reason it was skipped;
 5. the counts of the [release comparison](Release-comparison) by kind and class, and whether the tarball is signed;
 6. the licences of the packages that ship, with the number of packages under each, as `deps-audit` counts them;
@@ -94,7 +96,7 @@ The badges are a positive list for what the run found to hold: a badge appears o
 | **PHP** | with the range of PHP minors the app passed |
 | **PHP *x.y* ready** | it also passed the next PHP release |
 | **Changelog** | the App Store finds the release in `CHANGELOG.md` |
-| **Versions agree** | `info.xml`, `composer.json` and `package.json` name the same version |
+| **Versions agree** | `info.xml`, `composer.json`, `package.json` and `package-lock.json` name the same version, and `lint-version` has no warning either |
 | **Lean bundle** | the bundle holds no module twice and no stale file |
 | **Signed** | the signature of the release holds, see [signature](Release-comparison#signature) |
 | **Transifex** | the app has `.tx/config` for the Nextcloud translation sync: **translated** when `l10n/` holds translations, **ready** when none has arrived yet and `l10n-lint` found no source string the translation team rejects |

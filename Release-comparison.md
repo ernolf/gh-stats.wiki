@@ -40,7 +40,7 @@ A shipped tree with `appinfo/signature.json` is checked with ncmake's `make inte
 | State | Meaning |
 |---|---|
 | `valid` | hashes, signature and issuer hold; the run shows the **Signed** badge |
-| `invalid` | one warning per problem, with its class and path or detail |
+| `invalid` | one warning per class and directory, which names its files, folded on the site, and one per problem without a file, with its detail |
 | `unsigned` | no `signature.json`: not checked, no finding |
 
 The classes are those of ncmake: `EXTRA_FILE`, `FILE_MISSING`, `INVALID_HASH`, `CERTIFICATE_CN`, `CERTIFICATE_MISMATCH`, `CERTIFICATE_UNTRUSTED` and `INVALID_SIGNATURE`.
