@@ -18,6 +18,7 @@
 | `lint-vue-imports` | which files import from the root of `@nextcloud/vue` instead of the path of a component |
 | `lint-web` | what ESLint, Stylelint and html-validate find in an app without a `package.json`, as the lint-web workflow of ncmake-workflows does |
 | `lint-yaml` | what yamllint finds in the YAML files |
+| `l10n-lint` | which source strings the Nextcloud translation team would reject in its review before the first Transifex sync |
 | `build` | builds the app with ncmake |
 | `deps-audit` | which of the dependencies that ship are abandoned, and under which licences they ship |
 | `build-audit` | why the bundle is the size it is: what in the bundler config, `package.json` and `src/` costs bytes in the delivered build |
@@ -30,7 +31,7 @@ In any ncmake checkout, `make help` lists the targets and `make help-<target>` d
 
 ## JSON results
 
-* `consistency-audit`, `build-audit`, `bundle-report`, `changelog-lint`, the `lint-*` targets, `deps-audit`, `build-verify`, `php-compat` and the [signature check](Release-comparison#signature) `integrity-check` run once with `JSON=<file>`: each prints its report as usual and writes the machine-readable result beside the log in the same run.
+* `consistency-audit`, `build-audit`, `bundle-report`, `changelog-lint`, the `lint-*` targets, `l10n-lint`, `deps-audit`, `build-verify`, `php-compat` and the [signature check](Release-comparison#signature) `integrity-check` run once with `JSON=<file>`: each prints its report as usual and writes the machine-readable result beside the log in the same run.
 * `reuse` cannot do both in one run, so it runs a second time with `ARGS=--json` for the file, but only when the first run linted: every lint ends in a `# SUMMARY` section.
 * Without that section, the REUSE tool never got to the files, because the app is not set up for REUSE, the app check stopped the target or the tool refused its configuration. The log then says so in an `appsdiag:` line with the line the run stopped with, and there is no `reuse.json`.
 
@@ -38,6 +39,7 @@ In any ncmake checkout, `make help` lists the targets and `make help-<target>` d
 
 * **`build-verify --fresh`.** When `build` ran before `build-verify` in the same run and exited 0, `build-verify` also gets `--fresh`: from the files alone it cannot tell an ignored output that `make build` just wrote from a stale one.
 * **`build-audit PROVE=1`.** Where a known defect of the toolchain leaves the source maps of the build short, it also builds a copy of the checkout with the versions that fix the defect and says whether that build succeeds and fixes the maps. The copy builds only where a defect applies, and the sizes of the run stay those of the app's own build.
+* **`l10n-lint` only with `.tx/config`.** Only an app set up for the Transifex sync goes through the review of the translation team. Without `.tx/config` the target is skipped with that reason, which `summary.json` keeps as `json_skipped`, and the image of the translation bot does not run.
 * **`deps-audit NO_ADVISORIES=1`.** The results of a run are public, and a published vulnerability of a package that ships would be named there before the app has a release with the fix. The abandoned packages and the licences stay, and every result carries the note that the advisories were not checked.
 
 ## Order

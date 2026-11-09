@@ -59,7 +59,8 @@
 * the ncmake ref (null where the files that ran differ from main), the head of main, the paths that differ and the stub URL;
 * the host: name, CPU model, CPU count, memory;
 * the inventory;
-* every target with exit code and seconds, and in `json_skipped` why a target that keeps its JSON from a second run has none (null otherwise), in `analyser` whether it is one of the analysers with a JSON result, in `stopped` the line a failed target printed last before the error of make (null otherwise), and in `json_invalid` the first line of the jq error for a target whose result jq cannot read (null otherwise): that result is not kept, and the target counts as failed;
+* in `transifex` whether the app has `.tx/config` (`config`) and the languages `l10n/` holds (`languages`), null for a run that never got to the app;
+* every target with exit code and seconds, and in `json_skipped` why a target that keeps its JSON from a second run has none, or why a target was skipped (null otherwise), in `analyser` whether it is one of the analysers with a JSON result, in `stopped` the line a failed target printed last before the error of make (null otherwise), and in `json_invalid` the first line of the jq error for a target whose result jq cannot read (null otherwise): that result is not kept, and the target counts as failed;
 * the result files;
 * the release comparison with its counts.
 

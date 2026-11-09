@@ -97,6 +97,7 @@ The badges are a positive list for what the run found to hold: a badge appears o
 | **Versions agree** | `info.xml`, `composer.json` and `package.json` name the same version |
 | **Lean bundle** | the bundle holds no module twice and no stale file |
 | **Signed** | the signature of the release holds, see [signature](Release-comparison#signature) |
+| **Transifex** | the app has `.tx/config` for the Nextcloud translation sync: **translated** when `l10n/` holds translations, **ready** when none has arrived yet and `l10n-lint` found no source string the translation team rejects |
 
 Badges for facts, not checks:
 
