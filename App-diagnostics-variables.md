@@ -15,11 +15,11 @@
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `NC_APPSDIAG_TARGETS` | `help consistency-audit reuse changelog-lint lint-containerfiles lint-markdown lint-php-syntax lint-shell lint-vue-imports lint-web lint-yaml l10n-lint build deps-audit build-audit bundle-report build-verify php-compat dist` | offered targets, in order; `l10n-lint` is skipped without `.tx/config` |
+| `NC_APPSDIAG_TARGETS` | `help consistency-audit reuse changelog-lint lint-containerfiles lint-markdown lint-php-syntax lint-shell lint-version lint-vue-imports lint-web lint-yaml l10n-lint build deps-audit build-audit bundle-report build-verify php-compat dist` | offered targets, in order; `l10n-lint` is skipped without `.tx/config` |
 | `NC_APPSDIAG_CLEAN_TARGETS` | `clean dist-clean` | targets offered after the release comparison |
 | `NC_APPSDIAG_TARGETS_ASK` | `help` | targets that need an explicit yes |
 | `NC_APPSDIAG_SERVER_TARGETS` | `reuse lint-markdown lint-shell lint-yaml` | the targets of a run of the [server repository](App-diagnostics#the-server-repository), in place of `NC_APPSDIAG_TARGETS` |
-| `NC_APPSDIAG_JSON` | `consistency-audit build-audit bundle-report reuse changelog-lint lint-containerfiles lint-markdown lint-php-syntax lint-shell lint-vue-imports lint-web lint-yaml l10n-lint deps-audit build-verify php-compat integrity-check` | targets whose `--json` result is kept; `integrity-check` runs in the [release comparison](Release-comparison#signature) only |
+| `NC_APPSDIAG_JSON` | `consistency-audit build-audit bundle-report reuse changelog-lint lint-containerfiles lint-markdown lint-php-syntax lint-shell lint-version lint-vue-imports lint-web lint-yaml l10n-lint deps-audit build-verify php-compat integrity-check` | targets whose `--json` result is kept; `integrity-check` runs in the [release comparison](Release-comparison#signature) only |
 | `NC_APPSDIAG_JSON_RERUN` | `reuse` | of those, the targets that run a second time with `ARGS=--json` for it; `reuse` only after a run that linted |
 
 ## Security targets

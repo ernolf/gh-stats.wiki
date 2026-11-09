@@ -15,6 +15,7 @@
 | `lint-markdown` | what markdownlint finds in the Markdown files |
 | `lint-php-syntax` | whether every PHP file passes `php -l`, once per PHP version: those of a `.php-version` in the checkout, else the default of ncmake |
 | `lint-shell` | what shellcheck finds in the shell scripts |
+| `lint-version` | whether `package.json`, `composer.json` and `package-lock.json` state the version of `appinfo/info.xml`, as the lint-version workflow of ncmake-workflows checks |
 | `lint-vue-imports` | which files import from the root of `@nextcloud/vue` instead of the path of a component |
 | `lint-web` | what ESLint, Stylelint and html-validate find in an app without a `package.json`, as the lint-web workflow of ncmake-workflows does |
 | `lint-yaml` | what yamllint finds in the YAML files |
