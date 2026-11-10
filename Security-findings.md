@@ -7,11 +7,15 @@
 
 `secrets-audit`, `lint-actions`, `lint-actions-security` and `deps-audit` a second time, now with the advisories, run once the other targets are done, and apart from them.
 
-* Their output goes neither to the screen nor to the log: they write into a temporary directory outside the run directory, and what they printed and found leaves the run only as `security.json.age`, encrypted with [age](https://age-encryption.org/) to the recipient in `NC_APPSDIAG_AGE_RECIPIENT`.
+* Their output goes neither to the screen nor to the log: they write into a temporary directory outside the run directory, and what they printed and found leaves the run only as `security.json.age`, encrypted with [age](https://age-encryption.org/) to the recipient in `NC_APPSDIAG_AGE_RECIPIENT`, but for the findings that are no security findings.
 * Without a recipient, or without `age` and `jq`, they do not run.
 * Their exit codes are not in `summary.json`, since one other than 0 would say that something was found.
 * Every run with a recipient writes the file, and its plain text is padded with blanks to a multiple of `NC_APPSDIAG_SECURITY_PAD` bytes before it is encrypted, so neither its presence nor its size tells anything.
 * A finding that another target marks with `"security": true` is taken out of that target's result and goes into the encrypted file as well.
+* The findings that `secrets-audit`, `lint-actions` and `lint-actions-security` do not mark with `"security": true` are public like those of the other targets, as `<target>.json` beside the log.
+  * The file holds these findings and nothing else of the result, and none at level `ok`, which would say that the target found nothing.
+  * Every run with a recipient writes it, whatever the target found.
+  * `deps-audit` keeps its public result from the run without the advisories.
 
 ### The history scan
 

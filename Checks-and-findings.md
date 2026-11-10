@@ -62,7 +62,7 @@ A line of a shipped app shows the run of the app [as its server release ships it
 
 * It stands beside **Checks**, also on the app page.
 * It gives the number of security findings in the release the row shows: the warnings a security target marks with `"security": true`, counted as **Checks** counts, a security target of `lint-*` once.
-* The other warnings of the security targets follow as a number of their own, `+N`, such as a shellcheck warning in a `run:` script or a security target that failed without leaving a result.
+* The other warnings of the security targets follow as a number of their own, `+N`, such as a licence warning of `deps-audit` or a security target that failed without leaving a result.
 * These warnings do not count in **Checks**.
 * A click opens the same row as **Checks**. It lists the security targets first, those with a security finding before the others, and within each target the security findings first, with both counts beside its name. A `lint-*` security target shows one entry with the number of its findings and files, which folds out to one entry per file and from there to its numbered findings, the security findings of a file apart from its others. It names each security target with its exit code and a link to its output.
 * A release without security results stays empty, and the column sorts as **Checks** does.

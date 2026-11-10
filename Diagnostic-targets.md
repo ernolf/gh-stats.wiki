@@ -47,7 +47,7 @@ In any ncmake checkout, `make help` lists the targets and `make help-<target>` d
 
 * The linters read the tracked files and run before the build.
 * `deps-audit` runs after it, since it reads `composer.lock`, which `make build` writes in an app that does not commit it.
-* `secrets-audit`, `lint-actions` and `lint-actions-security` are not among them, since their findings show where an app can be attacked; they run among the [security targets](Security-findings#the-security-targets).
+* `secrets-audit`, `lint-actions` and `lint-actions-security` are not among them, since their findings show where an app can be attacked; they run among the [security targets](Security-findings#the-security-targets), which keep the findings that show no such place public.
 
 ## Changing the lists
 
