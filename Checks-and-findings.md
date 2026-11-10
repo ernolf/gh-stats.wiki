@@ -62,6 +62,7 @@ A line of a shipped app shows the run of the app [as its server release ships it
 
 * It stands beside **Checks**, also on the app page.
 * It gives the number of security findings in the release the row shows: the warnings a security target marks with `"security": true`, counted as **Checks** counts, a security target of `lint-*` once.
+* A secret in the history of the repository is found again by every run of the app that reads the history. It counts once per app, in the newest release it was found in, by version, then by the time of the run. That release lists the releases it was found in beneath it; every other release names the release it counts in and leaves it out of both numbers.
 * The other warnings of the security targets follow as a number of their own, `+N`, such as a licence warning of `deps-audit` or a security target that failed without leaving a result.
 * These warnings do not count in **Checks**.
 * A click opens the same row as **Checks**. It lists the security targets first, those with a security finding before the others, and within each target the security findings first, with both counts beside its name. A `lint-*` security target shows one entry with the number of its findings and files, which folds out to one entry per file and from there to its numbered findings, the security findings of a file apart from its others. It names each security target with its exit code and a link to its output.

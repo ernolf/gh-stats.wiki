@@ -9,6 +9,7 @@ The terminal shows the findings app by app. To read them as a table that sorts a
 
 * It downloads the site that the newest successful run of `gh-stats-site.yml` uploaded for Pages.
 * It adds what `gh-stats-security --export` decrypted to its database, with the findings of each run in `security/<run dir>/findings.json` beside the output of its security targets.
+  * A secret in the history that counts in another release carries that release as `counted_in`; the one it counts in carries the releases it was found in as `found_in`.
 * It switches `<site-dir>/current` to the new build. The build before it stays as the fallback.
 * A run that the database of the site does not hold is left out.
 
