@@ -13,6 +13,7 @@
   * the results on the branch `data`.
 * It adds sql.js, uPlot, marked and DOMPurify from the npm registry, each checked against its integrity.
 * It deploys everything to GitHub Pages.
+* It checks that GitHub Pages serves this build, see [Check of the deployment](#check-of-the-deployment).
 * `config.json` names the versions of these libraries and of the tools from both `tools.json`, which the page shows under **Built with**.
 * Nothing of it is committed.
 
@@ -24,6 +25,13 @@
 * It closes the issue once a build leaves nothing out.
 
 The details are in [[Site build]].
+
+### Check of the deployment
+
+* `deploy-pages` names a deployment after its commit, and every build of one commit shares that name. It can therefore report the success of an earlier deployment for one that GitHub Pages never serves.
+* The `verify` job asks the site itself: every 30 seconds it fetches `config.json` until it names the database of this run, then checks that the database answers.
+* If it does not within 15 minutes, the run fails. The cache of GitHub Pages keeps `config.json` for up to 10 minutes.
+* Each try is logged with what the site and its cache answered, and the job summary lists them as a table.
 
 ## When it runs
 
@@ -43,5 +51,5 @@ gh workflow run gh-stats-site.yml -R <owner>/gh-stats
 |---|---|
 | releases `catalogue`, `sampler-db` and `security`, branch `data` | GitHub Pages, the issue of the results left out |
 
-* Permissions: `contents: read`; only its `deploy` job has `pages: write` and `id-token: write`, and its `report` job `issues: write`.
+* Permissions: `contents: read`; only its `deploy` job has `pages: write` and `id-token: write`, its `report` job `issues: write`, and its `verify` job `pages: read` and `deployments: read`.
 * Each build puts its database under `db/<run id>/`, see [Architecture](Architecture#the-site-database-lives-under-a-directory-of-its-own-per-build).
