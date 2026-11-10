@@ -45,6 +45,15 @@ A shipped tree with `appinfo/signature.json` is checked with ncmake's `make inte
 
 The classes are those of ncmake: `EXTRA_FILE`, `FILE_MISSING`, `INVALID_HASH`, `CERTIFICATE_CN`, `CERTIFICATE_MISMATCH`, `CERTIFICATE_UNTRUSTED` and `INVALID_SIGNATURE`.
 
+## Version
+
+The version the `appinfo/info.xml` of the shipped tree declares goes into `release/diff.json` and `summary.json`. The checks read the `info.xml` of the tag, so only this one tells the two cases apart that `version-drift` reports alike:
+
+| Shipped `info.xml` | Meaning |
+|---|---|
+| declares the release, the tag another version | the tarball was not packaged from the tag as it stands: the version is set when the release is packaged, or the tarball comes from another commit. The tag does not hold the source that ships, a build from the tag declares the other version, and the two cannot be compared file by file |
+| does not declare the release | the release ships a wrong version |
+
 ## Output
 
 * The console lists the `content` differences in full and counts the rest.
