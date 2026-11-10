@@ -12,7 +12,7 @@
   * the sources of the releases that are no release asset;
   * the results on the branch `data`.
 * It adds sql.js, uPlot, marked and DOMPurify from the npm registry, each checked against its integrity.
-* It deploys everything to GitHub Pages.
+* It deploys everything to GitHub Pages, in up to three tries, see [Retries of the deployment](#retries-of-the-deployment).
 * It checks that GitHub Pages serves this build, see [Check of the deployment](#check-of-the-deployment).
 * `config.json` names the versions of these libraries and of the tools from both `tools.json`, which the page shows under **Built with**.
 * Nothing of it is committed.
@@ -25,6 +25,12 @@
 * It closes the issue once a build leaves nothing out.
 
 The details are in [[Site build]].
+
+### Retries of the deployment
+
+* GitHub Pages sometimes keeps a deployment in `syncing_files` until `deploy-pages` gives up, while the same artifact goes through on a later try within minutes.
+* `deploy-pages` waits 10 minutes at most and cancels the deployment when the time runs out.
+* The `deploy` job therefore gives each try 4 minutes and pauses 30 seconds before the next. It fails only when the third try fails.
 
 ### Check of the deployment
 

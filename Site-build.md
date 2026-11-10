@@ -14,7 +14,7 @@ The workflow `.github/workflows/gh-stats-site.yml` builds the site and deploys i
    * and checks out the JSON results of the measurements and `tools.json` from the branch `data`, without `reuse.json`, which lists every file of a checkout and is by far the largest, except that of the runs of `nextcloud/server`, from which the apps of its tree take their REUSE result,
 2. builds the site database with `gh-stats-site-db` (see below),
 3. adds the libraries the pages use, sql.js, uPlot, marked and DOMPurify, each from its npm tarball, pinned to one version and checked against the integrity hash the npm registry lists for it, so visitors load nothing from a third-party host,
-4. deploys the pages under `site/` together with the database as a Pages artifact,
+4. deploys the pages under `site/` together with the database as a Pages artifact, in up to three tries (see [Site workflow](Site-workflow#retries-of-the-deployment)),
 5. checks that GitHub Pages serves this build (see [Site workflow](Site-workflow#check-of-the-deployment)).
 
 Nothing of it is committed, so the git history does not grow with every build.
