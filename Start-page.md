@@ -1,7 +1,7 @@
 # Start page
 
 > [!TIP]
-> **TL;DR:** one row per project, split into five tabs. Each row shows the newest release line, **older lines** folds out the others. Filter, **Released since** and **Nextcloud** narrow the rows; the settings survive a reload through `localStorage`.
+> **TL;DR:** one row per project, split into five tabs. Each row shows the newest release line, **older lines** folds out the others. Filter, **Released since** and **Nextcloud**, with or without **and newer**, narrow the rows; the settings survive a reload through `localStorage`.
 
 ## Projects
 
@@ -131,9 +131,10 @@ In place of the download columns come four columns:
 
 **Nextcloud**, in the tabs **Apps**, **ExApps**, **Shipped Apps** and **Tools**, keeps the lines whose release runs on the major picked, and the projects that have one, in the same way as Released since; **any** sets no limit.
 
+* With **and newer** ticked beside it, a line counts as well when its release needs a later major, so only releases whose newest major is below the one picked drop out. With **any** the checkbox is disabled.
 * The majors compare as the App Store compares them: a release for `<=33` runs on every 33.x, one without an upper bound on every later major.
 * A catalogue row counts by the release the App Store lists, a line of a shipped app by the major of its server release, and a line without Nextcloud versions does not count.
-* The select offers the majors from the lowest to the highest a catalogue release requires as its minimum, since an upper bound such as `<=99` names no real major.
+* The select offers the majors from the highest down to the lowest a catalogue release requires as its minimum, since an upper bound such as `<=99` names no real major.
 
 ### App Store
 
@@ -177,7 +178,7 @@ A project has one **release line** per major.minor version. The row shows the ne
 
 ## Across a reload
 
-The start page keeps its settings across a reload: the tab, the filter and Invert, Released since, the category, Nextcloud, the App Store choice, Enabled, the repository, the column and direction the table is sorted by, and every control of the charts.
+The start page keeps its settings across a reload: the tab, the filter and Invert, Released since, the category, Nextcloud with its checkbox and newer, the App Store choice, Enabled, the repository, the column and direction the table is sorted by, and every control of the charts.
 
 * They live in the `localStorage` of the browser, under the key `gh-stats.settings`, and only those that differ from the defaults; no cookie is set and nothing leaves the browser.
 * A stored choice the page no longer offers, such as a category the catalogue has dropped, falls back to its default.
