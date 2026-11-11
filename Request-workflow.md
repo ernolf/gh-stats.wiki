@@ -59,7 +59,7 @@ What always keeps its result:
 | `gh-stats-request.yml`, the run that acts | `Request #<number>: <title>` |
 | `gh-stats-request.yml`, on any other label | `Issue #<number>: label <label>, nothing to do` |
 | `gh-stats-request.yml`, on an issue that is no request | `Issue #<number>: no request, nothing to do` |
-| `gh-stats-measure.yml` | `Measure app versions: request #<number>, <owner>/<repo> <version>` |
+| `gh-stats-measure.yml` | `Measure app versions: request #<number>, [<host>/]<owner>/<repo>[:<directory>] <version>` |
 
 * A button opens the issue with the label `appsdiag`, so GitHub sends `opened` and `labeled` and the workflow runs twice; the run on the label has nothing to do and skips its jobs.
 * The measurement closes the issue with a link to its run, then starts `gh-stats-site.yml` and `gh-stats-security.yml`.
