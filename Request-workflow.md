@@ -52,6 +52,19 @@ What always keeps its result:
 * The removal runs in the concurrency group of the sampler, so no sampler run restores the database before the removal has uploaded it.
 * A run that queues in that group while the removal still waits for a sampler run replaces it; adding the label `approved` again repeats it.
 
+## The runs of a request
+
+| Run | Name |
+|---|---|
+| `gh-stats-request.yml`, the run that acts | `Request #<number>: <title>` |
+| `gh-stats-request.yml`, on any other label | `Issue #<number>: label <label>, nothing to do` |
+| `gh-stats-request.yml`, on an issue that is no request | `Issue #<number>: no request, nothing to do` |
+| `gh-stats-measure.yml` | `Measure app versions: request #<number>, <owner>/<repo> <version>` |
+
+* A button opens the issue with the label `appsdiag`, so GitHub sends `opened` and `labeled` and the workflow runs twice; the run on the label has nothing to do and skips its jobs.
+* The measurement closes the issue with a link to its run, then starts `gh-stats-site.yml` and `gh-stats-security.yml`.
+* In their concurrency groups a newer pending run replaces an older one, which shows as cancelled: several requests in a row build the site once at the end.
+
 ## When it runs
 
 * On `issues` events of the types `opened` and `labeled`.
