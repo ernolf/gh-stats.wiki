@@ -3,7 +3,7 @@
 > [!TIP]
 > **TL;DR:** `gh-stats repo-stats` prints the current stars, forks and watchers of each repository, most stars first. Only the repository filters and `--sort-by` apply.
 
-`repo-stats` is a mode of its own of [`gh-stats`](Querying). It ignores releases and prints the current stars, forks and watchers of each repository, from the most recent values the sampler recorded:
+`repo-stats` is a mode of its own of [`gh-stats`](Querying). It ignores releases and prints the current stars, forks and watchers of each repository, from the most recent values the sampler recorded. The **Stars** column of the [start page](Start-page#columns) shows the same values per project:
 
 ```
 owner   repo                     stars  forks  watchers
