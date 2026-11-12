@@ -16,6 +16,7 @@ This page shows how the hosted setup of gh-stats fits together: the sampler on G
 | release `catalogue` | `apps.json` and `appapi_apps.json`, the App Store catalogue and its ExApps, and `categories.json`, the names of its categories, each with the ETag of its last answer in a `.etag` beside it | `gh-stats-sampler.yml` |
 | release `catalogue` | `shipped.json`, the apps the Nextcloud server ships, by server release | `gh-stats-catalogue.yml` |
 | release `catalogue` | `unlisted.json`, the Nextcloud apps that are neither in the catalogue nor shipped by the server | `gh-stats-unlisted.yml` |
+| release `catalogue` | `unlisted-orgs.json.gz.enc`, the repositories without an app of the members of the organisations `UNLISTED_ORGS` names, encrypted | `gh-stats-unlisted.yml` |
 | release `sampler-db` | `downloads.sqlite.zst`, the sampler database, and `tools.json`, the versions of the tools the last run sampled with | `gh-stats-sampler.yml` |
 | release `security` | `security-overdue.json`, the apps with an overdue security finding | `gh-stats-security.yml` |
 | release `sampler-db-backup` | the backups of the sampler database, one for each upload, thinned to the newest and one per day | `gh-stats-sampler.yml` |
@@ -59,7 +60,7 @@ gh-stats-measure.yml ── new results ──► gh-stats-security.yml ◄─�
 |---|---|---|---|---|
 | `gh-stats-sampler.yml` | the cron, **Run workflow** | release `catalogue`, release `sampler-db`, the App Store catalogue | the three releases | `contents: write`, `actions: write`, the secret `SAMPLER_TOKEN` |
 | `gh-stats-catalogue.yml` | `gh-stats-sampler.yml` on every run, **Run workflow** | release `catalogue`, branch `data`, the runs of `gh-stats-measure.yml`, the issue of the versions without a result, the server archives, the unlisted apps | `catalogue/releases.jsonl` and the thinned `apps/` on branch `data`, `measure` events, `shipped.json` in release `catalogue` | `contents: write`, `actions: write`, `issues: read` |
-| `gh-stats-unlisted.yml` | `gh-stats-catalogue.yml` on a new daily build of master, **Run workflow** | release `catalogue`, the repositories of the owners the catalogue and the shipped apps name | `unlisted.json` in release `catalogue` | `contents: write` |
+| `gh-stats-unlisted.yml` | `gh-stats-catalogue.yml` on a new daily build of master, **Run workflow** | release `catalogue`, the repositories of the owners the catalogue and the shipped apps name and of the members of the organisations `UNLISTED_ORGS` names | `unlisted.json` and `unlisted-orgs.json.gz.enc` in release `catalogue` | `contents: write`, the secret `UNLISTED_TOKEN` |
 | `gh-stats-request.yml` | an issue opened from a button of the site, the label `approved` | release `catalogue`, branch `data`, release `sampler-db` | `requests/` and `apps/` on branch `data`, `measure` events, release `sampler-db`, the request issue | `contents: read`; its `permission` job has `issues: write`, its `request` and `remove` jobs `contents: write`, `issues: write` and `actions: write` |
 | `gh-stats-measure.yml` | `measure` events, **Run workflow** | release `catalogue` | `apps/` on branch `data`, the issue of the versions without a result | `contents: read`; only its `collect` job has `contents: write`, `issues: write` and `actions: write` |
 | `gh-stats-security.yml` | `gh-stats-measure.yml` after new results, a daily cron, **Run workflow** | branch `data`, the variable `SECURITY_STAGES` | `security-overdue.json` in release `security` | `contents: read`; its `overdue` job has `contents: write` and, in the environment `security`, the secret `SECURITY_AGE_IDENTITY` |
@@ -81,16 +82,65 @@ Each workflow has a page of its own with what it does, when it runs, its inputs,
 
 ### Repository variables
 
-| Variable | Default | Meaning |
+The workflows read their settings from the Actions variables of the repository. None is required.
+
+#### Setting one
+
+* In the browser: **Settings** → **Secrets and variables** → **Actions** → **Variables**.
+* With `gh`:
+
+  ```sh
+  gh variable set <NAME> -R <owner>/gh-stats --body "<value>"
+  ```
+
+* A list takes its entries separated by spaces or line breaks.
+* Setting a variable replaces its whole value, so a list is entered complete every time.
+* A new value counts from the next run of the workflow that reads it.
+* An owner or a repository without a host is one on GitHub; `host/` before it names a Forgejo or Gitea host, as in `codeberg.org/<owner>`.
+
+#### Which one for what
+
+| To | Variable | Its entries |
 |---|---|---|
-| `MEASURE_LINES` | `1` | release lines before the newest whose newest version is measured as well, 0 to 4; `gh-stats-catalogue.yml` fails on another value, `gh-stats-measure.yml` keeps every line |
-| `MEASURE_PRUNE_LINES` | unset | `true` removes the results of the release lines beyond `MEASURE_LINES`; otherwise a lowered value only stops new measurements of them |
-| `SECURITY_AGE_RECIPIENT` | unset | the age recipient the [security targets](Security-findings#the-security-targets) encrypt their findings to; without it they do not run, and `gh-stats-measure.yml` does not dispatch `gh-stats-security.yml` |
-| `SAMPLER_TARGETS` | unset | the hand-curated targets `gh-stats-sampler.yml` samples besides the App Store targets and the repositories of `UNLISTED_TOOLS`, as owners or `[host/]owner/repo` slugs separated by spaces or line breaks; an entry of another form is left out and reported, and the run fails after it has stored the database |
-| `STALE_FINDINGS` | unset | findings an analyser no longer reports, as `<tool>:<finding id>` separated by spaces, for example `bundle-report:split-not-effective`; `gh-stats-catalogue.yml` measures again every run that still carries one and fails on an entry of another form |
-| `UNLISTED_EXCLUDE` | unset | owners, repositories and app ids that `gh-stats-unlisted.yml` leaves out, as `[host/]owner[/repo]` or `id:<app-id>` separated by spaces or line breaks; an entry of another form is left out and reported, and the run fails after it has kept `unlisted.json` |
-| `UNLISTED_INCLUDE` | unset | owners and repositories that `gh-stats-unlisted.yml` scans besides those the catalogue and the shipped apps name, as `[host/]owner[/repo]` separated by spaces or line breaks; an entry of another form is left out and reported, and the run fails after it has kept `unlisted.json` |
-| `UNLISTED_TOOLS` | unset | the repositories of templates and developer tools, as `[host/]owner/repo` separated by spaces or line breaks; `gh-stats-unlisted.yml` scans them and marks their apps, `gh-stats-sampler.yml` samples them, and the site lists them in the tab **Tools**; both workflows leave out and report the same entries of another form, and fail after they have kept their result |
+| sample the downloads of releases the App Store does not name | `SAMPLER_TARGETS` | `owner`, `[host/]owner/repo` |
+| search further owners or repositories for unlisted apps | `UNLISTED_INCLUDE` | `[host/]owner[/repo]` |
+| search the members of an organisation for unlisted apps | `UNLISTED_ORGS` | `[host/]org` |
+| keep an owner, a repository or an app out of the unlisted apps | `UNLISTED_EXCLUDE` | `[host/]owner[/repo]`, `id:<app-id>` |
+| list a repository in the tab **Tools** and sample the downloads of its releases | `UNLISTED_TOOLS` | `[host/]owner/repo` |
+| measure older release lines as well | `MEASURE_LINES` | a number from `0` to `4` |
+| remove the results of the release lines beyond `MEASURE_LINES` | `MEASURE_PRUNE_LINES` | `true` |
+| measure again what carries a finding an analyser no longer reports | `STALE_FINDINGS` | `<tool>:<finding id>` |
+| run the security targets | `SECURITY_AGE_RECIPIENT` | an age recipient |
+
+* `UNLISTED_INCLUDE` and `UNLISTED_ORGS` only tell where to look for [unlisted apps](Unlisted-apps-list); the sampler does not read them.
+* The sampler samples the releases of a repository outside the App Store once `SAMPLER_TARGETS` or `UNLISTED_TOOLS` names it.
+
+#### What each one does
+
+| Variable | Read by | Without it | Details |
+|---|---|---|---|
+| `SAMPLER_TARGETS` | `gh-stats-sampler.yml` | only the App Store targets and the repositories of `UNLISTED_TOOLS` are sampled | an owner stands for all its repositories, on GitHub only |
+| `UNLISTED_INCLUDE` | `gh-stats-unlisted.yml` | only the owners the catalogue and the shipped apps name are scanned | a repository it names is read even when it is a fork, a mirror or archived |
+| `UNLISTED_ORGS` | `gh-stats-unlisted.yml` | no member of an organisation is scanned | needs the secret `UNLISTED_TOKEN`, see [The members of organisations](Unlisted-workflow#the-members-of-organisations) |
+| `UNLISTED_EXCLUDE` | `gh-stats-unlisted.yml` | nothing is left out | `id:<app-id>` leaves out one app, whatever repository holds it |
+| `UNLISTED_TOOLS` | `gh-stats-unlisted.yml`, `gh-stats-sampler.yml` | no repository is a template or developer tool | the first scans them and marks their apps, the second samples them, and the site lists them in the tab **Tools** |
+| `MEASURE_LINES` | `gh-stats-catalogue.yml`, `gh-stats-measure.yml` | `1` | the release lines before the newest whose newest version is measured as well; `gh-stats-catalogue.yml` fails on another value, `gh-stats-measure.yml` keeps every line |
+| `MEASURE_PRUNE_LINES` | `gh-stats-catalogue.yml`, `gh-stats-measure.yml` | a lowered `MEASURE_LINES` only stops new measurements of the lines beyond it | `true` removes their results |
+| `STALE_FINDINGS` | `gh-stats-catalogue.yml` | no run is measured again for a finding | for example `bundle-report:split-not-effective`; every run that still carries a named finding is measured again, and the workflow fails on an entry of another form |
+| `SECURITY_AGE_RECIPIENT` | `gh-stats-measure.yml` | the [security targets](Security-findings#the-security-targets) do not run, and `gh-stats-security.yml` is not dispatched | the age recipient they encrypt their findings to |
+
+* An entry of another form in `SAMPLER_TARGETS` or in one of the `UNLISTED_` variables is left out and reported, and the other entries are used.
+* Such a run fails once it has kept its result, the database or `unlisted.json`.
+
+#### Secrets
+
+They are stored in the same place, under **Secrets**.
+
+| Secret | Used by | What it is |
+|---|---|---|
+| `SAMPLER_TOKEN` | `gh-stats-sampler.yml` | a personal access token without scopes, see [Setting it up](Sampler-workflow#setting-it-up) |
+| `UNLISTED_TOKEN` | `gh-stats-unlisted.yml` | a personal access token with the scope `read:org`, see [The members of organisations](Unlisted-workflow#the-members-of-organisations) |
+| `SECURITY_AGE_IDENTITY` | `gh-stats-security.yml`, in the environment `security` | what decrypts the security findings, see [[Security workflow]] |
 
 ## Design decisions
 

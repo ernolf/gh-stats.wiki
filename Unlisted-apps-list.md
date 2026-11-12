@@ -18,7 +18,8 @@ The workflow `gh-stats-unlisted.yml` runs it once a day, when `gh-stats-catalogu
 * those the catalogue, `apps.json` and `appapi_apps.json`, names on GitHub through the download URL of a release, the website or the issue tracker of an app;
 * the owners of the repositories in the `shipped.json` of [`gh-nc-shipped`](Shipped-apps-list);
 * those the catalogue names on another host that answers `/api/v1/version` as Forgejo and Gitea do;
-* those `UNLISTED_INCLUDE` names.
+* those `UNLISTED_INCLUDE` names;
+* the members of the organisations `UNLISTED_ORGS` names: on GitHub those the token of `gh` lists, which are all of them for a member with the scope `read:org` and the public ones otherwise, on a Forgejo or Gitea host the public ones.
 
 ## Which repositories
 
@@ -49,6 +50,14 @@ Of each repository the tree of the default branch is fetched without its blobs, 
 * One that could not be read keeps its previous entry and is due again in the next run.
 * The repositories of an owner whose listing failed are taken over, those of an owner that no longer exists are dropped.
 
+## The members of organisations
+
+* An owner only `UNLISTED_ORGS` adds is in `repos`, with all its repositories, once one of them has an app.
+* Until then its repositories are kept in `unlisted-orgs.json` in the state directory, with the members of each organisation, and taken over from there as from `repos`.
+* That file tells who is a member, so it is not published; the workflow keeps it encrypted (see [The members of organisations](Unlisted-workflow#the-members-of-organisations)).
+* A warning about such an owner or one of its repositories does not name it.
+* An organisation whose members could not be listed keeps those of the previous run.
+
 ## `apps` in the file
 
 * `apps` lists the apps of `repos` whose id is neither in the catalogue nor in a server release of `shipped.json`, nor named by `UNLISTED_EXCLUDE`, sorted by id.
@@ -61,7 +70,8 @@ Of each repository the tree of the default branch is fetched without its blobs, 
 * `UNLISTED_INCLUDE` and `UNLISTED_EXCLUDE` take owners and repositories as `owner`, `owner/repo`, `host/owner` or `host/owner/repo`, separated by spaces or line breaks; a first part with a dot is a host, without one the host is `github.com`.
 * `UNLISTED_EXCLUDE` also takes app ids, as `id:<app-id>`, since a bare word is an owner.
 * `UNLISTED_TOOLS` takes repositories only, in the same forms, and they are read as those `UNLISTED_INCLUDE` names.
-* An entry of another form, an app id in `UNLISTED_INCLUDE` and an owner or an app id in `UNLISTED_TOOLS` are left out, and the other entries are used.
+* `UNLISTED_ORGS` takes organisations only, as `org` or `host/org`.
+* An entry of another form, an app id in `UNLISTED_INCLUDE`, an owner or an app id in `UNLISTED_TOOLS` and a repository or an app id in `UNLISTED_ORGS` are left out, and the other entries are used.
   * Each one is reported with its variable and the forms it takes, on GitHub Actions as an error annotation and a line of the step summary.
   * For a directory of a repository, such as `owner/repo/<directory>`, the report names the repository to enter instead.
   * Once `unlisted.json` is written, the run exits with 1.
@@ -78,6 +88,8 @@ Of each repository the tree of the default branch is fetched without its blobs, 
 | `UNLISTED_INCLUDE` | unset | owners and repositories to scan as well |
 | `UNLISTED_EXCLUDE` | unset | owners, repositories and app ids to leave out |
 | `UNLISTED_TOOLS` | unset | the repositories of templates and developer tools |
+| `UNLISTED_ORGS` | unset | the organisations whose members are scanned as well |
+| `UNLISTED_ORGS_CACHE` | `$GH_STATS_DIR/unlisted-orgs.json` | the members and their repositories that stay out of `unlisted.json` |
 | `UNLISTED_MAX_READS` | `3000` | the repositories a run reads |
 | `UNLISTED_JOBS` | `8` | the listings and reads that run at once |
 | `UNLISTED_RELEASES` | `10` | the releases looked at for a tarball |

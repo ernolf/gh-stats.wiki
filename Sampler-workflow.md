@@ -35,6 +35,7 @@ A runner keeps nothing between runs, so what has to survive lives as assets of p
 | `catalogue` | `shipped.json` | `gh-stats-catalogue.yml`, on its first run (see [[Catalogue workflow]]) |
 | `catalogue` | `sources.json` | `gh-stats-catalogue.yml`, on its first run (see [[Release sources]]) |
 | `catalogue` | `unlisted.json` | `gh-stats-unlisted.yml`, on its first run (see [[Unlisted workflow]]) |
+| `catalogue` | `unlisted-orgs.json.gz.enc` | `gh-stats-unlisted.yml`, on its first run with `UNLISTED_ORGS` (see [[Unlisted workflow]]) |
 | `sampler-db` | `downloads.sqlite.zst` | you, once (see below) |
 | `sampler-db` | `tools.json` | the workflow |
 | `sampler-db-backup` | `downloads-<UTC time>.sqlite.zst`, the backups of the database | the workflow, on its first upload of the database |
