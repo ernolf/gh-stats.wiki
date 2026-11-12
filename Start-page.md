@@ -8,6 +8,7 @@
 One row per **project**: the repositories that publish one app or one piece of software.
 
 * Two repositories belong to one project when the App Store catalogue lists both for the same app, or when they share a name and their owners are listed together for one app elsewhere in the catalogue, which also covers projects that are no App Store app.
+* The repository an app is developed in belongs to the project of that app when its releases are downloaded from another one, as with `nextcloud-releases/<app>` and `nextcloud/<app>`. [`gh-nc-sources`](Release-sources#finding-the-development-repository) confirms it by a tag both repositories have.
 * Names compare without case, as the hosts do, and an owner is one owner on one host.
 * The row names the apps of the project, each linked to [its page](App-page), and links all of its repositories on their host.
 * A link that leaves the site opens in a new tab, so the view keeps its open rows and its scroll position; a link to an app page stays in the tab.

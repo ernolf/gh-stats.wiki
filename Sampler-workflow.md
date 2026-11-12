@@ -7,7 +7,7 @@
 
 Instead of cron on a host, the workflow `.github/workflows/gh-stats-sampler.yml` runs the sampler on GitHub's runners. A run:
 
-1. restores the catalogue and fetches the App Store catalogue;
+1. restores the catalogue, with the `sources.json` that names the development repositories, and fetches the App Store catalogue;
 2. derives the targets with `gh-nc-appstore-targets` (see [[Monitoring the App Store]]);
 3. keeps each changed file of the catalogue;
 4. dispatches the extract of the catalogue, [[Catalogue workflow]], also when nothing changed, since the catalogue may hold versions that were never measured;
@@ -33,6 +33,7 @@ A runner keeps nothing between runs, so what has to survive lives as assets of p
 |---|---|---|
 | `catalogue` | `apps.json`, `appapi_apps.json`, `categories.json`, each with its `.etag` | the workflow, on its first run |
 | `catalogue` | `shipped.json` | `gh-stats-catalogue.yml`, on its first run (see [[Catalogue workflow]]) |
+| `catalogue` | `sources.json` | `gh-stats-catalogue.yml`, on its first run (see [[Release sources]]) |
 | `catalogue` | `unlisted.json` | `gh-stats-unlisted.yml`, on its first run (see [[Unlisted workflow]]) |
 | `sampler-db` | `downloads.sqlite.zst` | you, once (see below) |
 | `sampler-db` | `tools.json` | the workflow |

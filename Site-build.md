@@ -76,7 +76,7 @@ It changes none of these:
 | the names of its categories | `APPSTORE_CATEGORIES_CACHE` | when there is a `categories.json` |
 | the shipped apps | `SHIPPED_CACHE`, by default beside `APPSTORE_CACHE` | when there is a `shipped.json` of [`gh-nc-shipped`](Shipped-apps-list) |
 | the apps outside both | `UNLISTED_CACHE`, likewise beside it | when there is an `unlisted.json` of [`gh-nc-unlisted`](Unlisted-apps-list) |
-| the repositories and tags of the releases that are no release asset | `SOURCES_CACHE`, likewise beside it | when there is a `sources.json` of [`gh-nc-sources`](Release-sources) |
+| the repositories and tags of the releases that are no release asset, and the repositories the apps are developed in | `SOURCES_CACHE`, likewise beside it | when there is a `sources.json` of [`gh-nc-sources`](Release-sources) |
 | the apps with an overdue security finding | `SECURITY_OVERDUE_CACHE`, likewise beside it | when there is a `security-overdue.json` of [`gh-stats-security`](Security-findings#the-public-part---overdue) |
 | the run directories below `<dir>`, the directory `apps/` of a checkout of the branch `data` | `-r` | with `-r`; without it the four measurement tables stay empty |
 
@@ -104,7 +104,7 @@ It changes none of these:
 | `releases.store` | 1 when the catalogue links the release as stable, 0 when only as a nightly or with a pre-release version, empty when it does not link it |
 | `releases.pre` | 1 when the release is a pre-release: by `store` when the catalogue links it, else by the flag of its host or `pre_tag` |
 | `releases.mismatch` | 1 when the App Store lists the release as stable while its host flags it as a pre-release or its tag names one |
-| `projects` | the project every repository belongs to and when its sampling began |
+| `projects` | the project every repository belongs to and when its sampling began; the repository [`gh-nc-sources`](Release-sources#finding-the-development-repository) confirmed an app is developed in belongs to the project of that app, also before it was sampled |
 | `summary` | one row per project and release line with its newest release, its Nextcloud range and the figures of the start page: `total`, `d1`, `d7`, `d30`, and `stars`, `forks` and `watchers` of the project, the newest `repo_stats` row of each of its repositories summed, NULL without one |
 | `measurements` | the newest run of every measured app version, from its `summary.json`: run directory, host, owner, repository, subdirectory, app id, the version the run was asked for (else the one its `info.xml` declares), whether the server can restrict the app to groups, the server release of a shipped app measured as that release ships it, tag, status and reason, the tarball, whether it is signed, the counts of the release comparison, whether the run kept the `info.xml` it read, the version the `info.xml` of the checkout declares, and the one the `info.xml` of the shipped tarball declares |
 | `measurements.warn`, `measurements.abandoned` | the warnings of the run as **Checks** counts them, and the abandoned packages `deps-audit` found, empty without its JSON result |
@@ -121,6 +121,7 @@ It changes none of these:
 | `shipped_since` | the Nextcloud major every shipped app is shipped since |
 | `unlisted` | every app outside the catalogue and the server: its id, name and the version its default branch declares, its Nextcloud range in the form of a catalogue release, host, repository and directory, its newest tag, its newest tags as a JSON array, newest first, whether it is an ExApp and whether a template or developer tool, whether one of its newest releases carries a tarball, which leaves it unmeasured, and when it was last pushed; empty without `unlisted.json` |
 | `sources` | every App Store release that is no release asset whose tag `gh-nc-sources` found: app id, version, host, repository, which on GitLab can hold groups, and tag; empty without `sources.json` |
+| `developed` | every app [`gh-nc-sources`](Release-sources#finding-the-development-repository) confirmed is developed in another repository than its releases are downloaded from: app id, host, owner, repository and the tag that confirmed it; empty without `sources.json` |
 | `security_overdue` | the id of every app with an overdue security finding and the day its earliest overdue finding was reported; empty without `security-overdue.json` |
 
 The figures in `summary` refer to the last sampler run of the database, `max(ts)` of `runs`. The [[Data model]] describes the tables the copy keeps from the sampler.

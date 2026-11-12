@@ -16,6 +16,7 @@
 | Checks | the count of the warnings the ncmake analysers found in the release a row shows | [[Checks and findings]] |
 | complete run | a run that holds every result its `summary.json` lists and none of the findings `STALE_FINDINGS` names | [[Catalogue workflow]] |
 | data branch | the branch `data`, one commit without history, holding the extract and the results of the measurements | [[Architecture]] |
+| development repository | the repository an app is developed in when its releases are downloaded from another one | [Release sources](Release-sources#finding-the-development-repository) |
 | drop-in | a `*.json` in `/etc/gh-stats/targets.d/` whose targets are appended to the main list | [[Configuration]] |
 | ExApp | an AppAPI app of `appapi_apps.json`; ncmake does not build it, so it is never measured | [[App page]] |
 | extract | `catalogue/releases.jsonl` on the branch `data`, one sorted line per release of the catalogue | [[Catalogue workflow]] |
@@ -38,7 +39,7 @@
 | security targets | the targets whose findings show where an app can be attacked; they write their output only encrypted | [[Security findings]] |
 | shipped app | an app the Nextcloud server ships in its archive | [[Shipped apps list]] |
 | site database | the SQLite file `gh-stats-site-db` builds for the site | [[Site build]] |
-| sources | `sources.json`, the repository and tag of each release that is no release asset | [[Release sources]] |
+| sources | `sources.json`, the repository and tag of each release that is no release asset, and the development repositories | [[Release sources]] |
 | stages | confirmed, reported, fixed and overdue, the steps a security finding goes through | [Security findings](Security-findings#the-stages-of-a-finding) |
 | stale finding | a finding an analyser no longer reports, listed in `STALE_FINDINGS`; a run that still carries one is measured again | [Architecture](Architecture#repository-variables) |
 | target (list entry) | an entry of the target list: a bare owner, an `owner/repo` or a `host/owner/repo` | [[Configuration]] |

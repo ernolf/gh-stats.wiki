@@ -38,6 +38,7 @@ Not sent are:
 * Before the versions are sought, [`gh-nc-sources`](Release-sources) finds the repository and the tag of each such release and keeps them as `sources.json` in the release `catalogue`, uploaded again only when an entry changed.
 * `gh-nc-appslist` lists such a version under that repository, so it is sent as one of a release asset is.
 * Where the App Store lists one tag under several versions, the newest of them is sent for the tag.
+* In the same file it keeps the [repository each app is developed in](Release-sources#finding-the-development-repository), which the sampler and the site read from there.
 
 ### Shipped apps
 

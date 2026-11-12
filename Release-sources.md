@@ -1,7 +1,7 @@
 # Release sources
 
 > [!TIP]
-> **TL;DR:** `gh-nc-sources` finds the repository and the tag of every App Store release that is no release asset and writes them to `sources.json` beside `APPSTORE_CACHE`. `gh-nc-appslist` and `gh-nc-appsdiag` read it from there.
+> **TL;DR:** `gh-nc-sources` finds the repository and the tag of every App Store release that is no release asset and writes them to `sources.json` beside `APPSTORE_CACHE`. `gh-nc-appslist` and `gh-nc-appsdiag` read it from there. It also finds the repository an app is developed in when its releases are downloaded from another one, which the sampler and the site read from the same file.
 
 ## Running it
 
@@ -17,9 +17,16 @@ gh-nc-sources [-f <file>]
   "apps": [{"id": "passwords", "host": "git.example.org",
             "repo": "group/passwords", "checked": "2026-11-01T00:20:00Z",
             "versions": [{"version": "2026.10.20",
-                          "download": "https://...", "tag": "2026.10.0"}]}]
+                          "download": "https://...", "tag": "2026.10.0"}]}],
+  "developed": [{"id": "mail", "host": "github.com", "repo": "nextcloud/mail",
+                 "tag": "v5.13.2", "checked": "2026-11-01T00:20:00Z",
+                 "download": "https://github.com/nextcloud-releases/mail/...",
+                 "candidates": ["github.com/nextcloud/mail"]}]
 }
 ```
+
+* `apps` holds the releases that are no release asset.
+* `developed` holds the [development repositories](#finding-the-development-repository).
 
 ## Which releases count
 
@@ -56,11 +63,36 @@ The tag of a version is the first of these that the repository has:
 * Several versions can name the same tag, when the App Store lists one tarball under several versions.
 * `host` and `repo` are null for an app that no candidate resolved, `tag` for a version without a tag.
 
+## Finding the development repository
+
+Some apps publish their releases in a repository of their own, as `nextcloud-releases/<app>` does for `nextcloud/<app>`.
+
+* **Before:** the repository of the releases stood alone, without a link to the repository the app is developed in and without its stars.
+* **Now:** `gh-nc-sources` finds that repository itself, so no list of release owners is kept.
+
+How it is found:
+
+* An app counts when its stable releases are release assets, the newest of them from `APPSTORE_SINCE_YEAR` or later, and its issue tracker or its website names a repository other than the one its newest release is downloaded from.
+* The candidates are read as [above](#finding-the-repository), the issue tracker first.
+* A candidate is confirmed when a listed release, newest first, names a tag that the candidate and the repository of that download both have at the same object, the commit of an annotated tag.
+* The first confirmed candidate is the development repository, with the tag that confirmed it.
+* A candidate that is the repository of the newest release under an older name, which its host redirects, is none.
+* A renamed candidate is entered under its current name, once that has the tag at the same object.
+* `host`, `repo` and `tag` are null for an app no candidate confirmed.
+
+What reads it:
+
+* [`gh-nc-appstore-targets`](Monitoring-the-App-Store) makes each confirmed repository a target of the sampler.
+* [`gh-stats-site-db`](Site-build) puts it into the project of its app, so the [start page](Start-page#projects) links it and counts its stars.
+
 ## Taking over the previous file
 
 * A resolved app is taken over from the previous file while its versions and downloads are unchanged and it was checked less than `SOURCES_RECHECK_DAYS` days ago.
 * Every other app is resolved again.
 * One that resolved before with the same releases and does not now keeps its previous entry, so a host that does not answer for a while loses no app.
+* A development repository is taken over while the newest download of its app and its candidates are unchanged and it was checked less than `SOURCES_RECHECK_DAYS` days ago, confirmed or not.
+* One that was confirmed before with the same download and is not now keeps its previous entry.
+* A run confirms for `SOURCES_CONFIRM_SECONDS` seconds; the apps it does not reach keep the entry they had and wait for the next run.
 
 ## Variables
 
@@ -69,4 +101,5 @@ The tag of a version is the first of these that the repository has:
 | `SOURCES_FILE` | `sources.json` beside `APPSTORE_CACHE` | as `-f` |
 | `APPSTORE_CACHE` | `$GH_STATS_DIR/apps.json` | the App Store catalogue |
 | `APPSTORE_SINCE_YEAR` | last year | the year the newest release is from at least |
-| `SOURCES_RECHECK_DAYS` | `7` | the days a resolved app is taken over |
+| `SOURCES_RECHECK_DAYS` | `7` | the days a resolved app or a development repository is taken over |
+| `SOURCES_CONFIRM_SECONDS` | `300` | the seconds a run spends on confirming development repositories |
