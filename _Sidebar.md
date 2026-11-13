@@ -13,6 +13,7 @@
 **Collecting**
 
 - [[Monitoring the App Store]]
+  - [[Platform lists]]
 
 **Reading the numbers**
 

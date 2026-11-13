@@ -11,7 +11,7 @@
 | bare owner | a target that names only a user or an organisation; the sampler expands it to all its non-archived repositories | [[Configuration]] |
 | baseline | the first sample of an asset, which holds the whole count from before sampling began and is never drawn | [[Time series and charts]] |
 | bucket | one slice of an interval in `--table` and `--plot`, holding the downloads per hour within it | [[Time series and charts]] |
-| catalogue | the App Store's `apps.json` and `appapi_apps.json`, kept in the release `catalogue` | [[Monitoring the App Store]] |
+| catalogue | the App Store's `apps.json`, with the releases the platform lists add, and `appapi_apps.json`, kept in the release `catalogue` | [[Monitoring the App Store]] |
 | change-only series | `samples` and `repo_stats` store a row only when a value changed; a missing row means "unchanged" | [[Data model]] |
 | Checks | the count of the warnings the ncmake analysers found in the release a row shows | [[Checks and findings]] |
 | complete run | a run that holds every result its `summary.json` lists and none of the findings `STALE_FINDINGS` names | [[Catalogue workflow]] |
@@ -27,6 +27,7 @@
 | measurement | a build and check of an app version with ncmake through `gh-nc-appsdiag` | [[Measure workflow]] |
 | nightly | an App Store upload that is never stable and is replaced under the same version | [Start page](Start-page#release-lines) |
 | overdue | the stage of a reported finding whose deadline has passed and that is not fixed | [Security findings](Security-findings#the-stages-of-a-finding) |
+| platform list | `platform/<version>/apps.json` of the App Store, every release that runs on one server version; names the releases `apps.json` leaves out | [[Platform lists]] |
 | pre-release | a release flagged as one by its host, or with a pre-release version or tag | [Start page](Start-page#release-lines) |
 | private copy | the copy of the whole site with the decrypted security results, which `gh-stats-security-site` keeps for the site maintainer | [[Private site copy]] |
 | project | the repositories that publish one app or one piece of software, one row on the start page | [Start page](Start-page#projects) |

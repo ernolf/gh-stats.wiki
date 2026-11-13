@@ -8,7 +8,7 @@
 Instead of cron on a host, the workflow `.github/workflows/gh-stats-sampler.yml` runs the sampler on GitHub's runners. A run:
 
 1. restores the catalogue, with the `sources.json` that names the development repositories, and fetches the App Store catalogue;
-2. derives the targets with `gh-nc-appstore-targets` (see [[Monitoring the App Store]]);
+2. adds the releases `apps.json` leaves out with `gh-nc-platforms` (see [[Platform lists]]) and derives the targets with `gh-nc-appstore-targets` (see [[Monitoring the App Store]]);
 3. keeps each changed file of the catalogue;
 4. dispatches the extract of the catalogue, [[Catalogue workflow]], also when nothing changed, since the catalogue may hold versions that were never measured;
 5. restores the database, samples with `gh-release-sampler`;
@@ -22,7 +22,7 @@ Instead of cron on a host, the workflow `.github/workflows/gh-stats-sampler.yml`
 ## When it runs
 
 * The workflow has no `schedule` trigger: in this repository a schedule never started a single run.
-* It starts on `workflow_dispatch` only, every 30 minutes from a cron on a host (step 5 of [Setting it up](#setting-it-up)) and on demand through **Run workflow**.
+* It starts on `workflow_dispatch` only, every 30 minutes from a cron on a host (step 6 of [Setting it up](#setting-it-up)) and on demand through **Run workflow**.
 * It has no inputs.
 
 ## What it writes
@@ -32,6 +32,7 @@ A runner keeps nothing between runs, so what has to survive lives as assets of p
 | Release | Assets | Created by |
 |---|---|---|
 | `catalogue` | `apps.json`, `appapi_apps.json`, `categories.json`, each with its `.etag` | the workflow, on its first run |
+| `catalogue` | `platforms.json` | the workflow, on its first run (see [[Platform lists]]) |
 | `catalogue` | `shipped.json` | `gh-stats-catalogue.yml`, on its first run (see [[Catalogue workflow]]) |
 | `catalogue` | `sources.json` | `gh-stats-catalogue.yml`, on its first run (see [[Release sources]]) |
 | `catalogue` | `unlisted.json` | `gh-stats-unlisted.yml`, on its first run (see [[Unlisted workflow]]) |
@@ -42,6 +43,8 @@ A runner keeps nothing between runs, so what has to survive lives as assets of p
 | `security` | `security-overdue.json` | `gh-stats-security.yml`, on its first run (see [Security findings](Security-findings#the-stages-of-a-finding)) |
 
 * Each file of the catalogue is fetched with the ETag of its last answer and uploaded again only when it changed.
+* `apps.json` is uploaded with the releases `gh-nc-platforms` added, also when only a platform list changed; `apps.json.etag` stays the ETag of the answer of the App Store.
+* A run in which the platform lists cannot be read warns and samples with the catalogue as it is.
 * `bin/gh-stats-db` restores and stores the database, here and wherever a workflow reads or writes it (see [[Keeping the database]]).
 * A run that reported failed requests still uploads what it sampled.
 * After the upload, `tools.json` records the versions of GitHub CLI, curl, OpenSSL, jq, sqlite3, zstd and git the run sampled with, uploaded only when one of them changed; the site lists them under **Built with**.
@@ -69,7 +72,8 @@ progress: 1210 of 2950 repositories, 2468 requests (2101 answered 304), 0 failed
    * The token draws from the 5000 per hour of its account, shared with every other sampler of that account (see [The API budget](Scheduling#the-api-budget)).
    * Every request is conditional and a run starts only when the remaining budget covers it, so two runs per hour fit.
 2. Optionally, create the Actions variable `SAMPLER_TARGETS` (**Settings** → **Secrets and variables** → **Actions** → **Variables**) with the hand-curated targets, as owners or `[host/]owner/repo` slugs separated by spaces or line breaks. Without it, the sampler samples only the App Store targets.
-3. Seed the database from an existing one. The workflow never starts an empty database: without an intact copy in either release the run stops with an error.
+3. Optionally, create the Actions variable `PLATFORM_MIRROR` with the base URL of a mirror of the platform lists of the end-of-life server versions (see [Platform lists](Platform-lists#which-lists-it-reads)). Without it, every list takes its turn at the App Store, one per run.
+4. Seed the database from an existing one. The workflow never starts an empty database: without an intact copy in either release the run stops with an error.
 
    ```sh
    gh-stats-prune -o /var/tmp/downloads.sqlite
@@ -77,8 +81,8 @@ progress: 1210 of 2950 repositories, 2468 requests (2101 answered 304), 0 failed
    gh release create sampler-db /var/tmp/downloads.sqlite.zst -R <owner>/gh-stats --prerelease --title "Sampler database" --notes "The sampler database, kept by the sampler workflow between runs."
    ```
 
-4. Start the first run with `gh workflow run gh-stats-sampler.yml -R <owner>/gh-stats`.
-5. Dispatch the workflow from cron on a host whose `gh` is authenticated for the repository, for example with a drop-in `/etc/cron.d/gh-stats-sampler`:
+5. Start the first run with `gh workflow run gh-stats-sampler.yml -R <owner>/gh-stats`.
+6. Dispatch the workflow from cron on a host whose `gh` is authenticated for the repository, for example with a drop-in `/etc/cron.d/gh-stats-sampler`:
 
    ```
    17,47 * * * * root gh workflow run gh-stats-sampler.yml -R <owner>/gh-stats >/dev/null 2>&1

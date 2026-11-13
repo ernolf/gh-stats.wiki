@@ -16,6 +16,7 @@ All tools assume a **Linux** host: they rely on GNU coreutils (`date -d`, `env -
 | `gh-stats-prune` | `bash`, `sqlite3` 3.27 or later for `-o` |
 | `gh-stats-site-db` | `bash`, `jq`, `sqlite3` 3.33 or later |
 | `gh-nc-appstore-targets` | `bash`, `jq`, `curl` for the `download` source, `sqlite3` for the `ebtb` source |
+| `gh-nc-platforms` | `bash`, `curl`, `jq` |
 | `gh-nc-appslist` | `bash`, `jq`, `gh-nc-appstore-targets` |
 | `gh-nc-appsdiag` | `bash`, `git`, `curl`, `jq`, `gh`, `make`, `rsync`, plus what [ncmake](https://github.com/ernolf/ncmake) needs to build an app: a container runtime (podman or docker), or `composer` and `npm` on the `PATH` with `RUNTIME=bare` |
 | `gh-nc-shipped` | `bash`, `curl`, `gzip`, `git`, `jq` |
@@ -51,7 +52,7 @@ for t in gh-release-sampler gh-stats; do sudo curl -fL "$R/$t" -o "/usr/local/bi
 sudo chmod 0755 /usr/local/bin/gh-release-sampler /usr/local/bin/gh-stats
 ```
 
-Add `gh-stats-prune`, `gh-stats-site-db`, `gh-nc-appstore-targets`, `gh-nc-appslist`, `gh-nc-appsdiag`, `gh-nc-shipped`, `gh-nc-unlisted`, `gh-nc-sources`, `gh-stats-measure-lines`, `gh-stats-db`, `gh-stats-data-prune`, `gh-stats-security` or `gh-stats-security-site` to the loop when you use them. Alternatively clone the repository and install from the tree:
+Add `gh-stats-prune`, `gh-stats-site-db`, `gh-nc-appstore-targets`, `gh-nc-platforms`, `gh-nc-appslist`, `gh-nc-appsdiag`, `gh-nc-shipped`, `gh-nc-unlisted`, `gh-nc-sources`, `gh-stats-measure-lines`, `gh-stats-db`, `gh-stats-data-prune`, `gh-stats-security` or `gh-stats-security-site` to the loop when you use them. Alternatively clone the repository and install from the tree:
 
 ```sh
 git clone https://github.com/ernolf/gh-stats.git && cd gh-stats && sudo make install
@@ -85,7 +86,8 @@ Instead of logging in, `GH_TOKEN=ghp_xxxxxxxx` can be set in the environment the
 | `/etc/gh-stats/targets.d/*.json` | you, `gh-nc-appstore-targets` | further target lists, merged with the main one |
 | `/etc/gh-stats/gh-stats.env` | you | optional site config for all tools |
 | `/var/lib/gh-stats/downloads.sqlite` | `gh-release-sampler`, `gh-stats-prune` | the time series |
-| `/var/lib/gh-stats/apps.json` | `gh-nc-appstore-targets` | the cached App Store catalogue, with its ETag beside it |
+| `/var/lib/gh-stats/apps.json` | `gh-nc-appstore-targets`, `gh-nc-platforms` | the cached App Store catalogue, with its ETag beside it |
+| `/var/lib/gh-stats/platforms.json`, `apps.json.before` | `gh-nc-platforms` | what the [[Platform lists]] named, and the catalogue as the run before left it |
 | `${TMPDIR:-/tmp}/gh-stats-cache-<uid>/` | `gh-stats` | snapshots and cached results of `--table` and `--plot` |
 
 The state directory is created on the first sampler run and must be writable by whoever runs the sampler. Every path can be moved; [[Configuration]] lists the variables.

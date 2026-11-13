@@ -14,6 +14,7 @@ This page shows how the hosted setup of gh-stats fits together: the sampler on G
 |---|---|---|
 | branch `main` | the tools under `bin/`, the site under `site/`, the workflows in `.ncmake/workflows/` | the maintainer |
 | release `catalogue` | `apps.json` and `appapi_apps.json`, the App Store catalogue and its ExApps, and `categories.json`, the names of its categories, each with the ETag of its last answer in a `.etag` beside it | `gh-stats-sampler.yml` |
+| release `catalogue` | `platforms.json`, what `gh-nc-platforms` read from the [[Platform lists]]; the releases it found are part of `apps.json` | `gh-stats-sampler.yml` |
 | release `catalogue` | `shipped.json`, the apps the Nextcloud server ships, by server release | `gh-stats-catalogue.yml` |
 | release `catalogue` | `unlisted.json`, the Nextcloud apps that are neither in the catalogue nor shipped by the server | `gh-stats-unlisted.yml` |
 | release `catalogue` | `unlisted-orgs.json.gz.enc`, the repositories without an app of the members of the organisations `UNLISTED_ORGS` names, encrypted | `gh-stats-unlisted.yml` |
@@ -103,6 +104,7 @@ The workflows read their settings from the Actions variables of the repository. 
 | To | Variable | Its entries |
 |---|---|---|
 | sample the downloads of releases the App Store does not name | `SAMPLER_TARGETS` | `owner`, `[host/]owner/repo` |
+| read the platform lists of the end-of-life server versions from a mirror | `PLATFORM_MIRROR` | a base URL |
 | search further owners or repositories for unlisted apps | `UNLISTED_INCLUDE` | `[host/]owner[/repo]` |
 | search the members of an organisation for unlisted apps | `UNLISTED_ORGS` | `[host/]org` |
 | keep an owner, a repository or an app out of the unlisted apps | `UNLISTED_EXCLUDE` | `[host/]owner[/repo]`, `id:<app-id>` |
@@ -120,6 +122,7 @@ The workflows read their settings from the Actions variables of the repository. 
 | Variable | Read by | Without it | Details |
 |---|---|---|---|
 | `SAMPLER_TARGETS` | `gh-stats-sampler.yml` | only the App Store targets and the repositories of `UNLISTED_TOOLS` are sampled | an owner stands for all its repositories, on GitHub only |
+| `PLATFORM_MIRROR` | `gh-stats-sampler.yml` | every platform list is read from the App Store, one per run | `<PLATFORM_MIRROR>/<version>/apps.json` is the list of one version, see [Platform lists](Platform-lists#which-lists-it-reads) |
 | `UNLISTED_INCLUDE` | `gh-stats-unlisted.yml` | only the owners the catalogue, the shipped apps and the code search of GitHub name are scanned | a repository it names is read even when it is a fork, a mirror or archived |
 | `UNLISTED_ORGS` | `gh-stats-unlisted.yml` | no member of an organisation is scanned | needs the secret `UNLISTED_TOKEN`, see [The members of organisations](Unlisted-workflow#the-members-of-organisations) |
 | `UNLISTED_EXCLUDE` | `gh-stats-unlisted.yml` | nothing is left out | `id:<app-id>` leaves out one app, whatever repository holds it |
