@@ -75,14 +75,9 @@ Some apps are developed in one repository and publish their releases from anothe
 
 * The release repository carries the same tags on the same commits, so `gh-nc-appsdiag` could measure either.
 * The list names the repository the app is **developed** in: that is where its issues go and where its earlier runs were logged.
-* `APPLIST_RELEASE_REPOS` names the release repositories, each as a whole owner or as `owner/repo`, separated by spaces or commas. The default is `nextcloud-releases christianlupus-nextcloud/cookbook-releases`.
-* For an app released from one of them, the development repository is taken from the app's issue tracker URL in the catalogue, or from its website when the issue tracker is not on GitHub.
-* If neither names a GitHub repository, the release repository itself is listed.
-* Setting the variable replaces the default, so to add one, repeat the default with it:
-
-```sh
-APPLIST_RELEASE_REPOS="nextcloud-releases christianlupus-nextcloud/cookbook-releases someone/app-releases" gh-nc-appslist -f
-```
+* **Before:** a variable named the release repositories by hand, and the development repository was taken from the issue tracker or the website of the app, unverified.
+* **Now:** [`gh-nc-sources`](Release-sources#finding-the-development-repository) finds and confirms it for every app, and the list reads it from `developed` in `SOURCES_CACHE`.
+* An app without a confirmed development repository is listed under the repository its release is downloaded from, and so is every app when there is no `sources.json`.
 
 ## Releases that are no release asset
 

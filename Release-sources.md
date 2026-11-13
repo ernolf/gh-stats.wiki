@@ -1,7 +1,7 @@
 # Release sources
 
 > [!TIP]
-> **TL;DR:** `gh-nc-sources` finds the repository and the tag of every App Store release that is no release asset and writes them to `sources.json` beside `APPSTORE_CACHE`. `gh-nc-appslist` and `gh-nc-appsdiag` read it from there. It also finds the repository an app is developed in when its releases are downloaded from another one, which the sampler and the site read from the same file.
+> **TL;DR:** `gh-nc-sources` finds the repository and the tag of every App Store release that is no release asset and writes them to `sources.json` beside `APPSTORE_CACHE`. `gh-nc-appslist` and `gh-nc-appsdiag` read it from there. It also finds the repository an app is developed in when a release of it is downloaded from another one, which the list, the sampler and the site read from the same file.
 
 ## Running it
 
@@ -72,16 +72,18 @@ Some apps publish their releases in a repository of their own, as `nextcloud-rel
 
 How it is found:
 
-* An app counts when its stable releases are release assets, the newest of them from `APPSTORE_SINCE_YEAR` or later, and its issue tracker or its website names a repository other than the one its newest release is downloaded from.
+* An app counts when its stable releases are release assets, the newest of them from `APPSTORE_SINCE_YEAR` or later, and its issue tracker or its website names a repository other than one a release from `APPSTORE_SINCE_YEAR` or later is downloaded from.
+* So an app that releases from its development repository again counts as well, as long as such a release lies in the repository it left.
 * The candidates are read as [above](#finding-the-repository), the issue tracker first.
 * A candidate is confirmed when a listed release, newest first, names a tag that the candidate and the repository of that download both have at the same object, the commit of an annotated tag.
 * The first confirmed candidate is the development repository, with the tag that confirmed it.
-* A candidate that is the repository of the newest release under an older name, which its host redirects, is none.
+* A release from the candidate itself under an older name, which its host redirects, confirms nothing.
 * A renamed candidate is entered under its current name, once that has the tag at the same object.
 * `host`, `repo` and `tag` are null for an app no candidate confirmed.
 
 What reads it:
 
+* [`gh-nc-appslist`](Batch-runs#release-repositories) lists the app under it, and `gh-nc-appsdiag` then finds the tag of a version in the download from the release repository.
 * [`gh-nc-appstore-targets`](Monitoring-the-App-Store) makes each confirmed repository a target of the sampler.
 * [`gh-stats-site-db`](Site-build) puts it into the project of its app, so the [start page](Start-page#projects) links it and counts its stars.
 

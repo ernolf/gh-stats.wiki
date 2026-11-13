@@ -55,12 +55,11 @@
 | `APPSTORE_CACHE` | `/var/lib/gh-stats/apps.json` | the catalogue of the `download` source |
 | `APPSTORE_APPDATA_FILE` | none | the catalogue of the `appdata` source |
 | `APPSTORE_EBTB_DB` | none | the `nc-apps` database of the `ebtb` source |
-| `SOURCES_CACHE` | `sources.json` beside `APPSTORE_CACHE` | `gh-nc-appslist` and `gh-nc-appsdiag`: the repositories and tags of the releases that are no release asset, from [`gh-nc-sources`](Release-sources) |
+| `SOURCES_CACHE` | `sources.json` beside `APPSTORE_CACHE` | `gh-nc-appslist` and `gh-nc-appsdiag`: the repositories and tags of the releases that are no release asset, and the repositories the apps are developed in, from [`gh-nc-sources`](Release-sources) |
 
 ## `gh-nc-appslist`
 
 | Variable | Default | Meaning |
 |---|---|---|
 | `APPLIST_FILE` | `<base>/apps-all.txt` | the list file |
-| `APPLIST_RELEASE_REPOS` | `nextcloud-releases christianlupus-nextcloud/cookbook-releases` | the release repositories |
 | `APPLIST_LINES` | `0` | as `-L` |
