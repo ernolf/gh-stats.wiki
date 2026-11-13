@@ -19,6 +19,7 @@ The workflow `gh-stats-unlisted.yml` runs it once a day, when `gh-stats-catalogu
 * the owners of the repositories in the `shipped.json` of [`gh-nc-shipped`](Shipped-apps-list);
 * those the catalogue names on another host that answers `/api/v1/version` as Forgejo and Gitea do;
 * those `UNLISTED_INCLUDE` names;
+* those the code search of GitHub has named (see [The code search](#the-code-search));
 * the members of the organisations `UNLISTED_ORGS` names: on GitHub those the token of `gh` lists, which are all of them for a member with the scope `read:org` and the public ones otherwise, on a Forgejo or Gitea host the public ones.
 
 ## Which repositories
@@ -57,6 +58,18 @@ Of each repository the tree of the default branch is fetched without its blobs, 
 * That file tells who is a member, so it is not published; the workflow keeps it encrypted (see [The members of organisations](Unlisted-workflow#the-members-of-organisations)).
 * A warning about such an owner or one of its repositories does not name it.
 * An organisation whose members could not be listed keeps those of the previous run.
+
+## The code search
+
+Without it, an app of an owner nothing names stays unknown until that owner is entered in `UNLISTED_INCLUDE`. With it, every run asks the code search of GitHub for the files `info.xml` in a directory `appinfo` that mention `nextcloud`, and scans the owners of their repositories as well.
+
+* A hit only names an owner. Its repositories are listed and read as those of every other owner, so a fork, an archived repository or an app written for another server stays out.
+* `found` in the file holds the owners the search has named, in this run or an earlier one.
+* The search does not return every repository on every request, so an owner stays in `found` until it no longer exists.
+* A query returns 1000 results at most, so the files are asked for in ranges of their size, each halved until it holds no more.
+* Two requests are seven seconds apart, which keeps a run within the ten requests a minute the search allows; a search takes about two minutes.
+* A search that fails is reported in a warning, and the owners found so far are scanned.
+* Only GitHub is searched, since Forgejo and Gitea offer no code search in their API.
 
 ## `apps` in the file
 
