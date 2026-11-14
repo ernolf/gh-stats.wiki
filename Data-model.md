@@ -32,6 +32,12 @@ repos(host, owner, repo, name, seen)                        -- the current name 
 * `host` is `github.com` for a repository on GitHub and the host name, in lower case, for one on a Forgejo or Gitea host.
 * A database from before the column gets it on the first run of a newer sampler: the tables are renamed aside, created anew and refilled with `github.com`, in one transaction, and the file is vacuumed afterwards.
 
+### `asset`
+
+* `asset` is the file name of a release asset.
+* Where a release answers the download counters of its source archives, as Forgejo does in `archive_download_count`, they are two more assets of it, `archive/<tag>.zip` and `archive/<tag>.tar.gz`, named after the git tag. The `/` keeps them apart from any uploaded file.
+* So a release without uploaded files has downloads too. A release that hides its archive links (`hide_archive_links`) has no such assets. GitHub answers no archive counters.
+
 ### `etags`
 
 `etags` is bookkeeping, not data.

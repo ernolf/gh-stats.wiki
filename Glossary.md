@@ -8,6 +8,7 @@
 | **A**, **E**, **D** | the letters of the column **Enabled**: always enabled, enabled by default, disabled by default | [Start page](Start-page#shipped-apps) |
 | abandoned | a package that ships with a release and that `deps-audit` names as abandoned by its maintainers | [Checks and findings](Checks-and-findings#abandoned) |
 | API budget | the 5000 REST API requests per hour of a GitHub account, shared by every tool logged in as it | [Scheduling](Scheduling#the-api-budget) |
+| archive counter | the downloads of the source archives of a release that a Forgejo host counts, sampled as the assets `archive/<tag>.zip` and `archive/<tag>.tar.gz` | [Data model](Data-model#asset) |
 | bare owner | a target that names only a user or an organisation; the sampler expands it to all its non-archived repositories | [[Configuration]] |
 | baseline | the first sample of an asset, which holds the whole count from before sampling began and is never drawn | [[Time series and charts]] |
 | bucket | one slice of an interval in `--table` and `--plot`, holding the downloads per hour within it | [[Time series and charts]] |
