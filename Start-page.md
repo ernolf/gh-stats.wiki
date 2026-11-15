@@ -189,7 +189,7 @@ The start page keeps its settings across a reload: the tab, the filter and Inver
 
 | Button | Effect |
 |---|---|
-| **Reset**, in the top right corner of the window, on the page of an app as well | sets every control back to its default and removes the key; it also closes the older lines, the check reports with what was unfolded in them, the comparisons and the help of Released since, and then loads the page anew, its scripts and styles included, so a newer build of the site shows without a reload by hand |
+| **Reset**, in the top right corner of the window, on the page of an app as well | sets every control back to its default and removes the key; it also closes the older lines, the check reports with what was unfolded in them, the comparisons and the help of Released since, and then loads the start page anew, from the page of an app as well, its scripts and styles included, so a newer build of the site shows without a reload by hand |
 | **Collapse**, beside it | closes every open older line, every open check report, or both, as the choice after it says, and leaves the controls as they are |
 
 Both reach the rows the filter hides as well.
