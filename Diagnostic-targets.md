@@ -26,13 +26,15 @@
 | `bundle-report` | what a browser downloads when a page of the app opens |
 | `build-verify` | whether the build output in the checkout comes from the source beside it; it builds the app twice in a scratch tree and compares |
 | `php-compat` | whether the dependencies and the shipped PHP files work on the PHP floor of the app and on the newest PHP its highest declared server runs on, each checked in its own container |
+| `install-test` | whether the staged app enables on a real Nextcloud server, the lowest and the highest major it declares, and whether the server then answers its pages without a server error and logs no error that names the app |
+| `runtime-audit` | whether what the app registers works on the same servers: every route, command, background job, setup check, settings page, the capabilities and WebDAV, with the log of the server read for each step |
 | `dist` | stages the file set that would ship under `build/stage/<app_id>/` and packs it into a tarball |
 
 In any ncmake checkout, `make help` lists the targets and `make help-<target>` describes one in full.
 
 ## JSON results
 
-* `consistency-audit`, `build-audit`, `bundle-report`, `changelog-lint`, the `lint-*` targets, `l10n-lint`, `deps-audit`, `build-verify`, `php-compat` and the [signature check](Release-comparison#signature) `integrity-check` run once with `JSON=<file>`: each prints its report as usual and writes the machine-readable result beside the log in the same run.
+* `consistency-audit`, `build-audit`, `bundle-report`, `changelog-lint`, the `lint-*` targets, `l10n-lint`, `deps-audit`, `build-verify`, `php-compat`, `install-test`, `runtime-audit` and the [signature check](Release-comparison#signature) `integrity-check` run once with `JSON=<file>`: each prints its report as usual and writes the machine-readable result beside the log in the same run.
 * `reuse` cannot do both in one run, so it runs a second time with `ARGS=--json` for the file, but only when the first run linted: every lint ends in a `# SUMMARY` section.
 * Without that section, the REUSE tool never got to the files, because the app is not set up for REUSE, the app check stopped the target or the tool refused its configuration. The log then says so in an `appsdiag:` line with the line the run stopped with, and there is no `reuse.json`.
 
@@ -47,6 +49,7 @@ In any ncmake checkout, `make help` lists the targets and `make help-<target>` d
 
 * The linters read the tracked files and run before the build.
 * `deps-audit` runs after it, since it reads `composer.lock`, which `make build` writes in an app that does not commit it.
+* `install-test` and `runtime-audit` follow `php-compat`: they install what the build staged. A route that answers without credentials where it should not is marked `"security": true` and leaves the run only encrypted, as the [security findings](Security-findings) do.
 * `secrets-audit`, `lint-actions` and `lint-actions-security` are not among them, since their findings show where an app can be attacked; they run among the [security targets](Security-findings#the-security-targets), which keep the findings that show no such place public.
 
 ## Changing the lists

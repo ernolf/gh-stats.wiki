@@ -21,11 +21,12 @@
 * One cause counts as one warning:
   * a `lint-*` target with warnings counts one warning, however many messages it has in however many files;
   * a warning that another warning of the run names as covered, the same cause found by another target, does not count; the warning that covers it counts.
-* Besides the warnings of the analysers, four things count as a warning, so a release never looks clean only because an analyser did not get to run:
+* Besides the warnings of the analysers, five things count as a warning, so a release never looks clean only because an analyser did not get to run:
   * a run that did not complete;
   * a target that failed without leaving a result; its finding names the line it stopped with, and for an analyser it says that this is no finding in the app but a check that did not run, whose cause lies with ncmake or the run;
   * a target whose result jq cannot read, which was not kept; its finding names the jq error;
-  * a REUSE lint that found the checkout not compliant, and for an app of the server tree, files of its directory that are not.
+  * a REUSE lint that found the checkout not compliant, and for an app of the server tree, files of its directory that are not;
+  * a server of `install-test` or `runtime-audit` that did not start or stopped before a request; its finding says that this is no finding in the app.
 * The column sorts by the number of warnings, the unmeasured rows last in either direction.
 
 ### Lines and unmeasured rows
@@ -97,6 +98,8 @@ The badges are a positive list for what the run found to hold: a badge appears o
 | **PHP** | with the range of PHP minors the app passed |
 | **PHP *x.y* ready** | it also passed the next PHP release |
 | **Changelog** | the App Store finds the release in `CHANGELOG.md` |
+| **Installs** | `install-test` enabled the app on every server it started, the requests and `cron.php` ran without a server error, and the log has no error that names the app |
+| **Runs clean** | `runtime-audit` found no failure in what the app registers and no error in the log that reaches the app, on every server it started |
 | **Versions agree** | `info.xml`, `composer.json`, `package.json` and `package-lock.json` name the same version, and `lint-version` has no warning either |
 | **Lean bundle** | the bundle holds no module twice and no stale file |
 | **Signed** | the signature of the release holds, see [signature](Release-comparison#signature) |
