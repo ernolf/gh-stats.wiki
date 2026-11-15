@@ -50,7 +50,7 @@ In any ncmake checkout, `make help` lists the targets and `make help-<target>` d
 * The linters read the tracked files and run before the build.
 * `deps-audit` runs after it, since it reads `composer.lock`, which `make build` writes in an app that does not commit it.
 * `install-test` and `runtime-audit` follow `php-compat`: they install what the build staged. A route that answers without credentials where it should not is marked `"security": true` and leaves the run only encrypted, as the [security findings](Security-findings) do.
-* `secrets-audit`, `lint-actions` and `lint-actions-security` are not among them, since their findings show where an app can be attacked; they run among the [security targets](Security-findings#the-security-targets), which keep the findings that show no such place public.
+* `secrets-audit`, `lint-actions`, `lint-actions-security` and `php-audit` are not among them, since their findings show where an app can be attacked; they run among the [security targets](Security-findings#the-security-targets), which keep the findings that show no such place public.
 
 ## Changing the lists
 

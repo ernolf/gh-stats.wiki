@@ -26,7 +26,7 @@
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `NC_APPSDIAG_SECURITY_TARGETS` | `secrets-audit lint-actions lint-actions-security deps-audit` | the [security targets](Security-findings#the-security-targets) |
+| `NC_APPSDIAG_SECURITY_TARGETS` | `secrets-audit lint-actions lint-actions-security php-audit deps-audit` | the [security targets](Security-findings#the-security-targets) |
 | `NC_APPSDIAG_SERVER_SECURITY_TARGETS` | `lint-actions` | the security targets of a run of the [server repository](App-diagnostics#the-server-repository) |
 | `NC_APPSDIAG_AGE_RECIPIENT` | none | the age recipient their results are encrypted to; without one they do not run |
 | `NC_APPSDIAG_SECURITY_PAD` | `65536` | the plain text is padded to a multiple of this many bytes |
