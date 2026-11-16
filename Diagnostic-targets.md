@@ -34,7 +34,7 @@ In any ncmake checkout, `make help` lists the targets and `make help-<target>` d
 
 ## JSON results
 
-* `consistency-audit`, `build-audit`, `bundle-report`, `changelog-lint`, the `lint-*` targets, `l10n-lint`, `deps-audit`, `build-verify`, `php-compat`, `install-test`, `runtime-audit` and the [signature check](Release-comparison#signature) `integrity-check` run once with `JSON=<file>`: each prints its report as usual and writes the machine-readable result beside the log in the same run.
+* `consistency-audit`, `build-audit`, `bundle-report`, `changelog-lint`, the `lint-*` targets, `l10n-lint`, `deps-audit`, `build-verify`, `php-compat`, `install-test` and the [signature check](Release-comparison#signature) `integrity-check` run once with `JSON=<file>`: each prints its report as usual and writes the machine-readable result beside the log in the same run.
 * `reuse` cannot do both in one run, so it runs a second time with `ARGS=--json` for the file, but only when the first run linted: every lint ends in a `# SUMMARY` section.
 * Without that section, the REUSE tool never got to the files, because the app is not set up for REUSE, the app check stopped the target or the tool refused its configuration. The log then says so in an `appsdiag:` line with the line the run stopped with, and there is no `reuse.json`.
 
@@ -49,8 +49,8 @@ In any ncmake checkout, `make help` lists the targets and `make help-<target>` d
 
 * The linters read the tracked files and run before the build.
 * `deps-audit` runs after it, since it reads `composer.lock`, which `make build` writes in an app that does not commit it.
-* `install-test` and `runtime-audit` follow `php-compat`: they install what the build staged. A route that answers without credentials where it should not is marked `"security": true` and leaves the run only encrypted, as the [security findings](Security-findings) do.
-* `secrets-audit`, `lint-actions`, `lint-actions-security` and `php-audit` are not among them, since their findings show where an app can be attacked; they run among the [security targets](Security-findings#the-security-targets), which keep the findings that show no such place public.
+* `install-test` follows `php-compat`: it installs what the build staged.
+* `secrets-audit`, `lint-actions`, `lint-actions-security`, `php-audit` and `runtime-audit` are not among them, since their findings show where an app can be attacked, `runtime-audit` a route that answers without credentials; they run among the [security targets](Security-findings#the-security-targets), which keep the findings that show no such place public.
 
 ## Changing the lists
 
