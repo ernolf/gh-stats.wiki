@@ -1,7 +1,7 @@
 # Private site copy
 
 > [!TIP]
-> **TL;DR:** `gh-stats-security-site <site-dir>` downloads the newest public site and adds the decrypted security results to it, for the site maintainer only. Run it hourly from cron and serve `<site-dir>/current` on a port nobody else reaches.
+> **TL;DR:** `gh-stats-security-site <site-dir>` downloads the newest public site and adds the decrypted security results to it, for the site maintainer only. Run it every few minutes from cron and serve `<site-dir>/current` on a port nobody else reaches.
 
 The terminal shows the findings app by app. To read them as a table that sorts and opens like the public site, `gh-stats-security-site` keeps a private copy of the whole site with the security results in it.
 
@@ -12,6 +12,7 @@ The terminal shows the findings app by app. To read them as a table that sorts a
   * A secret in the history that counts in another release carries that release as `counted_in`; the one it counts in carries the releases it was found in as `found_in`.
 * It switches `<site-dir>/current` to the new build. The build before it stays as the fallback.
 * A run that the database of the site does not hold is left out.
+* It builds nothing when the current build was made from the same site run, the same head of the data branch and the same versions of both tools, and nothing while a run before it still builds; both end quietly.
 
 ## Running it
 
@@ -25,13 +26,14 @@ gh-stats-security-site [-i <identity>] [-d <dir>] [-g <group>] <site-dir>
 | `-g` | the group the web server reads the build as; the files are not readable for others |
 | `GH_STATS_SITE_ATTEMPTS` | how often a call to GitHub that fails is tried, after a pause; 5 by default |
 | `GH_STATS_SECURITY_ATTEMPTS` | the same for the calls of `gh-stats-security` |
+| `GH_STATS_DATA_BRANCH` | the data branch whose head it compares, as `gh-stats-security` reads it; `data` by default |
 
 `gh` must be logged in to download the artifact. `gh-stats-security --export <out-dir>` alone writes the same results as SQL, and the output of every security target as a file, into a new directory.
 
-A drop-in `/etc/cron.d/gh-stats-security-site` refreshes the copy once an hour:
+A drop-in `/etc/cron.d/gh-stats-security-site` refreshes the copy every ten minutes:
 
 ```
-5 * * * * root /usr/local/bin/gh-stats-security-site -g www-data <site-dir> 2>&1 | logger -t gh-stats-security-site
+4-59/10 * * * * root /usr/local/bin/gh-stats-security-site -g www-data <site-dir> 2>&1 | logger -t gh-stats-security-site
 ```
 
 `logger` puts the line of each build and every error into the journal, where `journalctl -t gh-stats-security-site` shows them.
