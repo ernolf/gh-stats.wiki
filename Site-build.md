@@ -55,6 +55,7 @@ Every component is a badge in its brand colour, with its logo where it has one; 
 * The tables of the [run block](Checks-and-findings) show every route, command, job and step of these two runs, which the findings only count.
 * A measurement with either result has them in `tables/<run dir>.json`, which the page fetches with its findings when `run_tables` names the measurement.
 * The setup checks and background jobs of the whole server, most of a `runtime-audit` result, are left out.
+* The section of `php-audit` gets a table of the endpoints the source declares, from `endpointList` of its public result: verb, path, kind, controller and OpenAPI scope, without access (see [[Security findings]]).
 
 ### The samples beside it
 
@@ -69,7 +70,7 @@ Every component is a badge in its brand colour, with its logo where it has one; 
 gh-stats-site-db -o <file> [-r <dir> [-u <file>]]
 ```
 
-Writes the database the site serves to `<file>`, the findings of each measurement to `findings/<run dir>.json`, the runs of its `runtime-audit` and `install-test` to `tables/<run dir>.json` and the samples of each project to `samples/<project>.json` beside it, none of which may exist yet.
+Writes the database the site serves to `<file>`, the findings of each measurement to `findings/<run dir>.json`, the runs of its `runtime-audit` and `install-test` and the endpoints of `php-audit` to `tables/<run dir>.json` and the samples of each project to `samples/<project>.json` beside it, none of which may exist yet.
 
 ### What it reads
 
@@ -120,7 +121,7 @@ It changes none of these:
 | `targets` | the make targets of each run with exit code, why a result was skipped, whether the target left a JSON result, whether it is an analyser with a JSON result, the line a failed one stopped with, and the jq error of one whose result jq could not read |
 | `findings/<run dir>.json` | not a table but a file beside the database for each run: the findings of the ncmake analysers with tool, level, id, text, the file and line they name, the findings of other targets they cover and the number of files a grouped finding names, where the analyser folds the entries of a finding where each fold starts and how many entries it holds, and one finding of its own for an incomplete run, a failed target, a skipped result, a JSON result the branch `data` no longer holds and the REUSE lint |
 | `run_tables` | the measurements with a file in `tables/`, by tool |
-| `tables/<run dir>.json` | not a table but a file beside the database for each run with a result of `runtime-audit` or `install-test`, as an object by tool: per server the routes with controller, user, whether public, the status with credentials and, on a public page, without, whether registered and the log lines of the app, the routes skipped for a missing parameter, the commands, jobs, settings forms and steps with result and log lines of the app, and what the app added; of `install-test` the requests with status, enable and `cron.php` with exit code and output, and the log lines |
+| `tables/<run dir>.json` | not a table but a file beside the database for each run with a result of `runtime-audit` or `install-test` or the endpoints of `php-audit`, as an object by tool: per server the routes with controller, user, whether public, the status with credentials and, on a public page, without, whether registered and the log lines of the app, the routes skipped for a missing parameter, the commands, jobs, settings forms and steps with result and log lines of the app, and what the app added; of `install-test` the requests with status, enable and `cron.php` with exit code and output, and the log lines; of `php-audit` the endpoints with verb, path, kind, controller and OpenAPI scope |
 | `samples/<project>.json` | not a table but a file beside the database for each project, named by the lowercase `owner/repo` of one of its repositories, with the host in front off GitHub: the samples of the assets the summary counts, one entry per asset as `[host, owner, repo, tag, asset, [[ts, downloads], ...]]`; a project without samples has an empty array |
 | `fields` | the fields of the analyser results the run block reads, as JSON, by run, analyser and field name: `toolchain`, `frameworks`, `libraries` and `defects` of `build-audit`, `range` and `next` of `php-compat`, `state`, `certificate` and `files` of `integrity-check`, `strings` of `l10n-lint`, and `licence-summary/licences` of `deps-audit`, the field of one finding named by its id; and `transifex` of `summary`, from `summary.json` |
 | `app_details` | what the [app page](App-page) shows of every app in the catalogue, and in `exapp` whether it is an AppAPI app: categories, authors with name and homepage but without mail address, the links, the ratings with their counts, when it was added and last changed, and the screenshots with the URL the author gave instead of the proxy URL |

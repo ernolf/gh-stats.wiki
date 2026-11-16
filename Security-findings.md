@@ -16,7 +16,7 @@
   * The file holds these findings and nothing else of the result, and none at level `ok`, which would say that the target found nothing.
   * Every run with a recipient writes it, whatever the target found.
   * `deps-audit` keeps its public result from the run without the advisories.
-  * `php-audit` adds the number of endpoints of its inventory, as `endpoints`, without the endpoints and their access.
+  * `php-audit` adds the endpoints of its inventory: their number as `endpoints`, and as `endpointList` each with verb, path, controller method and OpenAPI scope, without their access. The kinds page, API and public, which it derives from the access attributes, are all `route` there; OCS, DAV and capability stay.
   * `runtime-audit` keeps its whole result for the [run tables](Site-build#the-runs-of-runtime-audit-and-install-test-beside-it), without the status without credentials of every route that is no public page, since a 2xx there says the route is open to anyone; its findings at level `ok` stay for the badge **Runs clean**.
 
 ### The history scan
