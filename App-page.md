@@ -46,6 +46,6 @@ The prefilled issues are handled by the [[Request workflow]].
 
 ## Downloads
 
-* Below follow the downloads: the release lines of the app's project with the figures, the **Abandoned** packages and the **Checks** of the start page, and the charts for these lines.
+* Below follow the downloads: the release lines of the app's project with the figures, the **Abandoned** packages, the columns of `php-audit` and the **Checks** of the start page, and the charts for these lines.
 * The charts are the ones of the start page, which get back the rows ticked there when the app page closes.
 * An app whose releases are not downloaded from a release on GitHub, Forgejo or Gitea has no downloads on its page.

@@ -13,7 +13,7 @@ The site shows the series the [sampler workflow](Sampler-workflow) collects.
 | Page | What it covers |
 |---|---|
 | **[[Start page]]** | projects, tabs, marks, filters, release lines, columns, the settings kept across a reload |
-| **[[Checks and findings]]** | the columns Abandoned, Checks and Security and the run block a click on them opens |
+| **[[Checks and findings]]** | the columns Abandoned, Endpoints, Class loader, Unreferenced routes, Checks and Security and the run block a click on them opens |
 | **[[Site charts]]** | Shares and Over time above the table |
 | **[[App page]]** | the page of each app at `#app/<app id>` |
 | **[[Site build]]** | how the site is built, why the database is loaded whole, `gh-stats-site-db` |

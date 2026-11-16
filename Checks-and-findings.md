@@ -1,7 +1,7 @@
 # Checks and findings
 
 > [!TIP]
-> **TL;DR:** **Checks** counts the warnings the ncmake analysers found in the release a row shows, a tick means none. **Abandoned** counts abandoned packages. A click on the count opens the run block: badges, warnings, comparison counts, licences and links to the run.
+> **TL;DR:** **Checks** counts the warnings the ncmake analysers found in the release a row shows, a tick means none. **Abandoned** counts abandoned packages; **Endpoints**, **Class loader** and **Unreferenced routes** come from `php-audit`. A click on the count opens the run block: badges, warnings, comparison counts, licences and links to the run.
 
 ## Abandoned
 
@@ -9,6 +9,20 @@
 
 * The row of a line sums it over the apps of its release.
 * It stays empty while no run of the release kept a `deps-audit` result, and sorts like Checks.
+
+## Endpoints, Class loader, Unreferenced routes
+
+Three columns beside Abandoned, from the public result of `php-audit`, which holds the number of endpoints but not the endpoints and their access (see [[Security findings]]).
+
+| Column | Shows |
+|---|---|
+| **Endpoints** | the routes, OCS routes, DAV plugins and capabilities the release offers |
+| **Class loader** | ✓ where `php-audit` made no class loading finding, `[!]` where it did; the tooltip names them |
+| **Unreferenced routes** | the routes outside OCS that nothing in the release calls (`route-unreferenced`) |
+
+* The row of a line sums Endpoints and Unreferenced routes over the apps of its release; Class loader is ✓ only where every app has it.
+* All three stay empty for a run whose `php-audit` result has no count, Unreferenced routes also where routes that are no constants kept `php-audit` from looking (`routes-unreadable`).
+* They sort like Checks.
 
 ## Checks
 
@@ -51,6 +65,7 @@ A line of a shipped app shows the run of the app [as its server release ships it
 * **Version range.** A range of exactly the major of its server release, as min-version and max-version, is right for such an app, also on master, whose major is not released yet, so it is a note; any other range keeps the level the audit gave.
 * **Repository.** An app of the server tree has no repository of its own, since its source is `nextcloud/server`, so a missing `<repository>` is a note there; a missing `<bugs>`, and a missing `<repository>` of a shipped app with a repository of its own, stay warnings.
 * **Name.** The App Store rules keep Nextcloud out of the name of an app it offers. An app of the server tree is part of Nextcloud and not offered by the App Store, so such a name is a note there; a shipped app with a repository of its own keeps the warning.
+* **Class map.** Such an app is replaced together with the server, so an authoritative class map cannot go stale on an upgrade of the app alone: `autoloader-authoritative` is a note there.
 * **REUSE.** An app of the server tree is no REUSE project of its own, `nextcloud/server` is, so its run leaves out the REUSE lint.
   * Its result comes from the [run of `nextcloud/server`](App-diagnostics#the-server-repository) at the same server release, by the files below `apps/<id>/`.
   * The app is compliant when none of them lacks copyright or licensing information and none of the licences they name is missing from `LICENSES/`.
@@ -103,6 +118,7 @@ The badges are a positive list for what the run found to hold: a badge appears o
 | **Changelog** | the App Store finds the release in `CHANGELOG.md` |
 | **Installs** | `install-test` enabled the app on every server it started, the requests and `cron.php` ran without a server error, and the log has no error that names the app |
 | **Runs clean** | `runtime-audit` found no failure in what the app registers and no error in the log that reaches the app, on every server it started |
+| **Class map** | `php-audit` read the app and found nothing to change in its class loading: `composer/autoload.php` loads the classes from an optimized class map |
 | **Versions agree** | `info.xml`, `composer.json`, `package.json` and `package-lock.json` name the same version, and `lint-version` has no warning either |
 | **Lean bundle** | the bundle holds no module twice and no stale file |
 | **Signed** | the signature of the release holds, see [signature](Release-comparison#signature) |

@@ -168,7 +168,7 @@ A project has one **release line** per major.minor version. The row shows the ne
 * Downloads are the summed counters of the assets `gh-stats` counts by default: `zip`, `tar.bz2`, `tar.gz`, `tar.xz` and `tgz`.
 * **Stars** are the stars of the repositories of the project, as the sampler last recorded them, summed over its repositories; forks and watchers stand in the tooltip of the cell. They belong to the project, not to a release, so only its row shows them, and it stays empty while the sampler has no snapshot of any of its repositories.
 * The columns sort the projects on a click, each with its lines.
-* **Abandoned**, **Checks** and **Security** are described in [[Checks and findings]].
+* **Abandoned**, **Endpoints**, **Class loader**, **Unreferenced routes**, **Checks** and **Security** are described in [[Checks and findings]].
 
 ### Compare with
 
