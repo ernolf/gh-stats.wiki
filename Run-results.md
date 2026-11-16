@@ -17,6 +17,11 @@
                         encrypted (master only)
     secrets-history.json
                         the newest commits and the rules of that scan
+    deps-recheck.json.age
+                        deps-audit with the advisories of a later day,
+                        encrypted (written by the deps recheck workflow)
+    deps/<lock file>    a lock file deps-audit read that the release does
+                        not track, as the build wrote it
     <name>.orig         the app's own GNUmakefile, makefile and Makefile,
                         except one that is the ncmake stub byte for byte
     release/diff.txt    the comparison as diff wrote it

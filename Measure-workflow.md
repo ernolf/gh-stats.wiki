@@ -65,6 +65,7 @@ Results that are kept:
 * the results of the ncmake analysers;
 * the `info.xml` they read;
 * the release diff;
+* under `deps/`, the lock files the build wrote, for the [[Deps recheck workflow]];
 * with the variable `SECURITY_AGE_RECIPIENT` set, the encrypted `security.json.age` of the [security targets](Security-findings#the-security-targets);
 * of a run of `master`, the [history scan](Security-findings#the-history-scan) of `secrets-audit` it carries on, `secrets-history.json.age` and `secrets-history.json`.
 

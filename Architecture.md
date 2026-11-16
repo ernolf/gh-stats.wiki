@@ -50,10 +50,14 @@ gh-stats-catalogue.yml ── new daily build of master ──► gh-stats-unlis
 
 gh-stats-measure.yml ── new results ──► gh-stats-security.yml ◄── cron on a host, daily
                                           overdue apps ──► release security
+                                                    ▲
+gh-stats-deps-recheck.yml ── new results ───────────┘
+  ◄── cron on a host, daily
+  deps-audit again ──► branch data (encrypted)
 ```
 
 * Every `gh-stats-*` workflow but `gh-stats-request.yml` starts on `workflow_dispatch` or `repository_dispatch` only; that one starts on the issues the buttons of the site open.
-* A `schedule` trigger never started a single run in this repository, so a cron on a host dispatches the sampler, and the sampler dispatches the rest; `gh-stats-security.yml` has a daily cron of its own.
+* A `schedule` trigger never started a single run in this repository, so a cron on a host dispatches the sampler, and the sampler dispatches the rest; `gh-stats-security.yml` and `gh-stats-deps-recheck.yml` have a daily cron of their own.
 * Of the events a workflow causes with its `GITHUB_TOKEN`, only these dispatches start another workflow.
 * The other workflows of the repository are the checks and the upkeep ncmake installs; they touch no data and are described in the [ncmake wiki](https://github.com/ernolf/ncmake/wiki/Workflows).
 
@@ -64,7 +68,8 @@ gh-stats-measure.yml ── new results ──► gh-stats-security.yml ◄─�
 | `gh-stats-unlisted.yml` | `gh-stats-catalogue.yml` on a new daily build of master, **Run workflow** | release `catalogue`, the repositories of the owners the catalogue, the shipped apps and the code search of GitHub name and of the members of the organisations `UNLISTED_ORGS` names | `unlisted.json` and `unlisted-orgs.json.gz.enc` in release `catalogue` | `contents: write`, the secret `UNLISTED_TOKEN` |
 | `gh-stats-request.yml` | an issue opened from a button of the site, the label `approved` | release `catalogue`, branch `data`, release `sampler-db` | `requests/` and `apps/` on branch `data`, `measure` events, release `sampler-db`, the request issue | `contents: read`; its `permission` job has `issues: write`, its `request` and `remove` jobs `contents: write`, `issues: write` and `actions: write` |
 | `gh-stats-measure.yml` | `measure` events, **Run workflow** | release `catalogue` | `apps/` on branch `data`, the issue of the versions without a result | `contents: read`; only its `collect` job has `contents: write`, `issues: write` and `actions: write` |
-| `gh-stats-security.yml` | `gh-stats-measure.yml` after new results, a daily cron, **Run workflow** | branch `data`, the variable `SECURITY_STAGES` | `security-overdue.json` in release `security` | `contents: read`; its `overdue` job has `contents: write` and, in the environment `security`, the secret `SECURITY_AGE_IDENTITY` |
+| `gh-stats-deps-recheck.yml` | a daily cron, **Run workflow** | branch `data` | `deps-recheck.json.age` in `apps/` on branch `data` | `contents: read`; only its `collect` job has `contents: write` and `actions: write` |
+| `gh-stats-security.yml` | `gh-stats-measure.yml` and `gh-stats-deps-recheck.yml` after new results, a daily cron, **Run workflow** | branch `data`, the variable `SECURITY_STAGES` | `security-overdue.json` in release `security` | `contents: read`; its `overdue` job has `contents: write` and, in the environment `security`, the secret `SECURITY_AGE_IDENTITY` |
 | `gh-stats-site.yml` | `gh-stats-sampler.yml`, after every database upload | releases `catalogue`, `sampler-db` and `security`, branch `data` | GitHub Pages, the issue of the results left out | `contents: read`; only its `deploy` job has `pages: write` and `id-token: write`, its `report` job `issues: write`, and its `verify` job `pages: read` and `deployments: read` |
 
 ### The workflow pages
@@ -79,6 +84,7 @@ Each workflow has a page of its own with what it does, when it runs, its inputs,
 | `gh-stats-request.yml` | [[Request workflow]] |
 | `gh-stats-measure.yml` | [[Measure workflow]] |
 | `gh-stats-security.yml` | [[Security workflow]] |
+| `gh-stats-deps-recheck.yml` | [[Deps recheck workflow]] |
 | `gh-stats-site.yml` | [[Site workflow]] |
 
 ### Repository variables
@@ -130,7 +136,7 @@ The workflows read their settings from the Actions variables of the repository. 
 | `MEASURE_LINES` | `gh-stats-catalogue.yml`, `gh-stats-measure.yml` | `1` | the release lines before the newest whose newest version is measured as well; `gh-stats-catalogue.yml` fails on another value, `gh-stats-measure.yml` keeps every line |
 | `MEASURE_PRUNE_LINES` | `gh-stats-catalogue.yml`, `gh-stats-measure.yml` | a lowered `MEASURE_LINES` only stops new measurements of the lines beyond it | `true` removes their results |
 | `STALE_FINDINGS` | `gh-stats-catalogue.yml` | no run is measured again for a finding | for example `bundle-report:split-not-effective`; every run that still carries a named finding is measured again, and the workflow fails on an entry of another form |
-| `SECURITY_AGE_RECIPIENT` | `gh-stats-measure.yml` | the [security targets](Security-findings#the-security-targets) do not run, and `gh-stats-security.yml` is not dispatched | the age recipient they encrypt their findings to |
+| `SECURITY_AGE_RECIPIENT` | `gh-stats-measure.yml`, `gh-stats-deps-recheck.yml` | the [security targets](Security-findings#the-security-targets) do not run, and `gh-stats-security.yml` is not dispatched | the age recipient they encrypt their findings to |
 
 * An entry of another form in `SAMPLER_TARGETS` or in one of the `UNLISTED_` variables is left out and reported, and the other entries are used.
 * Such a run fails once it has kept its result, the database or `unlisted.json`.

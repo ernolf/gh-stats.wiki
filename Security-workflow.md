@@ -7,7 +7,7 @@
 
 * It decides which apps have an overdue security finding with `gh-stats-security --overdue` (see [The stages of a finding](Security-findings#the-stages-of-a-finding)).
 * It uploads the list as `security-overdue.json` to the release `security`, which its first run creates.
-* It checks out only `summary.json`, `security.json.age` and `secrets-history.json.age` of the branch `data`.
+* It checks out only `summary.json`, `security.json.age`, `secrets-history.json.age` and `deps-recheck.json.age` of the branch `data`.
 * It decrypts them and the variable `SECURITY_STAGES` with the secret `SECURITY_AGE_IDENTITY`, and writes nothing it decrypts to the log or to a file beyond that list.
 * Without the secret it fails.
 * The concurrency group `security` keeps two runs apart.
@@ -17,6 +17,7 @@ That workflow is the only place besides the machine of the site maintainer that 
 ## When it runs
 
 * The measure workflow dispatches it after every push of new results, so a release that fixes a finding counts at once.
+* The [[Deps recheck workflow]] dispatches it after every push of its results.
 * A deadline passes without a measurement, so a cron on a host dispatches it once a day as well (see [Setting it up](#setting-it-up)).
 * On demand through **Run workflow**.
 * It has no inputs.

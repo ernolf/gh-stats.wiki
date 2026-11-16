@@ -58,6 +58,7 @@
 - [[Request workflow]]
 - [[Measure workflow]]
 - [[Security workflow]]
+- [[Deps recheck workflow]]
 - [[Site workflow]]
 
 **Help**

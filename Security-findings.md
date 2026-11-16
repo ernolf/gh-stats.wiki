@@ -28,6 +28,13 @@ A run of `master` scans the whole history of the app with `secrets-audit` only o
 * When the rules changed, through another version of gitleaks or of the analyser or a changed `.gitleaks.toml` or `.gitleaksignore`, it scans the whole history again and keeps that scan instead.
 * A run of `master` without a kept scan clones the whole history; one with a kept scan clones without the contents of older files, and git fetches what the scan of the new commits needs.
 * `gh-stats-security` adds the findings of the kept scan to those of the run.
+
+### The recheck of the advisories
+
+The [[Deps recheck workflow]] runs `deps-audit` with the advisories of the day again on the newest measured release of every app, without a build.
+
+* It keeps the result as `deps-recheck.json.age` in the run directory, encrypted like `security.json.age` and padded the same way.
+* `gh-stats-security` takes its `deps-audit` in place of the one of the run, unless the recheck left no result.
 * The runner cannot read the kept scan, so a finding in it stays even after its commit has left the repository, until the next scan of the whole history replaces it.
 
 ### The key
@@ -41,7 +48,7 @@ gh variable set SECURITY_AGE_RECIPIENT -R <owner>/gh-stats --body <the public ke
 
 ## Reading the findings: `gh-stats-security`
 
-`gh-stats-security` fetches the data branch into a shallow clone in `~/.cache/gh-stats/data`, opens the `security.json.age` of the newest run of every version with the identity, together with the `secrets-history.json.age` a run of `master` carries, and prints what it decrypted. Nothing of it is written to a file but by `--export` (see [[Private site copy]]). It needs `age`, `jq` and `git`.
+`gh-stats-security` fetches the data branch into a shallow clone in `~/.cache/gh-stats/data`, opens the `security.json.age` of the newest run of every version with the identity, together with the `secrets-history.json.age` a run of `master` carries and the `deps-recheck.json.age` of a [recheck](#the-recheck-of-the-advisories), and prints what it decrypted. Nothing of it is written to a file but by `--export` (see [[Private site copy]]). It needs `age`, `jq` and `git`.
 
 ```
 gh-stats-security                        every app version with a result, warnings per target
