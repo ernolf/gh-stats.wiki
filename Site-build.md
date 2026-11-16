@@ -85,7 +85,7 @@ It changes none of these:
 | the repositories and tags of the releases that are no release asset, and the repositories the apps are developed in | `SOURCES_CACHE`, likewise beside it | when there is a `sources.json` of [`gh-nc-sources`](Release-sources) |
 | the apps with an overdue security finding | `SECURITY_OVERDUE_CACHE`, likewise beside it | when there is a `security-overdue.json` of [`gh-stats-security`](Security-findings#the-public-part---overdue) |
 | the run directories below `<dir>`, the directory `apps/` of a checkout of the branch `data` | `-r` | with `-r`; without it the four measurement tables stay empty |
-| the head of each tool section on the site, `site/tool-heads.json` beside it in the checkout | | always; a tool the findings name without an entry there stops the build |
+| the head of each tool section on the site, `site/tool-heads.json` beside it in the checkout | | always; a tool the findings name without an entry there, or with an entry without a title, stops the build |
 
 ### Results jq cannot read
 
