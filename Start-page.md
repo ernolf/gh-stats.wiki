@@ -151,7 +151,7 @@ The choice beside **Nextcloud**, in the tabs **Apps** and **ExApps** only, keeps
 
 ## Release lines
 
-A project has one **release line** per major.minor version. The row shows the newest line, and **older lines** folds out the others below it. Each line shows its newest release: the highest version that is not a pre-release.
+A project has one **release line** per major.minor version. The row shows the newest line, and **older lines** folds out the others below it. Each line shows its newest release: the highest version that is not a pre-release. A project without such a release has a single line, its newest pre-release.
 
 * A repository may tag more than its app, a desktop client, a server or a branch, so the lines of a project with an app come from the releases the catalogue links.
 * For a release the catalogue links, the App Store decides both: the version is the one the App Store lists, and the release is a pre-release unless the App Store lists it as stable.

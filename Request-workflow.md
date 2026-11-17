@@ -19,7 +19,7 @@ The site is static, so a button can only prefill a new issue. The workflow reads
 
 * The title must match a strict pattern.
 * An issue whose title does not, such as a work issue that starts with one of these words, is left as it is: no label, no comment, no close.
-* The version must be one the catalogue ships as a stable release, as `gh-nc-appslist` lists it, which also names the repository that is measured.
+* The version must be one the catalogue ships as a stable release, or the newest pre-release of an app without one, `1.0.0-beta.1`, as `gh-nc-appslist` lists it, which also names the repository that is measured.
 * An app the catalogue does not hold must be one the `unlisted.json` of the catalogue lists without a release tarball and not as an ExApp, with the version of one of the tags it keeps, read from the first digit on; gh-stats then builds the app from that tag.
 * A shipped app must be one the `shipped.json` of the catalogue lists for that server release, which names its repository and directory.
 * A server release is also a pre-release, `36.0.0rc1`, matched without regard to case.
@@ -42,7 +42,7 @@ The branch `data` holds both lists under `requests/`, one `[<host>/]<owner>/<rep
 
 What always keeps its result:
 
-* the newest stable version of a repository;
+* the newest stable version of a repository, or the newest pre-release of one without a stable version;
 * the newest tag of an unlisted app;
 * a shipped app as the newest release of its server major, the newest pre-release of a major without a release, or master ships it, unless the release enables it always.
 

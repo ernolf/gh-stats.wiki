@@ -50,7 +50,7 @@ Three columns beside Abandoned, from the public result of `php-audit`, which hol
 * A line without any measured release stays empty.
 * The server, in the tab **Other**, is measured in `nextcloud/server` at the newest release of each major and at master. A line shows the run of its newest release, and the row **master** below the newest line that of master.
 * An unmeasured catalogue row names the reason in the cell instead, with the sentence as its tooltip:
-  * **no stable release** when the App Store lists only nightlies or pre-releases, since only stable releases are measured;
+  * **nightly only** when the App Store lists only nightlies, since no nightly is measured;
   * else the reason its downloads are empty, the host for one on another host than GitHub.
 * That of an app outside the App Store says **not measured yet** while the build ncmake makes of it has no result, or **no versioned tag** when no tag of its repository names a version, which leaves the app unmeasured.
 
