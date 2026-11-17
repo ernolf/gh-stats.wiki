@@ -11,6 +11,7 @@ The terminal shows the findings app by app. To read them as a table that sorts a
 * It adds what `gh-stats-security --export` decrypted to its database, with the findings of each run in `security/<run dir>/findings.json` beside the output of its security targets.
   * A secret in the history that counts in another release carries that release as `counted_in`; the one it counts in carries the releases it was found in as `found_in`.
 * It keeps what `gh-stats-security --export` made of each run in `<site-dir>/export`, in plain text like the build, and decrypts only a run that is new or whose files have changed.
+* It adds the time it added the security results to `config.json`; the page shows it beside the time the public site was built.
 * It switches `<site-dir>/current` to the new build. The build before it stays as the fallback.
 * A run that the database of the site does not hold is left out.
 * It builds nothing when the current build was made from the same site run, the same head of the data branch and the same versions of both tools, and nothing while a run before it still builds; both end quietly.

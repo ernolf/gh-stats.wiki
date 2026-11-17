@@ -3,6 +3,8 @@
 > [!TIP]
 > **TL;DR:** one row per project, split into five tabs. Each row shows the newest release line, **older lines** folds out the others. Filter, **Released since** and **Nextcloud**, with or without **and newer**, narrow the rows; the settings survive a reload through `localStorage`.
 
+A line above the charts says when the build on the page was made, in the time zone of the browser, and how long ago that was.
+
 ## Projects
 
 One row per **project**: the repositories that publish one app or one piece of software.
