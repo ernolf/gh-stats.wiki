@@ -39,7 +39,7 @@ The batch summary goes to two files in the log directory:
 gh-nc-appslist [-f] [-s <year>] [-L <n>] [-o <file>|-]
 ```
 
-`gh-nc-appslist` writes one line per repository: the repository an app is developed in, as `host/<path>` for one on another host, and the newest stable version the App Store ships for it.
+`gh-nc-appslist` writes one line per repository: the repository an app is developed in, as `host/<path>` for one on another host, and the newest stable version the App Store ships for it, or the newest pre-release of an app without one.
 
 ```
 # App Store, ebtb source, releases since 2025, 2026-10-03: 564 repositories
@@ -61,9 +61,10 @@ The list is meant to be trimmed by hand before `gh-nc-appsdiag -l` works through
 
 * `gh-nc-appstore-targets` decides, with the same rules as for the sampler: releases downloaded from GitHub, Forgejo or Gitea, the newest one from the cutoff year or later.
 * Nightlies and versions with a suffix such as `-beta.1` or `-rc.1` do not count as stable.
-* Of each app only the newest stable release counts: an app that moved to another repository keeps its old releases in the catalogue, and the repository it left drops out of the list.
+* An app without a stable release counts with its newest pre-release, the newest version anyone can install; a nightly never counts.
+* Of each app only the newest of them counts: an app that moved to another repository keeps its old releases in the catalogue, and the repository it left drops out of the list.
 * Where several apps come from one repository, the newest version among them stands for it.
-* A repository without a single stable release is left out.
+* A repository without a single release that counts is left out.
 
 ### Older release lines: `-L`
 

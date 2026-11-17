@@ -33,7 +33,7 @@ The tabs, the filters and the column headings stay at the top of the window whil
 
 ### Catalogue apps without a project row
 
-An app of the catalogue that no project row shows, because its releases are downloaded from elsewhere, were not sampled yet, or it has none, gets a row of what the App Store lists: its newest release, the newest stable one where it has one, with empty download columns. Their tooltip gives the reason, by the download of that release:
+An app of the catalogue that no project row shows, because its releases are downloaded from elsewhere, were not sampled yet, or it has none, gets a row of what the App Store lists: its newest release, the newest stable one where it has one, else the newest that is no nightly, with empty download columns. Their tooltip gives the reason, by the download of that release:
 
 * the App Store lists no release or names no download;
 * the download is on another host than GitHub;

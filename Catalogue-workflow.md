@@ -14,14 +14,14 @@
 ### The extract
 
 * `catalogue/releases.jsonl` holds one sorted line per release with app id, version, nightly flag, release date and download URL, sorted, so that two extracts compare line by line.
-* A stable version that was not in the previous extract is new and goes out as a `repository_dispatch` event of the type `measure`, at most 256 versions per event.
+* A stable version, or the newest pre-release of an app without one, that was not in the previous extract is new and goes out as a `repository_dispatch` event of the type `measure`, at most 256 versions per event.
 * Nightlies are not sent, since they are replaced under the same version.
 * A release [`gh-nc-platforms`](Platform-lists) added to the catalogue carries `"platform": true` and is never new: it is an older version that shares its ranges with a higher one. It is measured as [what is sent again](#what-is-sent-again) or on request.
 * The first extract sends nothing; existing versions are measured by starting `gh-stats-measure.yml` by hand.
 
 ### What is sent again
 
-* Every run also sends the newest stable version of each app, and that of each of the `MEASURE_LINES` release lines before its newest, when the branch `data` has no complete run for it, whatever its status.
+* Every run also sends the newest stable version of each app, or the newest pre-release of an app without one, and that of each of the `MEASURE_LINES` release lines before its newest, when the branch `data` has no complete run for it, whatever its status.
 * A run is complete while it holds every result its `summary.json` lists and none of the findings `STALE_FINDINGS` names.
 * A version with an incomplete run is sent as well, also one that is not the newest of its line.
 * So a run that lost a report, or that still shows a finding an analyser no longer reports, is measured again and replaced on the site.

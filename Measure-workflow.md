@@ -44,7 +44,7 @@ A failed target or an app that does not build is a result and stays as it is.
 
 | `scope` | Measures |
 |---|---|
-| `appstore` | the newest stable version of every App Store app |
+| `appstore` | the newest stable version of every App Store app, or the newest pre-release of one without |
 | `shipped` | the apps the server ships, as `gh-stats-catalogue.yml` sends them but whether or not they have a complete run |
 | `unlisted` | the apps outside the App Store, as `gh-stats-catalogue.yml` sends them but whether or not they have a complete run |
 | `all` | the three |
