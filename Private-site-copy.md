@@ -10,6 +10,7 @@ The terminal shows the findings app by app. To read them as a table that sorts a
 * It downloads the site that the newest successful run of `gh-stats-site.yml` uploaded for Pages.
 * It adds what `gh-stats-security --export` decrypted to its database, with the findings of each run in `security/<run dir>/findings.json` beside the output of its security targets.
   * A secret in the history that counts in another release carries that release as `counted_in`; the one it counts in carries the releases it was found in as `found_in`.
+* It keeps what `gh-stats-security --export` made of each run in `<site-dir>/export`, in plain text like the build, and decrypts only a run that is new or whose files have changed.
 * It switches `<site-dir>/current` to the new build. The build before it stays as the fallback.
 * A run that the database of the site does not hold is left out.
 * It builds nothing when the current build was made from the same site run, the same head of the data branch and the same versions of both tools, and nothing while a run before it still builds; both end quietly.
@@ -28,7 +29,7 @@ gh-stats-security-site [-i <identity>] [-d <dir>] [-g <group>] <site-dir>
 | `GH_STATS_SECURITY_ATTEMPTS` | the same for the calls of `gh-stats-security` |
 | `GH_STATS_DATA_BRANCH` | the data branch whose head it compares, as `gh-stats-security` reads it; `data` by default |
 
-`gh` must be logged in to download the artifact. `gh-stats-security --export <out-dir>` alone writes the same results as SQL, and the output of every security target as a file, into a new directory.
+`gh` must be logged in to download the artifact. `gh-stats-security --export <out-dir>` alone writes the same results as SQL, and the output of every security target as a file, into a new directory. With `-c <cache>` it keeps what it made of each run there for the next export, as `gh-stats-security-site` does.
 
 A drop-in `/etc/cron.d/gh-stats-security-site` refreshes the copy every ten minutes:
 
