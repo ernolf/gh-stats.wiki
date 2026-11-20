@@ -45,6 +45,14 @@ A shipped tree with `appinfo/signature.json` is checked with ncmake's `make inte
 
 The classes are those of ncmake: `EXTRA_FILE`, `FILE_MISSING`, `INVALID_HASH`, `CERTIFICATE_CN`, `CERTIFICATE_MISMATCH`, `CERTIFICATE_UNTRUSTED` and `INVALID_SIGNATURE`.
 
+## Install of the shipped tarball
+
+`install-test` installs the staged tree. When the shipped tree differs from it in more than the class `signature`, the tarball itself is installed as well, with ncmake's `make install-test TARBALL=<tarball>`: only the shipped bytes show a file the release lacks or references in vain.
+
+* The result is `install-test-tarball.json`, beside `install-test.json`; the site shows both, and the **Installs** badge needs both without a warning.
+* With no difference but the signature, the install of the stage stands for the tarball, and nothing more runs.
+* A release of the server archive has no tarball of its own and is not installed again.
+
 ## Version
 
 The version the `appinfo/info.xml` of the shipped tree declares goes into `release/diff.json` and `summary.json`. The checks read the `info.xml` of the tag, so only this one tells the two cases apart that `version-drift` reports alike:
