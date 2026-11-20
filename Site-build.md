@@ -37,6 +37,21 @@ To deploy the site in a fork, set **Settings → Pages → Build and deployment 
 
 Every component is a badge in its brand colour, with its logo where it has one; the logos are served with the site, so the page loads no badge from a third-party service.
 
+### Updates of the libraries
+
+Dependabot opens one pull request per library. A workflow of each, `site-deps-<library>.yml`, tests the new version, since the required checks never run a library:
+
+| Library | What the test checks |
+| --- | --- |
+| sql.js | the WASM loads, a table takes and gives back rows, a database opens from its bytes |
+| uPlot | the script and the stylesheet the site ships exist, the script exposes `uPlot` |
+| marked | a fixed piece of Markdown renders to the same HTML |
+| DOMPurify | with the configuration of the site, known XSS probes come back without script, event handler or `javascript:` URL |
+
+* A patch or minor update that passes gets auto-merge, which still waits for the required checks.
+* A major update, a failed test and an update of `jsdom`, which the tests run on, wait for a merge by hand.
+* Patch and minor updates of the actions group merge on their own too (`actions-deps.yml`); the workflow updater then brings them to `.github/workflows/`.
+
 ## Why the database is loaded whole
 
 * Pages compresses every file with gzip when the browser accepts it, binary files included, and then counts a byte range in compressed bytes.
