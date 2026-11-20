@@ -53,6 +53,17 @@ The classes are those of ncmake: `EXTRA_FILE`, `FILE_MISSING`, `INVALID_HASH`, `
 * With no difference but the signature, the install of the stage stands for the tarball, and nothing more runs.
 * A release of the server archive has no tarball of its own and is not installed again.
 
+## Release without a tag
+
+A release the App Store ships from a download no tag of its repository belongs to is listed in `sources.json` with the repository and `tag: null`. Asked for such a version, `gh-nc-appsdiag` measures what ships instead of ending the run.
+
+* The tarball is downloaded over https only and up to `NC_APPSDIAG_TARBALL_MAX_BYTES`, and unpacked beside the checkout.
+* `php-compat` reads the unpacked tree, `install-test` installs the tarball as `install-test-tarball`, and a signed tarball goes through `integrity-check`.
+* Every other target, the security targets included, needs the source: it is marked **not measurable: no tag**, never passed.
+* `summary.json` has `"source": "tarball"`, the download, and no `head`; a run from a tag has `"source": "tag"`.
+* The missing tag is a warning of its own, `no-tag`: nobody can rebuild the release from its source.
+* The site says the release was measured from the shipped tarball, with no tag.
+
 ## Version
 
 The version the `appinfo/info.xml` of the shipped tree declares goes into `release/diff.json` and `summary.json`. The checks read the `info.xml` of the tag, so only this one tells the two cases apart that `version-drift` reports alike:

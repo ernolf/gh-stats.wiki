@@ -86,7 +86,8 @@ A release downloaded from a host of its own, from a package registry or as a fil
 
 * `gh-nc-appslist` lists it under the repository [`gh-nc-sources`](Release-sources) found for it in `SOURCES_CACHE`, by default `sources.json` beside `APPSTORE_CACHE`.
 * The host comes in front unless it is GitHub.
-* It is listed as long as that repository has a tag for it and the newest such release of the app is from the cutoff year or later.
+* It is listed as long as the newest such release of the app is from the cutoff year or later.
+* A release that repository has no tag for is listed too, and measured from its tarball (see [[Release comparison]]).
 * Without the file no such release is listed.
 
 ### Several versions from one tag
