@@ -44,18 +44,20 @@ A failed target or an app that does not build is a result and stays as it is.
 
 | `scope` | Measures |
 |---|---|
-| `appstore` | the newest stable version of every App Store app, or the newest pre-release of one without |
+| `appstore` | the newest stable version of every App Store app, or the newest pre-release of one without, and that of each of its `MEASURE_LINES` older release lines |
 | `shipped` | the apps the server ships, as `gh-stats-catalogue.yml` sends them but whether or not they have a complete run |
 | `unlisted` | the apps outside the App Store, as `gh-stats-catalogue.yml` sends them but whether or not they have a complete run |
 | `all` | the three |
 
 ## Commands
 
-After a change to ncmake, measure every app again:
+After a change to ncmake, measure every app again (full run):
 
 ```sh
-gh workflow run gh-stats-measure.yml -f scope=all
+gh workflow run gh-stats-measure.yml -R <owner>/gh-stats -f scope=all
 ```
+
+`-R <owner>/gh-stats` names the repository; in a clone of it, `gh` takes it from the remote and `-R` can be left out.
 
 ## What it writes
 

@@ -2,6 +2,8 @@
 
 > [!TIP]
 > **TL;DR:** one heading per task, each with its command and the page that explains it. Terms are explained in the [[Glossary]].
+>
+> `-R <owner>/gh-stats` names the repository; in a clone of it, `gh` takes it from the remote and `-R` can be left out.
 
 ## Setting up
 
@@ -241,12 +243,12 @@ gh release download sampler-db -R <owner>/gh-stats -p downloads.sqlite.zst && zs
 GH_STATS_DB=./downloads.sqlite gh-stats
 ```
 
-### Measure every app again
+### Full run: measure every app again
 
-After a change to ncmake. See [[Measure workflow]].
+After a change to ncmake. `scope=all` is `appstore`, `shipped` and `unlisted` together; each can be run alone. See [[Measure workflow]].
 
 ```sh
-gh workflow run gh-stats-measure.yml -f scope=all
+gh workflow run gh-stats-measure.yml -R <owner>/gh-stats -f scope=all
 ```
 
 ### Seed the database
