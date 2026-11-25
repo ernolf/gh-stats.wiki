@@ -17,7 +17,7 @@ The page shows what the App Store shows of the app, read from the catalogue the 
 * the categories by name, the authors with their homepage, the rating overall and of recent ratings with the number of ratings, and when the app was added and last changed,
 * the screenshots,
 * for a shipped app, since which Nextcloud major the server ships it, and every server release whose archive ships it (see below),
-* every release in the catalogue with its date, its channel (nightly, pre-release or stable, with ⚠ as on the start page), its Nextcloud and PHP range, the databases and PHP extensions it requires, its licences, and its [Checks](Checks-and-findings) as on the start page.
+* every release in the catalogue with its date, its channel (nightly, pre-release or stable, with ⚠ as on the start page), its Nextcloud and PHP range, the databases and PHP extensions it requires, its licences, and its [Style and Checks](Checks-and-findings) as on the start page.
 * Beside the checks of a stable release, or of the newest pre-release of an app without one, **check** or **recheck** opens a prefilled issue that asks to measure that version, and **remove check** one that asks to remove its result, except for the newest of them, whose result stays.
 
 ### Server releases of a shipped app
@@ -47,6 +47,6 @@ The prefilled issues are handled by the [[Request workflow]].
 
 ## Downloads
 
-* Below follow the downloads: the release lines of the app's project with the figures, the **Abandoned** packages, the columns of `php-audit` and the **Checks** of the start page, and the charts for these lines.
+* Below follow the downloads: the release lines of the app's project with the figures, the **Abandoned** packages, the columns of `php-audit` and the **Style** and **Checks** of the start page, and the charts for these lines.
 * The charts are the ones of the start page, which get back the rows ticked there when the app page closes.
 * An app whose releases are not downloaded from a release on GitHub, Forgejo or Gitea has no downloads on its page.

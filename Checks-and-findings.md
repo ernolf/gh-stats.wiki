@@ -1,7 +1,7 @@
 # Checks and findings
 
 > [!TIP]
-> **TL;DR:** **Checks** counts the warnings the ncmake analysers found in the release a row shows, a tick means none. **Abandoned** counts abandoned packages; **Endpoints**, **Class loader** and **Unreferenced routes** come from `php-audit`. A click on the count opens the run block: badges, warnings, comparison counts, licences and links to the run.
+> **TL;DR:** **Checks** counts the warnings the ncmake analysers found in the release a row shows, a tick means none. **Style** counts the rules of the style lints it breaks. **Abandoned** counts abandoned packages; **Endpoints**, **Class loader** and **Unreferenced routes** come from `php-audit`. A click on the count opens the run block: badges, warnings, comparison counts, licences and links to the run.
 
 ## Abandoned
 
@@ -25,6 +25,15 @@ Three columns beside Abandoned, from the public result of `php-audit`, which hol
 * They sort like Checks.
 * The run block shows the endpoints themselves in the section of `php-audit`: verb, path, kind, controller and OpenAPI scope. A route outside OCS is `route` there, whether a page, an API or a public page, since that kind tells its access.
 
+## Style
+
+**Style**, beside **Checks**, counts the rules of the style lints the release shown breaks: every rule of `lint-markdown`, every rule of `lint-yaml` but `syntax` and `key-duplicates`, and the Stylelint rules of `lint-web`.
+
+* A rule counts once, however many places in however many files break it; a tick means none.
+* These messages do not count in **Checks**.
+* A click opens the same row as **Checks**, where each lint shows its style messages apart from its warnings.
+* It sorts like Checks.
+
 ## Checks
 
 **Checks**, in the tabs **Apps**, **Shipped Apps**, **Tools** and **Other**, since only those projects are built or measured, gives the number of warnings the [ncmake](https://github.com/ernolf/ncmake) analysers found when [`gh-nc-appsdiag`](App-diagnostics) ran them on the release the row shows, and a tick when it found none.
@@ -34,11 +43,11 @@ Three columns beside Abandoned, from the public result of `php-audit`, which hol
 * A version measured more than once counts with its newest run.
 * A measurement belongs to the project of the repository it measured and to those of the repositories the catalogue links for its app.
 * One cause counts as one warning:
-  * a `lint-*` target with warnings counts one warning, however many messages it has in however many files;
+  * a `lint-*` target with warnings counts one warning, however many messages it has in however many files; the messages of a style lint count under **Style** instead;
   * a warning that another warning of the run names as covered, the same cause found by another target, does not count; the warning that covers it counts.
 * Besides the warnings of the analysers, five things count as a warning, so a release never looks clean only because an analyser did not get to run:
   * a run that did not complete;
-  * a target that failed without leaving a result; its finding names the line it stopped with, and for an analyser it says that this is no finding in the app but a check that did not run, whose cause lies with ncmake or the run;
+  * a target that failed without leaving a result; its finding names the line it stopped with, and for an analyser it says that this is no finding in the app but a check that did not run, whose cause lies with ncmake or the run. A target whose last line starts with `SKIPPED:` found nothing to check and did not fail: it is an `info` finding with the reason;
   * a target whose result jq cannot read, which was not kept; its finding names the jq error;
   * a REUSE lint that found the checkout not compliant, and for an app of the server tree, files of its directory that are not;
   * a server of `install-test` or `runtime-audit` that did not start or stopped before a request; its finding says that this is no finding in the app.
@@ -82,7 +91,7 @@ A line of a shipped app shows the run of the app [as its server release ships it
 * A secret in the history of the repository is found again by every run of the app that reads the history. It counts once per app, in the newest release it was found in, by version, then by the time of the run. That release lists the releases it was found in beneath it; every other release names the release it counts in and leaves it out of both numbers.
 * The other warnings of the security targets follow as a number of their own, `+N`, such as a licence warning of `deps-audit` or a security target that failed without leaving a result.
 * These warnings do not count in **Checks**.
-* A click opens the same row as **Checks**. It lists the security targets first, those with a security finding before the others, and within each target the security findings first, with both counts beside its name. A `lint-*` security target shows one entry with the number of its findings and files, which folds out to one entry per file and from there to its numbered findings, the security findings of a file apart from its others. It names each security target with its exit code and a link to its output.
+* A click opens the same row as **Checks**. It lists the security targets first, those with a security finding before the others, and within each target the security findings first, with both counts beside its name. A `lint-*` security target shows one entry with the number of its findings, files and rules, which folds out to one entry per rule and from there to one per file, for `lint-actions-security` per workflow, with its numbered findings, the security findings of a file apart from its others. It names each security target with its exit code and a link to its output.
 * A release without security results stays empty, and the column sorts as **Checks** does.
 
 ## The run block
@@ -96,11 +105,11 @@ The row holds, in this order:
 
 1. the badges (see below);
 2. a note for the maintainer where `build-audit` found a known defect of the toolchain that leaves the source maps short: the package and the version the lock file holds, what the defect does, how far the map falls short, the version that fixes it with the link to where it is tracked, and what the build with the fixing versions showed. The frameworks and libraries of the badges are then read from the `.license` files, and the sizes stay those of the app's own build;
-3. the warnings in full, grouped by the ncmake analyser that found them, the analysers with warnings first. Every section is titled by what the analyser checks, such as **Routes, commands, jobs and settings**, with the name of the target small beside it, such as `runtime-audit`, and opens with the same head: the commands that produce its findings in a checkout of the release, `make dev-init` first for a target of a developer module, for a `lint-*` target the [ncmake-workflows](https://github.com/ernolf/ncmake-workflows) workflow that runs the same check on every pull request, and a **wiki** link to the page that explains the check. A `lint-*` target shows one entry with the number of its messages and files, which folds out to one entry per file with its numbered messages. A finding of 200 lines or more shows the first entries and folds the rest where the analyser folds them, behind the number of entries, and a finding of `integrity-check` that groups files folds its list of files; a shorter finding shows whole. A finding covered by a finding of another analyser shows only beneath that one, folded as **Also reported by**, and an analyser all of whose findings are covered has no section. Beneath `version-drift` stands the note on the [version](Release-comparison#version) the tarball declares, where it is not the release or the `info.xml` of the tag declares another one.
+3. the warnings in full, grouped by the ncmake analyser that found them, the analysers with warnings first. Every section is titled by what the analyser checks, such as **Routes, commands, jobs and settings**, with the name of the target small beside it, such as `runtime-audit`, and opens with the same head: the commands that produce its findings in a checkout of the release, `make dev-init` first for a target of a developer module, for a `lint-*` target the [ncmake-workflows](https://github.com/ernolf/ncmake-workflows) workflow that runs the same check on every pull request, and a **wiki** link to the page that explains the check. A `lint-*` target shows one entry with the number of its messages, files and rules, which folds out to one entry per rule, the most frequent first, and from there to one entry per file, for `lint-actions-security` per workflow, with its numbered messages. The messages of a style lint follow apart, folded the same way under the level `style`. A finding of 200 lines or more shows the first entries and folds the rest where the analyser folds them, behind the number of entries, and a finding of `integrity-check` that groups files folds its list of files; a shorter finding shows whole. A finding covered by a finding of another analyser shows only beneath that one, folded as **Also reported by**, and an analyser all of whose findings are covered has no section. Beneath `version-drift` stands the note on the [version](Release-comparison#version) the tarball declares, where it is not the release or the `info.xml` of the tag declares another one.
    Beneath the head of `runtime-audit` and `install-test` follow the tables of their runs, one fold per server with Nextcloud and PHP version:
    * `runtime-audit`: every route with verb, path, the controller it calls, the user it ran as, whether it is a public page, the status with credentials and, on a public page, without, whether the server registers it and the log lines of the app, which open in place; a 5xx status in red; the routes skipped for a missing parameter with the parameters; the routes of the inventory the server does not register; the commands, background jobs and settings forms with their result and log lines; the steps enable, upgrade, disable and re-enable, setup checks, capabilities and DAV; the commands, settings and capabilities the app added;
    * `install-test`: every request with its status, `occ app:enable` and `cron.php` with exit code and output, and the log lines with level, app, URL, message and whether they name the app;
-4. the `ok` and `info` findings of each analyser as counts, which fold out on a click; a skipped result is an `info` finding with the reason it was skipped;
+4. the `ok` and `info` findings of each analyser as counts, which fold out on a click; a skipped result, or a target that stopped with `SKIPPED:`, is an `info` finding with the reason it was skipped;
 5. the counts of the [release comparison](Release-comparison) by kind and class, whether the tarball is signed and the [version](Release-comparison#version) its `info.xml` declares;
 6. the licences of the packages that ship, with the number of packages under each, as `deps-audit` counts them;
 7. a link to the run directory, which holds every [result](Run-results) of the run, and one to the `info.xml` the checks read (see below).
