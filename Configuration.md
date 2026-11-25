@@ -82,7 +82,7 @@ To keep the file somewhere else, point `GH_STATS_ENV` at it.
 | `GH_STATS_DB` | `${GH_STATS_DIR}/downloads.sqlite` in the sampler and `gh-stats-prune`, `/var/lib/gh-stats/downloads.sqlite` in `gh-stats` | sampler, `gh-stats`, `gh-stats-prune` | the database |
 | `GH_BIN` | `/usr/bin/gh` | sampler, `gh-nc-appsdiag` | the `gh` binary |
 | `SQLITE_BIN` | `/usr/bin/sqlite3` | sampler, `gh-stats`, `gh-stats-prune`, `gh-nc-appstore-targets`, `gh-nc-appslist` | the `sqlite3` binary |
-| `GH_STATS_RETRY_DELAYS` | `2 5 10` | sampler | pauses in seconds before each repetition of a request that got a server error or no answer; one repetition per pause |
+| `GH_STATS_RETRY_DELAYS` | `2 5 10` | sampler | pauses in seconds before each repetition of a request that got a server error, no answer or a 401 of GitHub; one repetition per pause |
 | `GH_STATS_RETRY_GIVE_UP` | `5` | sampler | after this many requests failed through all their repetitions, the run repeats no further request |
 | `SAMPLER_PROGRESS` | `60` under GitHub Actions, `0` otherwise | sampler | seconds between the progress lines of a run, `0` for none; see [[Sampler workflow]] |
 | `GH_STATS_CACHE_TTL` | `900` | `gh-stats` | lifetime of a cached `--table` or `--plot` result, in seconds |
