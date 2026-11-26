@@ -149,5 +149,6 @@ It changes none of these:
 | `sources` | every App Store release that is no release asset whose tag `gh-nc-sources` found: app id, version, host, repository, which on GitLab can hold groups, and tag; empty without `sources.json` |
 | `developed` | every app a release of which is downloaded from another repository than the one [`gh-nc-sources`](Release-sources#finding-the-development-repository) confirmed it is developed in: app id, host, owner, repository and the tag that confirmed it; empty without `sources.json` |
 | `security_overdue` | the id of every app with an overdue security finding and the day its earliest overdue finding was reported; empty without `security-overdue.json` |
+| `forges` | the [forge](Release-sources#finding-the-forge) of every host, by which the site links the source tree a run measured: `github.com`, the hosts of `forges` in `sources.json`, and as `gitea` the other hosts of `projects` and `unlisted` |
 
 The figures in `summary` refer to the last sampler run of the database, `max(ts)` of `runs`. The [[Data model]] describes the tables the copy keeps from the sampler.

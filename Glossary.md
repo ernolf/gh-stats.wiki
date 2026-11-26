@@ -22,6 +22,7 @@
 | ExApp | an AppAPI app of `appapi_apps.json`; ncmake does not build it, so it is never measured | [[App page]] |
 | extract | `catalogue/releases.jsonl` on the branch `data`, one sorted line per release of the catalogue | [[Catalogue workflow]] |
 | finding | a warning of a security target, named `<target>:<id>`, followed by `:<file>` where it names a file | [[Security findings]] |
+| forge | the software a git host runs, `github`, `gitea` for Forgejo and Gitea, `gitlab` or `bitbucket`, which decides the path of the source tree at a tag | [Release sources](Release-sources#finding-the-forge) |
 | found owner | an owner the code search of GitHub has named, kept in `found` of `unlisted.json` and scanned for unlisted apps | [Unlisted apps list](Unlisted-apps-list#the-code-search) |
 | history scan | the scan of the whole history of an app with `secrets-audit`, made once by a run of `master` | [Security findings](Security-findings#the-history-scan) |
 | interval | every `<when>` but `now`, `days` and `repo-stats`; it reports the downloads within it, not the totals | [[Querying]] |

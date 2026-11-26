@@ -1,7 +1,7 @@
 # Release sources
 
 > [!TIP]
-> **TL;DR:** `gh-nc-sources` finds the repository and the tag of every App Store release that is no release asset and writes them to `sources.json` beside `APPSTORE_CACHE`. `gh-nc-appslist` and `gh-nc-appsdiag` read it from there. It also finds the repository an app is developed in when a release of it is downloaded from another one, which the list, the sampler and the site read from the same file.
+> **TL;DR:** `gh-nc-sources` finds the repository and the tag of every App Store release that is no release asset and writes them to `sources.json` beside `APPSTORE_CACHE`. `gh-nc-appslist` and `gh-nc-appsdiag` read it from there. It also finds the repository an app is developed in when a release of it is downloaded from another one, which the list, the sampler and the site read from the same file, and the forge of every host besides GitHub, by which the site links the source tree a run measured.
 
 ## Running it
 
@@ -21,12 +21,14 @@ gh-nc-sources [-f <file>]
   "developed": [{"id": "mail", "host": "github.com", "repo": "nextcloud/mail",
                  "tag": "v5.13.2", "checked": "2026-11-01T00:20:00Z",
                  "download": "https://github.com/nextcloud-releases/mail/...",
-                 "candidates": ["github.com/nextcloud/mail"]}]
+                 "candidates": ["github.com/nextcloud/mail"]}],
+  "forges": {"git.example.org": "gitlab", "codeberg.org": "gitea"}
 }
 ```
 
 * `apps` holds the releases that are no release asset.
 * `developed` holds the [development repositories](#finding-the-development-repository).
+* `forges` holds the [forge of each host](#finding-the-forge).
 
 ## Which releases count
 
@@ -86,6 +88,24 @@ What reads it:
 * [`gh-nc-appslist`](Batch-runs#release-repositories) lists the app under it, and `gh-nc-appsdiag` then finds the tag of a version in the download from the release repository.
 * [`gh-nc-appstore-targets`](Monitoring-the-App-Store) makes each confirmed repository a target of the sampler.
 * [`gh-stats-site-db`](Site-build) puts it into the project of its app, so the [start page](Start-page#projects) links it and counts its stars.
+
+## Finding the forge
+
+The path of the source tree at a tag differs between forges: `/tree/<tag>` on GitHub, `/src/tag/<tag>` on Forgejo and Gitea, `/-/tree/<tag>` on GitLab, `/src/<tag>` on Bitbucket.
+
+* **Before:** the title of a run linked the release of its tag, the one path the site could build for every host.
+* **Now:** the site links the tree at the tag, by the forge of the host.
+
+How it is found, for every host besides GitHub that an entry under `apps` or `developed` names:
+
+| Forge | The host answers |
+|---|---|
+| `gitea` | `/api/v1/version` with a version: Forgejo and Gitea |
+| `gitlab` | `/api/v4/projects/<repo>` with the project of the entry |
+| `bitbucket` | for `bitbucket.org`, `api.bitbucket.org/2.0/repositories/<repo>` with the repository |
+
+* A host that answers as none of them keeps its forge of the previous file, and is left out without one.
+* [`gh-stats-site-db`](Site-build) adds `github.com` and, as `gitea`, the other hosts of the projects and of the unlisted apps, which are found only on Forgejo and Gitea.
 
 ## Taking over the previous file
 
