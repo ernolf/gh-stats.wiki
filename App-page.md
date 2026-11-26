@@ -36,10 +36,11 @@ One table holds every release of the app, a row each: the release in the catalog
 * The rows are grouped by release line, the newest release of a line on its row and the older ones folded below; **older releases** opens them.
 * Beside the checks of a stable release, or of the newest pre-release of an app without one, **check** or **recheck** opens a prefilled issue that asks to measure that version, and **remove check** one that asks to remove its result, except for the newest of them, whose result stays.
 
-The ticks in front of a line and of a release put them into the [charts](Site-charts) below the table.
+The tick in front of a release puts it into the [charts](Site-charts) below the table, each release a series of its own. The downloads of a line are not added up: each update of the same users would count again.
 
-* All lines are ticked when the page opens.
-* A ticked release is a series of its own beside the lines.
+* The newest release of each line is ticked when the page opens.
+* The tick in front of a line ticks the releases of the line with the most downloads, at most 10, as the chart draws no more, and clears its other releases. Once those are ticked, it clears them all.
+* With other releases of a line ticked, its tick shows as partly ticked.
 * The page has no **Clear**, so the part with the charts always stays; the start page gets back the rows ticked there when the app page closes.
 * An app whose releases are not downloaded from a release on GitHub, Forgejo or Gitea has neither downloads nor ticks nor charts on its page.
 

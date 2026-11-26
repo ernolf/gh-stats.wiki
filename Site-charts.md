@@ -6,9 +6,9 @@
 ## Picking the rows
 
 * Ticking rows in the table puts them into the charts above it, in the order they were ticked; **Clear** unticks them all.
-* On the [app page](App-page#releases), lines and releases are ticked in the table of its releases, and a ticked release is a series of its own whatever **Each ticked row counts** says; the page has no **Clear**.
-* **Each ticked row counts** picks what a row stands for: its release line, the release it shows, or its whole project.
-* **Split by** divides each row into its releases or its asset types.
+* A ticked row counts the release it shows, never its whole line or project: the downloads of several releases add up every update of the same users.
+* On the [app page](App-page#releases), releases are ticked in the table of its releases, each a series of its own; the tick of a line ticks the releases of the line with the most downloads. The page has no **Clear**.
+* **Split by** divides each row into its asset types.
 
 ## Shares
 
