@@ -59,9 +59,9 @@ Beside **Overview**, every measured version has a tab of its own:
 * the releases of the app, the newest first, then the server releases that ship it as **Nextcloud *x.y.z***, then a run of no release under the directory it is kept in;
 * a run that names no app belongs to the app of its repository.
 
-A version shows its runs, the newest first. Above its tabs each run has its title, which names it, links the run directory and the `info.xml` the checks read, and gives the date and time the run started, followed by the badges, the release comparison and the licences of the shipped packages, see [the findings of a version](Checks-and-findings#the-findings-of-a-version).
+A version shows its runs, the newest first. Above its tabs each run has its title: its name links the tag the run measured, or, for an app the server ships, its tree at that server release; then the run directory, the `info.xml` the checks read and, after **Checked:**, the date and time the run started. The badges and the release comparison follow, see [the findings of a version](Checks-and-findings#the-findings-of-a-version).
 
-The findings are split into tabs, each with the number of its warnings. Of a version with several runs, each run opens in a tab with its name and start time, which stay at the top of the window while its findings scroll beneath them; **↑ Start** goes back to where the run begins.
+The findings are split into tabs, each with the number of its warnings. The titles and the tabs stay at the top of the window while everything below scrolls beneath them, so another tab is one click away anywhere in a long one. Of a version with several runs, each run opens in a tab with its name and start time, which stick below the tabs while its findings scroll beneath them; **↑ Start** goes back to where the run begins.
 
 | Tab | Holds |
 |---|---|
@@ -69,10 +69,11 @@ The findings are split into tabs, each with the number of its warnings. Of a ver
 | **L10N** | the findings of `l10n-lint` and `l10n-check` |
 | **Style** | the messages of the style lints |
 | **Security** | the findings of `secrets-audit` and, in the [private copy](Private-site-copy), those of the security targets |
+| **Licenses** | the licences of the shipped packages, the findings of `reuse`, the licence findings of `deps-audit` and `license-drift` of `consistency-audit` |
 | **Checks** | everything else, see [the findings of a version](Checks-and-findings#the-findings-of-a-version) |
 
 * A version opens on the first tab with a warning, else on **Checks**.
-* A finding that fits several tabs is in the first of Security, Style, L10N and Endpoints.
+* A finding that fits several tabs is in the first of Security, Style, L10N, Endpoints and Licenses.
 
 ### Endpoint table
 

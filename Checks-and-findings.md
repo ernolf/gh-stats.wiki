@@ -102,11 +102,12 @@ A click on a count opens the [page of the app](App-page#measured-versions) at th
 
 Above the tabs of a version stands, for each of its runs:
 
-1. its title: the name, a link to the run directory, one to the `info.xml` the checks read (see below), and the date and time the run started, in the time zone of the reader, so that after a recheck the title shows whether it is the new run;
+1. its title: the name, linked to the tag the run measured or, for an app the server ships, to its tree at that server release, a link to the run directory, one to the `info.xml` the checks read (see below), and after **Checked:** the date and time the run started, in the time zone of the reader, so that after a recheck the title shows whether it is the new run;
 2. the badges (see below);
 3. a note for the maintainer where `build-audit` found a known defect of the toolchain that leaves the source maps short: the package and the version the lock file holds, what the defect does, how far the map falls short, the version that fixes it with the link to where it is tracked, and what the build with the fixing versions showed. The frameworks and libraries of the badges are then read from the `.license` files, and the sizes stay those of the app's own build;
-4. the counts of the [release comparison](Release-comparison) by kind and class, whether the tarball is signed and the [version](Release-comparison#version) its `info.xml` declares;
-5. the licences of the packages that ship, with the number of packages under each, as `deps-audit` counts them.
+4. the counts of the [release comparison](Release-comparison) by kind and class, whether the tarball is signed and the [version](Release-comparison#version) its `info.xml` declares.
+
+The tab **Licenses** opens with the licences of the packages that ship, with the number of packages under each, as `deps-audit` counts them.
 
 Each run of a version holds in every tab, in this order:
 
