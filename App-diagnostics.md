@@ -50,7 +50,7 @@ gh-nc-appsdiag <url|[host/]owner/repo>[:<dir>] [version]
 
 ### The steps of a run
 
-1. **Clone.** The app is cloned into the checkout directory. An existing checkout is offered for removal and cloned afresh. Code kept in submodules is part of the release like any other file, so an app with a `.gitmodules` gets its submodules initialised at the commits the checked-out tree records, after the clone and again after every tag checkout. Where that fails, the run goes on and `console.log` says `submodules: not initialised`.
+1. **Clone.** The app is cloned into the checkout directory. An existing checkout is offered for removal and cloned afresh. Code kept in submodules is part of the release like any other file, so an app with a `.gitmodules` gets its submodules initialised at the commits the checked-out tree records, after the clone and again after every tag checkout. Where that fails, the run goes on and `console.log` says `submodules: not initialised`. Before a tag is checked out, the submodules of the tree at hand are removed, since one of them can be a tracked directory at that tag.
 2. **Version.** Which tag is checked out:
    * With a version on the command line, its tag is checked out before anything is read, and a missing tag ends the run rather than measuring the default branch.
    * The tag is the one the App Store download URL of that version names (`https://github.com/<owner>/<repo>/releases/download/<tag>/…`), also for an app [`gh-nc-sources`](Release-sources#finding-the-development-repository) confirmed is developed in this repository while the release is downloaded from another one.
