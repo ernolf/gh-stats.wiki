@@ -100,16 +100,17 @@ A click on a count opens the [page of the app](App-page#measured-versions) at th
 
 * A count over the runs of several apps, such as those of a repository with [several apps](App-diagnostics#apps-below-the-repository-root), links the page of each by its name, one beneath the other.
 
-Above the tabs of a version stands, for each of its runs, under the name of the run when the version has several:
+Above the tabs of a version stands, for each of its runs:
 
-1. the badges (see below);
-2. a note for the maintainer where `build-audit` found a known defect of the toolchain that leaves the source maps short: the package and the version the lock file holds, what the defect does, how far the map falls short, the version that fixes it with the link to where it is tracked, and what the build with the fixing versions showed. The frameworks and libraries of the badges are then read from the `.license` files, and the sizes stay those of the app's own build;
-3. the counts of the [release comparison](Release-comparison) by kind and class, whether the tarball is signed and the [version](Release-comparison#version) its `info.xml` declares;
-4. the licences of the packages that ship, with the number of packages under each, as `deps-audit` counts them.
+1. its title: the name, a link to the run directory, one to the `info.xml` the checks read (see below), and the date and time the run started, in the time zone of the reader, so that after a recheck the title shows whether it is the new run;
+2. the badges (see below);
+3. a note for the maintainer where `build-audit` found a known defect of the toolchain that leaves the source maps short: the package and the version the lock file holds, what the defect does, how far the map falls short, the version that fixes it with the link to where it is tracked, and what the build with the fixing versions showed. The frameworks and libraries of the badges are then read from the `.license` files, and the sizes stay those of the app's own build;
+4. the counts of the [release comparison](Release-comparison) by kind and class, whether the tarball is signed and the [version](Release-comparison#version) its `info.xml` declares;
+5. the licences of the packages that ship, with the number of packages under each, as `deps-audit` counts them.
 
 Each run of a version holds in every tab, in this order:
 
-1. its head: the name, a link to the run directory, one to the `info.xml` the checks read (see below), and the date and time the run started, in the time zone of the reader, so that after a recheck the head shows whether it is the new run;
+1. of a version with several runs, its name and the date and time it started, to tell the runs apart;
 2. the warnings of the tab in full, grouped by the ncmake analyser that found them, the analysers with warnings first. Every section is titled by what the analyser checks, such as **Routes, commands, jobs and settings**, with the name of the target small beside it, such as `runtime-audit`, and opens with the same head: the commands that produce its findings in a checkout of the release, `make dev-init` first for a target of a developer module, for a `lint-*` target the [ncmake-workflows](https://github.com/ernolf/ncmake-workflows) workflow that runs the same check on every pull request, and a **wiki** link to the page that explains the check. A `lint-*` target shows one entry with the number of its messages, files and rules, which folds out to one entry per rule, the most frequent first, and from there to one entry per file, for `lint-actions-security` per workflow, with its numbered messages. The messages of a style lint follow apart, folded the same way under the level `style`. A finding of 200 lines or more shows the first entries and folds the rest where the analyser folds them, behind the number of entries, and a finding of `integrity-check` that groups files folds its list of files; a shorter finding shows whole. A finding covered by a finding of another analyser shows only beneath that one, folded as **Also reported by**, and an analyser all of whose findings are covered has no section. Beneath `version-drift` stands the note on the [version](Release-comparison#version) the tarball declares, where it is not the release or the `info.xml` of the tag declares another one.
    In **Checks**, beneath the head of `runtime-audit` and `install-test`, follow the tables of their runs, one fold per server with Nextcloud and PHP version:
    * `runtime-audit`: the commands, background jobs and settings forms with their result and log lines; the steps enable, upgrade, disable and re-enable, setup checks, capabilities and DAV; the commands, settings and capabilities the app added; its routes are in the [endpoint table](App-page#endpoint-table);

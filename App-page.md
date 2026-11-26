@@ -59,9 +59,9 @@ Beside **Overview**, every measured version has a tab of its own:
 * the releases of the app, the newest first, then the server releases that ship it as **Nextcloud *x.y.z***, then a run of no release under the directory it is kept in;
 * a run that names no app belongs to the app of its repository.
 
-A version shows its runs, the newest first. The head of each run names it, links the run directory and the `info.xml` the checks read, and gives the date and time the run started. It stays at the top of the window while the findings scroll beneath it; **↑ Start** goes back to where the run begins.
+A version shows its runs, the newest first. Above its tabs each run has its title, which names it, links the run directory and the `info.xml` the checks read, and gives the date and time the run started, followed by the badges, the release comparison and the licences of the shipped packages, see [the findings of a version](Checks-and-findings#the-findings-of-a-version).
 
-Above them stand the badges, the release comparison and the licences of the shipped packages, see [the findings of a version](Checks-and-findings#the-findings-of-a-version). The findings are split into tabs, each with the number of its warnings:
+The findings are split into tabs, each with the number of its warnings. Of a version with several runs, each run opens in a tab with its name and start time, which stay at the top of the window while its findings scroll beneath them; **↑ Start** goes back to where the run begins.
 
 | Tab | Holds |
 |---|---|
