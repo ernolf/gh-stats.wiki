@@ -61,7 +61,7 @@ Beside **Overview**, every measured version has a tab of its own:
 
 A version shows its runs, the newest first. The head of each run names it, links the run directory and the `info.xml` the checks read, and gives the date and time the run started. It stays at the top of the window while the findings scroll beneath it; **↑ Start** goes back to where the run begins.
 
-The findings are split into tabs, each with the number of its warnings:
+Above them stand the badges, the release comparison and the licences of the shipped packages, see [the findings of a version](Checks-and-findings#the-findings-of-a-version). The findings are split into tabs, each with the number of its warnings:
 
 | Tab | Holds |
 |---|---|
@@ -69,7 +69,7 @@ The findings are split into tabs, each with the number of its warnings:
 | **L10N** | the findings of `l10n-lint` and `l10n-check` |
 | **Style** | the messages of the style lints |
 | **Security** | the findings of `secrets-audit` and, in the [private copy](Private-site-copy), those of the security targets |
-| **Checks** | the badges and everything else, see [the findings of a version](Checks-and-findings#the-findings-of-a-version) |
+| **Checks** | everything else, see [the findings of a version](Checks-and-findings#the-findings-of-a-version) |
 
 * A version opens on the first tab with a warning, else on **Checks**.
 * A finding that fits several tabs is in the first of Security, Style, L10N and Endpoints.
@@ -92,7 +92,7 @@ The tables of `runtime-audit` for commands, jobs, settings forms, steps, capabil
 The server has a page of its own at `#server`, linked from its name in the tab **Other**:
 
 * the screenshots of the README of `nextcloud/server`, fetched when the page opens;
-* the apps it ships, each in the newest release that ships it, with its checks;
+* a link to the tab [**Shipped Apps**](Start-page#shipped-apps) of the start page, which lists the apps it ships with their checks;
 * the downloads of its release lines with their charts.
 
 Its measured versions are its release lines, master first, at `#server/<line>` and `#server/<line>/<tab>`.

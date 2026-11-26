@@ -13,7 +13,7 @@ One row per **project**: the repositories that publish one app or one piece of s
 * The repository an app is developed in belongs to the project of that app when its releases are downloaded from another one, as with `nextcloud-releases/<app>` and `nextcloud/<app>`. [`gh-nc-sources`](Release-sources#finding-the-development-repository) confirms it by a tag both repositories have.
 * Names compare without case, as the hosts do, and an owner is one owner on one host.
 * The row names the apps of the project, each linked to [its page](App-page), and links all of its repositories on their host.
-* A link that leaves the site opens in a new tab, so the view keeps its open rows and its scroll position; a link to an app page stays in the tab, while a count opens the version it counts on the app page in a new one.
+* A link that leaves the site opens in a new tab, so the view keeps its open rows and its scroll position; a link to an app page stays in the tab, and so does a count, which opens the version it counts on the app page.
 * The figures of a release add up the assets of all of them.
 * A repository the sampler holds under two spellings that differ only in case counts once, in the spelling sampled first.
 * A renamed repository counts under its current name, the rows of its old name filling in what the new one lacks.
