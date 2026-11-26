@@ -68,6 +68,7 @@ gh-nc-appsdiag <url|[host/]owner/repo>[:<dir>] [version]
    * `make dev-init` then fetches the developer modules that carry the analysers.
    * The tool compares the stub and the ncmake files in the cache with the tree of ncmake's main branch, after `make dev-init` and again at the end of the run, and records the head of main as the ncmake ref only when all of them match it.
    * Nothing tracked goes missing, except where an own `GNUmakefile` was moved: every target that reads the tracked files then reports it as an uncommitted change.
+   * `make reuse` lints the tree as the app has it. For its run the stub is taken out again, an own `GNUmakefile` is back in place, and make reads the stub from outside the checkout; afterwards the stub is back. Otherwise the stub would count as one more file, with a license of its own, MIT, whose text an app under another license does not ship. A stub the app commits is the app's own and counts.
 5. **Targets.** Each target is offered in turn: `y` runs it, `n` skips it, `q` stops asking. Every target runs on an empty answer except `help`, which only lists targets and has to be said yes to. A failing target is a result, not the end of the run. See [[Diagnostic targets]].
 6. **Release comparison.** On confirmation, the tarball of this version is fetched and compared with what `make dist` stages. See [[Release comparison]].
 7. **Clean-up targets.** `clean` and `dist-clean` are offered last, because both remove what the comparison reads.
