@@ -15,16 +15,33 @@ The first tab, **Overview**, shows what the App Store shows of the app, read fro
 
 * name, summary and description in the first language of the browser the app has, else in English,
 * a link to the app in the App Store, and the website, issue tracker, discussion and documentation links the app gives,
-* the categories by name, the authors with their homepage, the rating overall and of recent ratings with the number of ratings, and when the app was added and last changed,
+* the categories by name, the authors with their homepage, the licence, the rating overall and of recent ratings with the number of ratings, and when the app was added and last changed,
+* where the licence changed between releases, each licence with the releases it covers, for example `agpl until 1.1.0` and `AGPL-3.0-or-later since 1.5.0`,
 * the screenshots,
 * for a shipped app, since which Nextcloud major the server ships it, and every server release whose archive ships it (see below),
-* every release in the catalogue with its date, its channel (nightly, pre-release or stable, with ⚠ as on the start page), its Nextcloud and PHP range, the databases and PHP extensions it requires, its licences, and its [Style and Checks](Checks-and-findings) as on the start page.
-* Beside the checks of a stable release, or of the newest pre-release of an app without one, **check** or **recheck** opens a prefilled issue that asks to measure that version, and **remove check** one that asks to remove its result, except for the newest of them, whose result stays.
+* its [releases](#releases) with their downloads and the charts.
 
 ### Server releases of a shipped app
 
 * Master and every release of each major the file lists, with its date, the version of the app in it, whether that release enables it always, by default or not, a link to its source and the checks of the app as that release ships it.
 * Beside the checks, **check** or **recheck** opens a prefilled issue that asks to measure the app as that release ships it, and **remove check** one that asks to remove its result, except for the newest release of a major, the newest pre-release of a major without a release, and master, whose result stays unless they enable the app always.
+
+### Releases
+
+One table holds every release of the app, a row each: the release in the catalogue and the tag of its repository, joined by the version the tag names, else by the version the catalogue links the tag under.
+
+* The catalogue gives the date, the channel (nightly, pre-release or stable, with ⚠ as on the start page), the Nextcloud and PHP range and the databases and PHP extensions it requires; the repository gives the tag, when it was published and the downloads in total and in the last 1, 7 and 30 days.
+* A cell stays empty where one side has no value: a tag the catalogue does not list has no date, channel or requirements, a release in the catalogue without a tag no downloads.
+* **Abandoned**, the columns of `php-audit` and [Style and Checks](Checks-and-findings) follow as on the start page.
+* The rows are grouped by release line, the newest release of a line on its row and the older ones folded below; **older releases** opens them.
+* Beside the checks of a stable release, or of the newest pre-release of an app without one, **check** or **recheck** opens a prefilled issue that asks to measure that version, and **remove check** one that asks to remove its result, except for the newest of them, whose result stays.
+
+The ticks in front of a line and of a release put them into the [charts](Site-charts) below the table.
+
+* All lines are ticked when the page opens.
+* A ticked release is a series of its own beside the lines.
+* The page has no **Clear**, so the part with the charts always stays; the start page gets back the rows ticked there when the app page closes.
+* An app whose releases are not downloaded from a release on GitHub, Forgejo or Gitea has neither downloads nor ticks nor charts on its page.
 
 ## Apps outside the App Store
 
@@ -45,12 +62,6 @@ The prefilled issues are handled by the [[Request workflow]].
 * The description is Markdown with HTML allowed. It is rendered with [marked](https://github.com/markedjs/marked) and sanitised with [DOMPurify](https://github.com/cure53/DOMPurify), which keeps text, structure, links and images and drops every style, class, id and element that loads anything by itself.
 * Images in the description and the screenshots load with the page, lazily as they come into view and without a referrer, from the hosts the authors name, which thereby see the address of the visitor. A screenshot links to its image.
 * The catalogue lists the screenshots through the image proxy of the App Store; the page loads them from the URL the author gave, which the proxy URL holds, so the browser never contacts the App Store.
-
-## Downloads
-
-* Below follow the downloads: the release lines of the app's project with the figures, the **Abandoned** packages, the columns of `php-audit` and the **Style** and **Checks** of the start page, and the charts for these lines.
-* The charts are the ones of the start page, which get back the rows ticked there when the app page closes.
-* An app whose releases are not downloaded from a release on GitHub, Forgejo or Gitea has no downloads on its page.
 
 ## Measured versions
 
