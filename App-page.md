@@ -69,7 +69,8 @@ The prefilled issues are handled by the [[Request workflow]].
 Beside **Overview**, every measured version has a tab of its own:
 
 * the releases of the app, the newest first, then the server releases that ship it as **Nextcloud *x.y.z***, then a run of no release under the directory it is kept in;
-* a run that names no app belongs to the app of its repository.
+* a run that names no app belongs to the app of its repository;
+* a run that ended because the repository has no tag for the version it was asked for has no tab when the App Store does not list that version either: it measured a version that does not exist. A release the App Store lists without a tag keeps its tab.
 
 A version shows its runs, the newest first. Above its tabs each run has its title: its name links the source tree at the tag the run measured, in the subdirectory of the app when the run names one, or, for an app the server ships, its tree at that server release; a host whose [forge](Release-sources#finding-the-forge) is unknown gets no link; then the run directory, the `info.xml` the checks read and, after **Checked:**, the date and time the run started. The badges and the release comparison follow, see [the findings of a version](Checks-and-findings#the-findings-of-a-version).
 
