@@ -23,7 +23,7 @@ Three columns beside Abandoned, from the public result of `php-audit`, which hol
 * The row of a line sums Endpoints and Unreferenced routes over the apps of its release; Class loader is ✓ only where every app has it.
 * All three stay empty for a run whose `php-audit` result has no count, Unreferenced routes also where routes that are no constants kept `php-audit` from looking (`routes-unreadable`).
 * They sort like Checks.
-* The run block shows the endpoints themselves in the section of `php-audit`: verb, path, kind, controller and OpenAPI scope. A route outside OCS is `route` there, whether a page, an API or a public page, since that kind tells its access.
+* The run block shows the endpoints themselves in the section of `php-audit`: verb, path, kind, controller, OpenAPI scope and **Declared in**, the file and line that declare it, linked to that line at the tag of the run where the repository is on GitHub. A run from before that column has it empty until the app is measured again. A route outside OCS is `route` there, whether a page, an API or a public page, since that kind tells its access.
 
 ## Style
 

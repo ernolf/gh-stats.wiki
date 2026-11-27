@@ -70,7 +70,7 @@ Dependabot opens one pull request per library. A workflow of each, `site-deps-<l
 * The tables of the [run block](Checks-and-findings) show every route, command, job and step of these two runs, which the findings only count.
 * A measurement with either result has them in `tables/<run dir>.json`, which the page fetches with its findings when `run_tables` names the measurement.
 * The setup checks and background jobs of the whole server, most of a `runtime-audit` result, are left out.
-* The section of `php-audit` gets a table of the endpoints the source declares, from `endpointList` of its public result: verb, path, kind, controller and OpenAPI scope, without access (see [[Security findings]]).
+* The section of `php-audit` gets a table of the endpoints the source declares, from `endpointList` of its public result: verb, path, kind, controller, OpenAPI scope and the place that declares it, without access (see [[Security findings]]).
 
 ### The samples beside it
 
