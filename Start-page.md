@@ -13,7 +13,7 @@ One row per **project**: the repositories that publish one app or one piece of s
 * The repository an app is developed in belongs to the project of that app when its releases are downloaded from another one, as with `nextcloud-releases/<app>` and `nextcloud/<app>`. [`gh-nc-sources`](Release-sources#finding-the-development-repository) confirms it by a tag both repositories have.
 * Names compare without case, as the hosts do, and an owner is one owner on one host.
 * The row names the apps of the project, each linked to [its page](App-page), and links all of its repositories on their host.
-* A link that leaves the site opens in a new tab, so the view keeps its open rows and its scroll position; a link to an app page stays in the tab.
+* A link that leaves the site opens in a new tab, so the view keeps its open rows and its scroll position; a link to an app page stays in the tab, while a count opens the version it counts on the app page in a new one.
 * The figures of a release add up the assets of all of them.
 * A repository the sampler holds under two spellings that differ only in case counts once, in the spelling sampled first.
 * A renamed repository counts under its current name, the rows of its old name filling in what the new one lacks.
@@ -191,20 +191,20 @@ The start page keeps its settings across a reload: the tab, the filter and Inver
 
 | Button | Effect |
 |---|---|
-| **Reset**, in the top right corner of the window, on the page of an app as well | sets every control back to its default and removes the key; it also closes the older lines, the check reports with what was unfolded in them, the comparisons and the help of Released since, and then loads the start page anew, from the page of an app as well, its scripts and styles included, so a newer build of the site shows without a reload by hand |
-| **Collapse**, beside it | closes every open older line, every open check report, or both, as the choice after it says, and leaves the controls as they are |
+| **Reset**, in the top right corner of the window, on the page of an app as well | sets every control back to its default and removes the key; it also closes the older lines, the comparisons and the help of Released since, and then loads the start page anew, from the page of an app as well, its scripts and styles included, so a newer build of the site shows without a reload by hand |
+| **Collapse**, beside it | closes every open older line and leaves the controls as they are |
 
 Both reach the rows the filter hides as well.
 
 ### After a rebuild
 
-A rebuild of the site removes the files of the build before it. A page loaded before the rebuild notices when it next needs one of them, for a check report, a chart or a comparison, then reloads by itself and opens again what was open, on the start page and on the page of an app:
+A rebuild of the site removes the files of the build before it. A page loaded before the rebuild notices when it next needs one of them, for the findings of a version, a chart or a comparison, then reloads by itself and opens again what was open, on the start page and on the page of an app:
 
-* the older lines, the check reports, and the comparisons with the release they compared to;
+* the older lines and the comparisons with the release they compared to;
 * the ticked rows;
 * the part that was asked for, at the same place in the window.
 
-What was unfolded inside a check report closes, and a part the rebuilt site no longer has stays closed.
+What was unfolded inside the findings of a version closes, and a part the rebuilt site no longer has stays closed.
 
 * The tab keeps what was open in its `sessionStorage`, under the key `gh-stats.reopen`, for the one load that follows. A browser that blocks the site data reloads with all closed.
 * Where a file is missing again within a minute of such a reload, the page offers **Reload** instead of reloading once more, so it never reloads in a loop.

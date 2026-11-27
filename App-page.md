@@ -1,16 +1,17 @@
 # App page
 
 > [!TIP]
-> **TL;DR:** every app has a page at `#app/<app id>` with what the App Store shows of it, its releases with their checks, and its downloads. Shipped and unlisted apps have pages too.
+> **TL;DR:** every app has a page at `#app/<app id>`: an overview with what the App Store shows of it, its releases with their checks and its downloads, and a tab per measured version with its findings. Shipped and unlisted apps have pages too, and the server has one at `#server`.
 
 Every app of the App Store catalogue has a page of its own at `#app/<app id>`, for example [`#app/files_sharing_raw`](https://ernolf.github.io/gh-stats/#app/files_sharing_raw).
 
 * It opens without loading the database again.
 * **All apps** or the back button of the browser returns to the start page with the same rows ticked and at the same scroll position.
+* `#app/<app id>/<version>` opens the tab of a [measured version](#measured-versions), `#app/<app id>/<version>/<tab>` one of its tabs, for example `#app/files_sharing_raw/1.0.0/endpoints`.
 
-## What the page shows
+## Overview
 
-The page shows what the App Store shows of the app, read from the catalogue the site was built with:
+The first tab, **Overview**, shows what the App Store shows of the app, read from the catalogue the site was built with:
 
 * name, summary and description in the first language of the browser the app has, else in English,
 * a link to the app in the App Store, and the website, issue tracker, discussion and documentation links the app gives,
@@ -50,3 +51,48 @@ The prefilled issues are handled by the [[Request workflow]].
 * Below follow the downloads: the release lines of the app's project with the figures, the **Abandoned** packages, the columns of `php-audit` and the **Style** and **Checks** of the start page, and the charts for these lines.
 * The charts are the ones of the start page, which get back the rows ticked there when the app page closes.
 * An app whose releases are not downloaded from a release on GitHub, Forgejo or Gitea has no downloads on its page.
+
+## Measured versions
+
+Beside **Overview**, every measured version has a tab of its own:
+
+* the releases of the app, the newest first, then the server releases that ship it as **Nextcloud *x.y.z***, then a run of no release under the directory it is kept in;
+* a run that names no app belongs to the app of its repository.
+
+A version shows its runs, the newest first. The head of each run names it, links the run directory and the `info.xml` the checks read, and gives the date and time the run started. It stays at the top of the window while the findings scroll beneath it; **↑ Start** goes back to where the run begins.
+
+The findings are split into tabs, each with the number of its warnings:
+
+| Tab | Holds |
+|---|---|
+| **Endpoints** | the [endpoint table](#endpoint-table) and the findings of `php-audit` and `runtime-audit` on routes |
+| **L10N** | the findings of `l10n-lint` and `l10n-check` |
+| **Style** | the messages of the style lints |
+| **Security** | the findings of `secrets-audit` and, in the [private copy](Private-site-copy), those of the security targets |
+| **Checks** | the badges and everything else, see [the findings of a version](Checks-and-findings#the-findings-of-a-version) |
+
+* A version opens on the first tab with a warning, else on **Checks**.
+* A finding that fits several tabs is in the first of Security, Style, L10N and Endpoints.
+
+### Endpoint table
+
+One row per endpoint, in two halves:
+
+* **Source**, as `php-audit` reads it: verb, path, kind, controller, OpenAPI scope and **Declared in**, the file and line that declare it, linked where the repository is on GitHub.
+* One group per server `runtime-audit` ran on: **Registered**, the status **Signed in** and **Anonymous**, a 5xx status in red, and the log lines of the app, which open in place.
+* A route `runtime-audit` did not call says `not called: no value for <parameter>`.
+* An endpoint `runtime-audit` knows and `php-audit` does not list has a row without the source half.
+
+A headline above it counts the endpoints by kind and, per server, the routes called, not called, not registered and answered with a server error; route, OCS route and OpenAPI scope are explained below it.
+
+The tables of `runtime-audit` for commands, jobs, settings forms, steps, capabilities and DAV stay in **Checks**.
+
+## Server page
+
+The server has a page of its own at `#server`, linked from its name in the tab **Other**:
+
+* the screenshots of the README of `nextcloud/server`, fetched when the page opens;
+* the apps it ships, each in the newest release that ships it, with its checks;
+* the downloads of its release lines with their charts.
+
+Its measured versions are its release lines, master first, at `#server/<line>` and `#server/<line>/<tab>`.
