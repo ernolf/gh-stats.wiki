@@ -1,7 +1,7 @@
 # App page
 
 > [!TIP]
-> **TL;DR:** every app has a page at `#app/<app id>` with what the App Store shows of it, its releases with their checks, and its downloads. Images load only after **Load images**; shipped and unlisted apps have pages too.
+> **TL;DR:** every app has a page at `#app/<app id>` with what the App Store shows of it, its releases with their checks, and its downloads. Shipped and unlisted apps have pages too.
 
 Every app of the App Store catalogue has a page of its own at `#app/<app id>`, for example [`#app/files_sharing_raw`](https://ernolf.github.io/gh-stats/#app/files_sharing_raw).
 
@@ -42,7 +42,7 @@ The prefilled issues are handled by the [[Request workflow]].
 ## Description and images
 
 * The description is Markdown with HTML allowed. It is rendered with [marked](https://github.com/markedjs/marked) and sanitised with [DOMPurify](https://github.com/cure53/DOMPurify), which keeps text, structure, links and images and drops every style, class, id and element that loads anything by itself.
-* Images in the description and the screenshots stay placeholders until **Load images** is clicked, which loads all images of the page at once, without a referrer: loading an image tells its host the address of the visitor.
+* Images in the description and the screenshots load with the page, lazily as they come into view and without a referrer, from the hosts the authors name, which thereby see the address of the visitor. A screenshot links to its image.
 * The catalogue lists the screenshots through the image proxy of the App Store; the page loads them from the URL the author gave, which the proxy URL holds, so the browser never contacts the App Store.
 
 ## Downloads
