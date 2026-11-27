@@ -112,7 +112,7 @@ The row holds, in this order:
 4. the `ok` and `info` findings of each analyser as counts, which fold out on a click; a skipped result, or a target that stopped with `SKIPPED:`, is an `info` finding with the reason it was skipped;
 5. the counts of the [release comparison](Release-comparison) by kind and class, whether the tarball is signed and the [version](Release-comparison#version) its `info.xml` declares;
 6. the licences of the packages that ship, with the number of packages under each, as `deps-audit` counts them;
-7. a link to the run directory, which holds every [result](Run-results) of the run, and one to the `info.xml` the checks read (see below).
+7. a link to the run directory, which holds every [result](Run-results) of the run, one to the `info.xml` the checks read (see below), and the date and time the run started, in the time zone of the reader, so that after a recheck the head shows whether it is the new run.
 
 ### Badges
 
