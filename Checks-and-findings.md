@@ -136,6 +136,7 @@ The badges are a positive list for what the run found to hold: a badge appears o
 | **Runs clean** | `runtime-audit` found no failure in what the app registers and no error in the log that reaches the app, on every server it started |
 | **Class map** | `php-audit` read the app and found nothing to change in its class loading: `composer/autoload.php` loads the classes from an optimized class map |
 | **Versions agree** | `info.xml`, `composer.json`, `package.json` and `package-lock.json` name the same version, and `lint-version` has no warning either |
+| **App icon** | the icon keeps its look in the app list of Nextcloud 34 and later, which inlines it and removes its fill declarations first; a release whose range reaches none of those majors has no badge. An icon that draws differently there is a finding of `consistency-audit`, `app-icon-inline` |
 | **Lean bundle** | the bundle holds no module twice and no stale file |
 | **Signed** | the signature of the release holds, see [signature](Release-comparison#signature) |
 | **Transifex** | the app has `.tx/config` for the Nextcloud translation sync: **translated** when `l10n/` holds translations, **ready** when none has arrived yet and `l10n-lint` found no source string the translation team rejects |
