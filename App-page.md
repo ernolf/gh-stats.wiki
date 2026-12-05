@@ -94,10 +94,11 @@ One row per endpoint, in two halves:
 
 * **Source**, as `php-audit` reads it: verb, path, kind, controller, OpenAPI scope and **Declared in**, the file and line that declare it, linked where the repository is on GitHub.
 * One group per server `runtime-audit` ran on: **Registered**, the status **Signed in** and **Anonymous**, a 5xx status in red, and the log lines of the app, which open in place.
+* **Reached**, in that group, says whether the request reached its route, by the route `occ router:match` finds for it: `yes`, the route that comes first for the path instead, or `no route`, where the server answers 404 or 405 itself. The status of such a request is not that of the route, and `route-unreached` names it among the findings. A run from before `runtime-audit` asked `occ router:match`, or a server before Nextcloud 31, has no such column.
 * A route `runtime-audit` did not call says `not called: no value for <parameter>`.
 * An endpoint `runtime-audit` knows and `php-audit` does not list has a row without the source half.
 
-A headline above it counts the endpoints by kind and, per server, the routes called, not called, not registered and answered with a server error; route, OCS route and OpenAPI scope are explained below it.
+A headline above it counts the endpoints by kind and, per server, the routes called, not called, not registered, not reached and answered with a server error; route, OCS route and OpenAPI scope are explained below it.
 
 The tables of `runtime-audit` for commands, jobs, settings forms, steps, capabilities and DAV stay in **Checks**.
 
