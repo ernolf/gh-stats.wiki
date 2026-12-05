@@ -58,6 +58,7 @@ Where the release is no release asset and [`gh-nc-sources`](Release-sources) fou
 
 * The apps of the repositories `UNLISTED_TOOLS` names are in **Tools**.
 * A repository the sampler samples has the row of its project with the downloads of its releases, any other the row of its newest tag as above.
+* A tool without a tag shows its default branch on the row, and **older lines** folds out its branches `stable<major>` of the majors the server still ships, newest first, each with the version and the Nextcloud versions its head declares and its checks.
 * An ExApp among them is marked **ExApp** and not measured, and the category filter is hidden there.
 
 ## Shipped Apps

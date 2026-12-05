@@ -46,7 +46,7 @@ Of each repository the tree of the default branch is fetched without its blobs, 
 
 `repos` holds every repository read, with or without an app, under `[<host>/]<owner>/<repo>` in lower case, with the times it was created and last pushed.
 
-* A repository whose pushed time is unchanged is taken over from the previous file unread, unless it has an app and its entry no tags, or an app without the ExApp flag, as one written before these were kept.
+* A repository whose pushed time is unchanged is taken over from the previous file unread, unless it has an app and its entry no tags, or an app without the ExApp flag, as one written before these were kept, or it is a tool with an app and no tag, whose branches move on without a push to its default branch.
 * A run reads at most `UNLISTED_MAX_READS` repositories: those `UNLISTED_INCLUDE` and `UNLISTED_TOOLS` name first, so a run that stops at the limit never leaves a tool to the next, then the most recently pushed, and leaves the rest to the next run.
 * One that could not be read keeps its previous entry and is due again in the next run.
 * The repositories of an owner whose listing failed are taken over, those of an owner that no longer exists are dropped.
@@ -76,6 +76,7 @@ Without it, an app of an owner nothing names stays unknown until that owner is e
 * `apps` lists the apps of `repos` whose id is neither in the catalogue nor in a server release of `shipped.json`, nor named by `UNLISTED_EXCLUDE`, sorted by id.
 * A repository that holds an app of the catalogue or of the server lists none of its apps, since its other apps are its test and helper apps.
 * Each app comes with `exapp` and with `tool`, which is true for the apps of the repositories `UNLISTED_TOOLS` names.
+* An app of such a repository without a tag comes with `branches`: for each branch `stable<major>` of a major a release of `shipped.json` still ships besides master, newest first, the branch, its head commit, and the version and the Nextcloud range its `info.xml` declares there, where the branch holds the app at the same path.
 * Of several repositories with the same id, the one created first counts.
 
 ## Include, exclude, tools

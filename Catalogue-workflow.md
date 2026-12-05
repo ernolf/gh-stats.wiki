@@ -56,6 +56,7 @@ The same holds for the apps the server ships, each as a server release ships it:
 
 * An app of the `unlisted.json` of the release `catalogue` whose repository publishes no release tarball and that is no ExApp, which gh-stats does not build, is sent by its repository, with its directory for an app below the root, and the version of its newest tag, when no complete run of that version names it; gh-nc-appsdiag builds it from that tag.
 * A repository without any tag is sent without a version and built from its default branch, which is measured again once the version its `info.xml` declares changes.
+* A tool without any tag is sent once more for each branch `stable<major>` of a major the server still ships and built from the head of that branch, which is measured again once its head changes.
 * An older tag is measured on request only.
 * The lines of the shipped and the unlisted apps come from `gh-stats-measure-lines`, which `gh-stats-measure.yml` reads them from as well.
 

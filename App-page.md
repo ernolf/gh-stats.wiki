@@ -54,6 +54,7 @@ An app outside both has a page with its id, its kind where it is a template or d
 * Below follow the newest tags, as `gh-nc-unlisted` keeps them, each with the version it names and its checks.
 * Beside the checks of a tag with a stable version, **check** or **recheck** opens a prefilled issue that asks ncmake to build and check the app from that tag, and **remove check** one that asks to remove its result, except for the newest tag, whose result stays.
 * A repository without tags has one line, its default branch, which only the regular runs measure.
+* A tool without tags has a line as well for each branch `stable<major>` of a major the server still ships, with the version its head declares.
 * ncmake does not build an ExApp, so the page says it is not measured, and its tags have no checks and no requests.
 
 The prefilled issues are handled by the [[Request workflow]].

@@ -200,6 +200,14 @@ See [App diagnostics](App-diagnostics#apps-the-server-ships).
 gh-nc-appsdiag -s <server-version|master> <url|owner/repo>[:<dir>]
 ```
 
+### Diagnose a tool at the head of a branch
+
+See [App diagnostics](App-diagnostics#apps-without-releases).
+
+```
+gh-nc-appsdiag -b <branch> <url|[host/]owner/repo>[:<dir>]
+```
+
 ### Diagnose a whole list unattended
 
 See [[Batch runs]].

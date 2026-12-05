@@ -129,3 +129,17 @@ gh-nc-appsdiag -s <server-version|master> nextcloud/server
 * **Checkout.** The tag of the server release, or for master the commit the `$OC_Build` of the daily archive names, which `gh-nc-shipped -b` reads. The apps of master are measured at the same commit.
 * **Targets.** No app is measured and nothing is unpacked. The run takes `NC_APPSDIAG_SERVER_TARGETS` in place of the target list and `NC_APPSDIAG_SERVER_SECURITY_TARGETS` in place of the security targets (see [[App diagnostics variables]]).
 * **Apps of the server tree.** Their runs leave out `reuse`, and the site takes their REUSE result from this run (see [[Checks and findings]]).
+
+## Apps without releases
+
+```
+gh-nc-appsdiag -b <branch> <url|[host/]owner/repo>[:<dir>]
+```
+
+A tool without releases, such as one with a branch `stable<major>` per server major, is measured with `-b` at the head of that branch.
+
+* The branch is cloned with its history, as the default branch is.
+* No tag is offered, and a version on the command line ends the run; `-b` and `-s` exclude each other.
+* The run directory is `branch-<branch>`, since the head moves on under the version its `info.xml` declares.
+
+With `-a`, `-b` applies to every app of the batch.

@@ -39,6 +39,7 @@
 | repository in nested groups | a directory for each group |
 | app below the repository root | its app id between repository and version: `<logs>/[<host>/]<owner>/<repo>/<app-id>/<version>/<timestamp>/` |
 | run with `-s` | the server release in place of the version, as `server-35.0.2` or `server-master`, because a shipped app keeps its version over several server releases |
+| run with `-b` | the branch in place of the version, as `branch-stable35`, because its head moves on under the version it declares |
 
 * The version is that of the run, as asked for or picked, so two releases of an app never share a directory, also where their `info.xml` declares the same version.
 * A version measured twice gets two timestamps side by side, so an older release can be measured later without touching what a newer one wrote.
@@ -61,6 +62,7 @@
 * the version `info.xml` declares in `version` and the one asked for in `requested_version`;
 * in `restrictable` whether the server can restrict the app to groups: `false` when the `<types>` of its `info.xml` hold `filesystem`, `prelogin`, `authentication`, `logging` or `prevent_group_restriction`, null without `info.xml`;
 * the server release of a run with `-s` in `server` (`v35.0.2` or `master`, null otherwise) and the `$OC_Build` of its archive in `server_build` (null without one);
+* the branch of a run with `-b` in `branch` (null otherwise);
 * the commit and tag measured;
 * the ncmake ref (null where the files that ran differ from main), the head of main, the paths that differ and the stub URL;
 * the host: name, CPU model, CPU count, memory;

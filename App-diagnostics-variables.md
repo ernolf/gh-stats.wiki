@@ -39,6 +39,7 @@
 |---|---|---|
 | `NC_APPSDIAG_AUTO` | `0` | `1` answers every question with its default |
 | `NC_APPSDIAG_SERVER` | none | the server release, as `-s` |
+| `NC_APPSDIAG_BRANCH` | none | the branch, as `-b` |
 | `SHIPPED_BIN` | `gh-nc-shipped` beside `gh-nc-appsdiag` | unpacks an app from a server release archive |
 | `SERVER_REPO` | `nextcloud/server` | the server repository; for `master`, an app of its tree is checked out at the commit the daily archive names; its `resources/codesigning/root.crt` is the root of the [signature check](Release-comparison#signature) |
 | `SERVER_BUILD_CANDIDATES` | `50` | for `master`, how many commits of an app with a repository of its own, newest first, are held against the archive |
