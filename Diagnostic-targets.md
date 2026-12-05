@@ -26,7 +26,7 @@
 | `bundle-report` | what a browser downloads when a page of the app opens |
 | `build-verify` | whether the build output in the checkout comes from the source beside it; it builds the app twice in a scratch tree and compares |
 | `php-compat` | whether the dependencies and the shipped PHP files work on the PHP floor of the app and on the newest PHP its highest declared server runs on, each checked in its own container |
-| `install-test` | whether the staged app enables on a real Nextcloud server, the lowest and the highest major it declares, and whether the server then answers its pages without a server error and logs no error that names the app |
+| `install-test` | whether the staged app enables on a real Nextcloud server, the lowest and the highest major it declares, and whether the server then answers its pages without a server error and logs no error that names the app; then the app's PHPUnit suite runs on the same servers |
 | `runtime-audit` | whether what the app registers works on the same servers: every route, command, background job, setup check, settings page, the capabilities and WebDAV, with the log of the server read for each step |
 | `dist` | stages the file set that would ship under `build/stage/<app_id>/` and packs it into a tarball |
 
@@ -42,6 +42,7 @@ In any ncmake checkout, `make help` lists the targets and `make help-<target>` d
 
 * **`build-verify --fresh`.** When `build` ran before `build-verify` in the same run and exited 0, `build-verify` also gets `--fresh`: from the files alone it cannot tell an ignored output that `make build` just wrote from a stale one.
 * **`build-audit PROVE=1`.** Where a known defect of the toolchain leaves the source maps of the build short, it also builds a copy of the checkout with the versions that fix the defect and says whether that build succeeds and fixes the maps. The copy builds only where a defect applies, and the sizes of the run stay those of the app's own build.
+* **`install-test PHPUNIT=1`.** The checkout carries the tests, the PHPUnit configuration and the dev dependencies the staged tree leaves out, so the app's PHPUnit suite runs on each server after the install. An app without a PHPUnit configuration has no suite, which is an `info` finding and no failure. The shipped tarball carries no tests, so `install-test-tarball` runs without.
 * **`l10n-lint` only with `.tx/config`.** Only an app set up for the Transifex sync goes through the review of the translation team. Without `.tx/config` the target is skipped with that reason, which `summary.json` keeps as `json_skipped`, and the image of the translation bot does not run.
 * **`deps-audit NO_ADVISORIES=1`.** The results of a run are public, and a published vulnerability of a package that ships would be named there before the app has a release with the fix. The abandoned packages and the licences stay, and every result carries the note that the advisories were not checked.
 
