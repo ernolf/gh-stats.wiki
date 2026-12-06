@@ -8,7 +8,7 @@
 An advisory is often published long after the release it concerns, so the result of a measurement goes stale while the release stays the same. The workflow checks every measured release again, in three jobs:
 
 1. `plan` lists with `gh-stats-deps-recheck --list` the newest run of every app that has a `security.json.age`, a release of the app before every server release, and splits them into at most 16 lists.
-2. `recheck` runs one matrix job per list, at most 8 at a time, with a read-only token.
+2. `recheck` runs one matrix job per list, at most 8 at a time, or as many as the variable `DEPS_RECHECK_MAX_PARALLEL` says, see [Architecture](Architecture#repository-variables), with a read-only token.
    * It checks out of the branch `data` only `summary.json`, `deps-audit.json` and `deps/` of the runs.
    * `gh-stats-deps-recheck` checks the release out at the commit of its `summary.json`, puts back the lock files the run kept under `deps/` and runs `make deps-audit` with the advisories; the bundle comes from the `deps-audit.json` of the run.
    * The result goes encrypted to `SECURITY_AGE_RECIPIENT` into an artifact.

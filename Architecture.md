@@ -118,6 +118,7 @@ The workflows read their settings from the Actions variables of the repository. 
 | measure older release lines as well | `MEASURE_LINES` | a number from `0` to `4` |
 | remove the results of the release lines beyond `MEASURE_LINES` | `MEASURE_PRUNE_LINES` | `true` |
 | run more or fewer measurements at once | `MEASURE_MAX_PARALLEL` | a number, for example `16` |
+| run more or fewer jobs of the deps recheck at once | `DEPS_RECHECK_MAX_PARALLEL` | a number up to `16` |
 | measure again what carries a finding an analyser no longer reports | `STALE_FINDINGS` | `<tool>:<finding id>` |
 | run the security targets | `SECURITY_AGE_RECIPIENT` | an age recipient |
 
@@ -137,6 +138,7 @@ The workflows read their settings from the Actions variables of the repository. 
 | `MEASURE_LINES` | `gh-stats-catalogue.yml`, `gh-stats-measure.yml` | `1` | the release lines before the newest whose newest version is measured as well; `gh-stats-catalogue.yml` fails on another value, `gh-stats-measure.yml` keeps every line |
 | `MEASURE_PRUNE_LINES` | `gh-stats-catalogue.yml`, `gh-stats-measure.yml` | a lowered `MEASURE_LINES` only stops new measurements of the lines beyond it | `true` removes their results |
 | `MEASURE_MAX_PARALLEL` | `gh-stats-measure.yml` | `8` | the matrix jobs of a measurement that run at once; GitHub Free runs 20 jobs of the account at once, so a higher value leaves less room for the sampler and the other workflows |
+| `DEPS_RECHECK_MAX_PARALLEL` | `gh-stats-deps-recheck.yml` | `8` | the matrix jobs of the deps recheck that run at once, at most the 16 lists it splits the releases into; a higher value leaves less room for the sampler, a measurement and the other workflows |
 | `STALE_FINDINGS` | `gh-stats-catalogue.yml` | no run is measured again for a finding | for example `bundle-report:split-not-effective`; every run that still carries a named finding is measured again, and the workflow fails on an entry of another form |
 | `SECURITY_AGE_RECIPIENT` | `gh-stats-measure.yml`, `gh-stats-deps-recheck.yml` | the [security targets](Security-findings#the-security-targets) do not run, and `gh-stats-security.yml` is not dispatched | the age recipient they encrypt their findings to |
 
