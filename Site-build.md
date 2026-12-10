@@ -62,22 +62,28 @@ Dependabot opens one pull request per library. A workflow of each, `site-deps-<l
 ### The findings beside it
 
 * The findings of the measurements are most of what the analysers write, while only an opened measurement needs them.
-* They are therefore not in the database: each measurement has them in a JSON file of its own beside it, `findings/<run dir>.json`, which the page fetches when the row of the measurement opens.
+* They are therefore not in the database: each measurement has them in a JSON file of its own beside it, `findings/<run dir>.json.gz`, which the page fetches when the row of the measurement opens.
 * The counts of the overview are columns of `measurements`.
 
 ### The runs of runtime-audit and install-test beside it
 
 * The [endpoint table](App-page#endpoint-table) and the tables of the [findings of a version](Checks-and-findings#the-findings-of-a-version) show every route, command, job and step of these two runs, which the findings only count.
-* A measurement with either result has them in `tables/<run dir>.json`, which the page fetches with its findings when `run_tables` names the measurement.
+* A measurement with either result has them in `tables/<run dir>.json.gz`, which the page fetches with its findings when `run_tables` names the measurement.
 * The setup checks and background jobs of the whole server, most of a `runtime-audit` result, are left out.
 * The section of `php-audit` gets a table of the endpoints the source declares, from `endpointList` of its public result: verb, path, kind, controller, OpenAPI scope and the place that declares it, without access (see [[Security findings]]).
 
 ### The samples beside it
 
 * The download samples are the other large part of the sampler database, while only the charts and **Compare with** read them.
-* They are therefore not in the database either: each project has them in a JSON file of its own beside it, `samples/<project>.json`, which the page fetches the first time a chart or a comparison needs the project.
+* They are therefore not in the database either: each project has them in a JSON file of its own beside it, `samples/<project>.json.gz`, which the page fetches the first time a chart or a comparison needs the project.
 * The page writes them into the table `samples`, which the database brings empty, so the charts and the comparison query it as before.
 * The figures of the start page are columns of `summary`.
+
+### The files beside it are compressed
+
+* As JSON, the findings and the runs took the site past 1.25 GB, and Pages left such a build unserved while its deployment reported success.
+* `gh-stats-site-db` therefore writes the findings, the runs and the samples gzip-compressed, at about a tenth of the size.
+* Pages serves a `.gz` file as `application/gzip` without a `Content-Encoding`, and the page inflates it with `DecompressionStream`.
 
 ## `gh-stats-site-db`
 
@@ -85,7 +91,7 @@ Dependabot opens one pull request per library. A workflow of each, `site-deps-<l
 gh-stats-site-db -o <file> [-r <dir> [-u <file>]]
 ```
 
-Writes the database the site serves to `<file>`, the findings of each measurement to `findings/<run dir>.json`, the runs of its `runtime-audit` and `install-test` and the endpoints of `php-audit` to `tables/<run dir>.json` and the samples of each project to `samples/<project>.json` beside it, none of which may exist yet.
+Writes the database the site serves to `<file>`, the findings of each measurement to `findings/<run dir>.json.gz`, the runs of its `runtime-audit` and `install-test` and the endpoints of `php-audit` to `tables/<run dir>.json.gz` and the samples of each project to `samples/<project>.json.gz` beside it, none of which may exist yet.
 
 ### What it reads
 
@@ -134,10 +140,10 @@ It changes none of these:
 | `measurements.endpoints`, `measurements.loader`, `measurements.unreferenced` | the endpoints `php-audit` counted, `optimized` or the ids of its class loading warnings, and the routes it found unreferenced; empty without the count, `unreferenced` also with `routes-unreadable` |
 | `measurements.sec`, `measurements.sec_other` | the security findings of the security targets and their other warnings, set only in the [private copy of the site](Private-site-copy), empty for a run without security results |
 | `targets` | the make targets of each run with exit code, why a result was skipped, whether the target left a JSON result, whether it is an analyser with a JSON result, the line a failed one stopped with, and the jq error of one whose result jq could not read |
-| `findings/<run dir>.json` | not a table but a file beside the database for each run: the findings of the ncmake analysers with tool, level, id, text, the file and line they name, the findings of other targets they cover and the number of files a grouped finding names, where the analyser folds the entries of a finding where each fold starts and how many entries it holds, and one finding of its own for an incomplete run, a failed target, a skipped result, a JSON result the branch `data` no longer holds and the REUSE lint |
+| `findings/<run dir>.json.gz` | not a table but a file beside the database for each run: the findings of the ncmake analysers with tool, level, id, text, the file and line they name, the findings of other targets they cover and the number of files a grouped finding names, where the analyser folds the entries of a finding where each fold starts and how many entries it holds, and one finding of its own for an incomplete run, a failed target, a skipped result, a JSON result the branch `data` no longer holds and the REUSE lint |
 | `run_tables` | the measurements with a file in `tables/`, by tool |
-| `tables/<run dir>.json` | not a table but a file beside the database for each run with a result of `runtime-audit` or `install-test` or the endpoints of `php-audit`, as an object by tool: per server the routes with controller, user, whether public, the status with credentials and, on a public page, without, whether registered and the log lines of the app, the routes skipped for a missing parameter, the commands, jobs, settings forms and steps with result and log lines of the app, and what the app added; of `install-test` the requests with status, enable and `cron.php` with exit code and output, the log lines and the PHPUnit suite with state, configuration, exit code and counts; of `php-audit` the endpoints with verb, path, kind, controller and OpenAPI scope |
-| `samples/<project>.json` | not a table but a file beside the database for each project, named by the lowercase `owner/repo` of one of its repositories, with the host in front off GitHub: the samples of the assets the summary counts, one entry per asset as `[host, owner, repo, tag, asset, [[ts, downloads], ...]]`; a project without samples has an empty array |
+| `tables/<run dir>.json.gz` | not a table but a file beside the database for each run with a result of `runtime-audit` or `install-test` or the endpoints of `php-audit`, as an object by tool: per server the routes with controller, user, whether public, the status with credentials and, on a public page, without, whether registered and the log lines of the app, the routes skipped for a missing parameter, the commands, jobs, settings forms and steps with result and log lines of the app, and what the app added; of `install-test` the requests with status, enable and `cron.php` with exit code and output, the log lines and the PHPUnit suite with state, configuration, exit code and counts; of `php-audit` the endpoints with verb, path, kind, controller and OpenAPI scope |
+| `samples/<project>.json.gz` | not a table but a file beside the database for each project, named by the lowercase `owner/repo` of one of its repositories, with the host in front off GitHub: the samples of the assets the summary counts, one entry per asset as `[host, owner, repo, tag, asset, [[ts, downloads], ...]]`; a project without samples has an empty array |
 | `fields` | the fields of the analyser results the findings of a version read, as JSON, by run, analyser and field name: `toolchain`, `frameworks`, `libraries` and `defects` of `build-audit`, `range` and `next` of `php-compat`, `state`, `certificate` and `files` of `integrity-check`, `strings` of `l10n-lint`, `endpoints` of `php-audit`, and `licence-summary/licences` of `deps-audit` and `route-unreferenced/places`, `ocp-missing/uses`, `ocp-since-above-min/uses` and `ocp-removed-soon/uses` of `php-audit`, the field of one finding named by its id; and `transifex` of `summary`, from `summary.json` |
 | `app_details` | what the [app page](App-page) shows of every app in the catalogue, and in `exapp` whether it is an AppAPI app: categories, authors with name and homepage but without mail address, the links, the ratings with their counts, when it was added and last changed, and the screenshots with the URL the author gave instead of the proxy URL |
 | `app_texts` | name, summary and description of every app per language |
