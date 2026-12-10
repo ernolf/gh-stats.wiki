@@ -26,6 +26,12 @@
 
 The details are in [[Site build]].
 
+### Site size
+
+* The `build` job sums the sizes of the files of the site.
+* The `report` job keeps the issue **The site nears the size Pages serves** with that sum: `warn` from `WARN_SITE_SIZE`, `alarm` from `ALARM_SITE_SIZE`, closed by the first build below `WARN_SITE_SIZE`, see [[Warnings and alarms]].
+* It runs as well when the report of the results left out fails.
+
 ### Retries of the deployment
 
 * GitHub Pages sometimes keeps a deployment in `syncing_files` until `deploy-pages` gives up, while the same artifact goes through on a later try within minutes.
@@ -55,7 +61,7 @@ gh workflow run gh-stats-site.yml -R <owner>/gh-stats
 
 | Reads | Writes |
 |---|---|
-| releases `catalogue`, `sampler-db` and `security`, branch `data` | GitHub Pages, the issue of the results left out |
+| releases `catalogue`, `sampler-db` and `security`, branch `data`, the variables `WARN_SITE_SIZE` and `ALARM_SITE_SIZE` | GitHub Pages, the issue of the results left out, the issue of the site size, the labels `warn` and `alarm` |
 
 * Permissions: `contents: read`; only its `deploy` job has `pages: write` and `id-token: write`, its `report` job `issues: write`, and its `verify` job `pages: read` and `deployments: read`.
 * Each build puts its database under `db/<run id>/`, see [Architecture](Architecture#the-site-database-lives-under-a-directory-of-its-own-per-build).

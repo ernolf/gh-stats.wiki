@@ -60,6 +60,7 @@
 - [[Security workflow]]
 - [[Deps recheck workflow]]
 - [[Site workflow]]
+- [[Warnings and alarms]]
 
 **Help**
 

@@ -54,10 +54,13 @@ gh-stats-measure.yml ── new results ──► gh-stats-security.yml ◄─�
 gh-stats-deps-recheck.yml ── new results ───────────┘
   ◄── cron on a host, daily
   deps-audit again ──► branch data (encrypted)
+
+gh-stats-watch.yml ◄── cron on a host, every 15 minutes
+  runs of the gh-stats-* workflows ──► issue "Workflows that stop passing"
 ```
 
-* Every `gh-stats-*` workflow but `gh-stats-request.yml` starts on `workflow_dispatch` or `repository_dispatch` only; that one starts on the issues the buttons of the site open.
-* A `schedule` trigger never started a single run in this repository, so a cron on a host dispatches the sampler, and the sampler dispatches the rest; `gh-stats-security.yml` and `gh-stats-deps-recheck.yml` have a daily cron of their own.
+* Every `gh-stats-*` workflow but `gh-stats-request.yml` and `gh-stats-watch.yml` starts on `workflow_dispatch` or `repository_dispatch` only; the first starts on the issues the buttons of the site open, the second on a `schedule` as well, see [[Warnings and alarms]].
+* A `schedule` trigger never started a single run in this repository, so a cron on a host dispatches the sampler, and the sampler dispatches the rest; `gh-stats-security.yml` and `gh-stats-deps-recheck.yml` have a daily cron of their own, and `gh-stats-watch.yml` one every 15 minutes.
 * Of the events a workflow causes with its `GITHUB_TOKEN`, only these dispatches start another workflow.
 * The other workflows of the repository are the checks and the upkeep ncmake installs; they touch no data and are described in the [ncmake wiki](https://github.com/ernolf/ncmake/wiki/Workflows).
 
@@ -70,7 +73,8 @@ gh-stats-deps-recheck.yml ── new results ───────────�
 | `gh-stats-measure.yml` | `measure` events, **Run workflow** | release `catalogue` | `apps/` on branch `data`, the issue of the versions without a result | `contents: read`; only its `collect` job has `contents: write`, `issues: write` and `actions: write` |
 | `gh-stats-deps-recheck.yml` | a daily cron, **Run workflow** | branch `data` | `deps-recheck.json.age` in `apps/` on branch `data` | `contents: read`; only its `collect` job has `contents: write` and `actions: write` |
 | `gh-stats-security.yml` | `gh-stats-measure.yml` and `gh-stats-deps-recheck.yml` after new results, a daily cron, **Run workflow** | branch `data`, the variable `SECURITY_STAGES` | `security-overdue.json` in release `security` | `contents: read`; its `overdue` job has `contents: write` and, in the environment `security`, the secret `SECURITY_AGE_IDENTITY` |
-| `gh-stats-site.yml` | `gh-stats-sampler.yml`, after every database upload | releases `catalogue`, `sampler-db` and `security`, branch `data` | GitHub Pages, the issue of the results left out | `contents: read`; only its `deploy` job has `pages: write` and `id-token: write`, its `report` job `issues: write`, and its `verify` job `pages: read` and `deployments: read` |
+| `gh-stats-site.yml` | `gh-stats-sampler.yml`, after every database upload | releases `catalogue`, `sampler-db` and `security`, branch `data` | GitHub Pages, the issue of the results left out, the issue of the site size, the labels `warn` and `alarm` | `contents: read`; only its `deploy` job has `pages: write` and `id-token: write`, its `report` job `issues: write`, and its `verify` job `pages: read` and `deployments: read` |
+| `gh-stats-watch.yml` | the cron, its `schedule` every 6 hours, **Run workflow** | the runs of the `gh-stats-*` workflows, the open issues | the issue of the workflows that stop passing, the labels `warn` and `alarm` | `contents: read`; its `watch` job has `actions: read`, `checks: read` and `issues: write` |
 
 ### The workflow pages
 
@@ -86,6 +90,7 @@ Each workflow has a page of its own with what it does, when it runs, its inputs,
 | `gh-stats-security.yml` | [[Security workflow]] |
 | `gh-stats-deps-recheck.yml` | [[Deps recheck workflow]] |
 | `gh-stats-site.yml` | [[Site workflow]] |
+| `gh-stats-watch.yml` | [[Warnings and alarms]] |
 
 ### Repository variables
 
@@ -121,6 +126,8 @@ The workflows read their settings from the Actions variables of the repository. 
 | run more or fewer jobs of the deps recheck at once | `DEPS_RECHECK_MAX_PARALLEL` | a number up to `16` |
 | measure again what carries a finding an analyser no longer reports | `STALE_FINDINGS` | `<tool>:<finding id>` |
 | run the security targets | `SECURITY_AGE_RECIPIENT` | an age recipient |
+| warn or alarm at another site size | `WARN_SITE_SIZE`, `ALARM_SITE_SIZE` | a size, for example `1.1GB` |
+| warn or alarm after another time a workflow fails | `WARN_WORKFLOW_FAIL`, `ALARM_WORKFLOW_FAIL` | a duration, for example `2h` |
 
 * `UNLISTED_INCLUDE` and `UNLISTED_ORGS` only tell where to look for [unlisted apps](Unlisted-apps-list); the sampler does not read them.
 * The sampler samples the releases of a repository outside the App Store once `SAMPLER_TARGETS` or `UNLISTED_TOOLS` names it.
@@ -141,9 +148,12 @@ The workflows read their settings from the Actions variables of the repository. 
 | `DEPS_RECHECK_MAX_PARALLEL` | `gh-stats-deps-recheck.yml` | `8` | the matrix jobs of the deps recheck that run at once, at most the 16 lists it splits the releases into; a higher value leaves less room for the sampler, a measurement and the other workflows |
 | `STALE_FINDINGS` | `gh-stats-catalogue.yml` | no run is measured again for a finding | for example `bundle-report:split-not-effective`; every run that still carries a named finding is measured again, and the workflow fails on an entry of another form |
 | `SECURITY_AGE_RECIPIENT` | `gh-stats-measure.yml`, `gh-stats-deps-recheck.yml` | the [security targets](Security-findings#the-security-targets) do not run, and `gh-stats-security.yml` is not dispatched | the age recipient they encrypt their findings to |
+| `WARN_SITE_SIZE`, `ALARM_SITE_SIZE` | `gh-stats-site.yml` | `1GB`, `1.2GB` | the site size from which the issue of the site size is `warn` and `alarm`, see [[Warnings and alarms]] |
+| `WARN_WORKFLOW_FAIL`, `ALARM_WORKFLOW_FAIL` | `gh-stats-watch.yml` | `1h`, `4h` | how long a workflow fails before the issue of the workflows is `warn` and `alarm` |
 
 * An entry of another form in `SAMPLER_TARGETS` or in one of the `UNLISTED_` variables is left out and reported, and the other entries are used.
 * Such a run fails once it has kept its result, the database or `unlisted.json`.
+* A `WARN_` or `ALARM_` value that cannot be read fails the run that reads it, see [Thresholds](Warnings-and-alarms#thresholds).
 
 #### Secrets
 
@@ -194,6 +204,6 @@ The limits of GitHub that shape this setup, as documented by GitHub:
 | `repository_dispatch` | `client_payload` below 64 KB | a list of versions goes to `gh-stats-measure.yml` as the artifact `apps` of the run that sends it |
 | Concurrent jobs, GitHub Free | 20 | `gh-stats-measure.yml` runs at most 8 at once, leaving room for the sampler and the other workflows |
 | `GITHUB_TOKEN` | 1000 requests per hour and repository | why the sampler uses `SAMPLER_TOKEN`, see [The API budget](Scheduling#the-api-budget) |
-| GitHub Pages | 1 GB per site, 10 minutes per deployment, 100 GB per month soft bandwidth | the site and its database |
+| GitHub Pages | 1 GB per site, 10 minutes per deployment, 100 GB per month soft bandwidth | the site and its database; the issue of the site size warns before the limit, see [[Warnings and alarms]] |
 
 The App Store limits its catalogue strictly, see [[Monitoring the App Store]]. Only the sampler asks it, conditionally; every other workflow reads the copy in the release `catalogue`.
