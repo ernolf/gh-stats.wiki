@@ -126,8 +126,9 @@ The workflows read their settings from the Actions variables of the repository. 
 | run more or fewer jobs of the deps recheck at once | `DEPS_RECHECK_MAX_PARALLEL` | a number up to `16` |
 | measure again what carries a finding an analyser no longer reports | `STALE_FINDINGS` | `<tool>:<finding id>` |
 | run the security targets | `SECURITY_AGE_RECIPIENT` | an age recipient |
-| warn or alarm at another site size | `WARN_SITE_SIZE`, `ALARM_SITE_SIZE` | a size, for example `1.1GB` |
-| warn or alarm after another time a workflow fails | `WARN_WORKFLOW_FAIL`, `ALARM_WORKFLOW_FAIL` | a duration, for example `2h` |
+| warn or alarm at another site size | `SITE_SIZE_WARN`, `SITE_SIZE_ALARM` | a size, for example `1.1GB` |
+| warn or alarm after another time a workflow fails | `WORKFLOW_FAIL_WARN`, `WORKFLOW_FAIL_ALARM` | a duration, for example `2h` |
+| dispatch the sampler, the security check or the deps recheck from a cron at other times | `INTERVAL_SAMPLER`, `INTERVAL_SECURITY`, `INTERVAL_DEPS_RECHECK` | a duration, for example `1h` |
 
 * `UNLISTED_INCLUDE` and `UNLISTED_ORGS` only tell where to look for [unlisted apps](Unlisted-apps-list); the sampler does not read them.
 * The sampler samples the releases of a repository outside the App Store once `SAMPLER_TARGETS` or `UNLISTED_TOOLS` names it.
@@ -148,12 +149,13 @@ The workflows read their settings from the Actions variables of the repository. 
 | `DEPS_RECHECK_MAX_PARALLEL` | `gh-stats-deps-recheck.yml` | `8` | the matrix jobs of the deps recheck that run at once, at most the 16 lists it splits the releases into; a higher value leaves less room for the sampler, a measurement and the other workflows |
 | `STALE_FINDINGS` | `gh-stats-catalogue.yml` | no run is measured again for a finding | for example `bundle-report:split-not-effective`; every run that still carries a named finding is measured again, and the workflow fails on an entry of another form |
 | `SECURITY_AGE_RECIPIENT` | `gh-stats-measure.yml`, `gh-stats-deps-recheck.yml` | the [security targets](Security-findings#the-security-targets) do not run, and `gh-stats-security.yml` is not dispatched | the age recipient they encrypt their findings to |
-| `WARN_SITE_SIZE`, `ALARM_SITE_SIZE` | `gh-stats-site.yml` | `1GB`, `1.2GB` | the site size from which the issue of the site size is `warn` and `alarm`, see [[Warnings and alarms]] |
-| `WARN_WORKFLOW_FAIL`, `ALARM_WORKFLOW_FAIL` | `gh-stats-watch.yml` | `1h`, `4h` | how long a workflow fails before the issue of the workflows is `warn` and `alarm` |
+| `SITE_SIZE_WARN`, `SITE_SIZE_ALARM` | `gh-stats-site.yml` | `1GB`, `1.2GB` | the site size from which the issue of the site size is `warn` and `alarm`, see [[Warnings and alarms]] |
+| `WORKFLOW_FAIL_WARN`, `WORKFLOW_FAIL_ALARM` | `gh-stats-watch.yml` | `1h`, `4h` | how long a workflow fails before the issue of the workflows is `warn` and `alarm` |
+| `INTERVAL_SAMPLER`, `INTERVAL_SECURITY`, `INTERVAL_DEPS_RECHECK` | `gh-stats-watch.yml` | `30m`, `24h`, `24h` | how often a cron dispatches `gh-stats-sampler.yml`, `gh-stats-security.yml` and `gh-stats-deps-recheck.yml`; a workflow whose newest run is one interval old fails, so a changed cron entry needs its variable changed as well |
 
 * An entry of another form in `SAMPLER_TARGETS` or in one of the `UNLISTED_` variables is left out and reported, and the other entries are used.
 * Such a run fails once it has kept its result, the database or `unlisted.json`.
-* A `WARN_` or `ALARM_` value that cannot be read fails the run that reads it, see [Thresholds](Warnings-and-alarms#thresholds).
+* A `_WARN`, `_ALARM` or `INTERVAL_` value that cannot be read fails the run that reads it, see [Thresholds](Warnings-and-alarms#thresholds).
 
 #### Secrets
 
