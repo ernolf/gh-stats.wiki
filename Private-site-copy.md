@@ -1,13 +1,13 @@
 # Private site copy
 
 > [!TIP]
-> **TL;DR:** `gh-stats-security-site <site-dir>` downloads the newest public site and adds the decrypted security results to it, for the site maintainer only. Run it every few minutes from cron and serve `<site-dir>/current` on a port nobody else reaches.
+> **TL;DR:** `gh-stats-security-site <site-dir>` downloads the newest build of the public site and adds the decrypted security results to it, for the site maintainer only. Run it every few minutes from cron and serve `<site-dir>/current` on a port nobody else reaches.
 
 The terminal shows the findings app by app. To read them as a table that sorts and opens like the public site, `gh-stats-security-site` keeps a private copy of the whole site with the security results in it.
 
 ## What it does
 
-* It downloads the site that the newest successful run of `gh-stats-site.yml` uploaded for Pages.
+* It downloads the site that the newest run of `gh-stats-site.yml` on `main` uploaded for Pages, whether Pages serves it or not. While Pages does not serve a build, as with a site past the size Pages serves, the copy still shows the newest data.
 * It adds what `gh-stats-security --export` decrypted to its database, with the findings of each run in `security/<run dir>/findings.json` beside the output of its security targets.
   * A secret in the history that counts in another release carries that release as `counted_in`; the one it counts in carries the releases it was found in as `found_in`.
 * It keeps what `gh-stats-security --export` made of each run in `<site-dir>/export`, in plain text like the build, and decrypts only a run that is new or whose files have changed.
