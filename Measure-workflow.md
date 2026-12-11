@@ -76,7 +76,7 @@ Results that are kept:
 
 | Reads | Writes |
 |---|---|
-| release `catalogue` | `apps/` on branch `data`, the issue of the versions without a result |
+| release `catalogue` | `apps/` on branch `data`, the issue of the versions without a result, the label `appsdiag` where the repository lacks it |
 
 * Permissions: `contents: read`; only its `collect` job has `contents: write`, `issues: write` and `actions: write`, and its `plan` job has `actions: read` to download the list of the run that dispatched it.
 * A measure job holds no secret and cannot write, see [Architecture](Architecture#the-measure-jobs-hold-no-secret-and-cannot-write).

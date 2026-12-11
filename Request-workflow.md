@@ -29,6 +29,7 @@ The site is static, so a button can only prefill a new issue. The workflow reads
 * Anyone can open such an issue, so it is acted on only for a user with the permission write, maintain or admin on this repository.
 * When the author has it, right away.
 * Otherwise once such a user adds the label `approved`, which runs this workflow again with that user as the sender.
+* A repository that lacks the label `approved` gets it as soon as a request waits for approval, so the user who approves finds it; the same holds for `appsdiag` and `sampler`, which the workflow gives a request when it is opened, see [Labels](Architecture#labels).
 * The permission of the sender is asked every time; the API answers maintain as write and triage as read.
 * Closing the issue rejects it.
 
@@ -74,7 +75,7 @@ What always keeps its result:
 
 | Reads | Writes |
 |---|---|
-| release `catalogue`, branch `data`, release `sampler-db` | `requests/` and `apps/` on branch `data`, `measure` events, release `sampler-db`, the request issue |
+| release `catalogue`, branch `data`, release `sampler-db` | `requests/` and `apps/` on branch `data`, `measure` events, release `sampler-db`, the request issue, the labels `appsdiag`, `sampler` and `approved` where the repository lacks them |
 
 * Permissions: `contents: read`; its `permission` job has `issues: write`, its `request` and `remove` jobs `contents: write`, `issues: write` and `actions: write`.
 * The buttons are described on [[App page]].

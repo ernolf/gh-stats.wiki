@@ -11,7 +11,7 @@
 | **Workflows that stop passing** | `gh-stats-watch.yml` | `WORKFLOW_FAIL_WARN`, default `1h` | `WORKFLOW_FAIL_ALARM`, default `4h` |
 
 * An issue is opened when a threshold is crossed, with the label of its level, assigned to the owner of the repository, whom it mentions.
-* A repository that lacks the label `warn` (`FF8C00`, "Crossed a warn threshold") or `alarm` (`B60205`, "Crossed an alarm threshold") gets it the first time an issue needs it, so a new repository or a copy needs no setup for them. A label that exists already, in any case, is left as it is.
+* A repository that lacks the label `warn` (`FF8C00`, "Crossed a warn threshold") or `alarm` (`B60205`, "Crossed an alarm threshold") gets it the first time an issue needs it, so a new repository or a copy needs no setup for them. A label that exists already, in any case, is left as it is, see [Labels](Architecture#labels).
 * A move to the other level changes the label and comments with a mention. A check that finds what the issue already says writes nothing.
 * Once everything is below its `_WARN` threshold again, a comment gives the all-clear and closes the issue. A closed issue stays closed; the next crossing opens a new one.
 * Only what is certain counts, so an issue means what it says, see [The workflows](#the-workflows).

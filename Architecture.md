@@ -69,11 +69,11 @@ gh-stats-watch.yml ◄── cron on a host, every 15 minutes
 | `gh-stats-sampler.yml` | the cron, **Run workflow** | release `catalogue`, release `sampler-db`, the App Store catalogue | the three releases | `contents: write`, `actions: write`, the secret `SAMPLER_TOKEN` |
 | `gh-stats-catalogue.yml` | `gh-stats-sampler.yml` on every run, **Run workflow** | release `catalogue`, branch `data`, the runs of `gh-stats-measure.yml`, the issue of the versions without a result, the server archives, the unlisted apps | `catalogue/releases.jsonl` and the thinned `apps/` on branch `data`, `measure` events, `shipped.json` in release `catalogue` | `contents: write`, `actions: write`, `issues: read` |
 | `gh-stats-unlisted.yml` | `gh-stats-catalogue.yml` on a new daily build of master, **Run workflow** | release `catalogue`, the repositories of the owners the catalogue, the shipped apps and the code search of GitHub name and of the members of the organisations `UNLISTED_ORGS` names | `unlisted.json` and `unlisted-orgs.json.gz.enc` in release `catalogue` | `contents: write`, the secret `UNLISTED_TOKEN` |
-| `gh-stats-request.yml` | an issue opened from a button of the site, the label `approved` | release `catalogue`, branch `data`, release `sampler-db` | `requests/` and `apps/` on branch `data`, `measure` events, release `sampler-db`, the request issue | `contents: read`; its `permission` job has `issues: write`, its `request` and `remove` jobs `contents: write`, `issues: write` and `actions: write` |
-| `gh-stats-measure.yml` | `measure` events, **Run workflow** | release `catalogue` | `apps/` on branch `data`, the issue of the versions without a result | `contents: read`; only its `collect` job has `contents: write`, `issues: write` and `actions: write` |
+| `gh-stats-request.yml` | an issue opened from a button of the site, the label `approved` | release `catalogue`, branch `data`, release `sampler-db` | `requests/` and `apps/` on branch `data`, `measure` events, release `sampler-db`, the request issue, the labels `appsdiag`, `sampler` and `approved` | `contents: read`; its `permission` job has `issues: write`, its `request` and `remove` jobs `contents: write`, `issues: write` and `actions: write` |
+| `gh-stats-measure.yml` | `measure` events, **Run workflow** | release `catalogue` | `apps/` on branch `data`, the issue of the versions without a result, the label `appsdiag` | `contents: read`; only its `collect` job has `contents: write`, `issues: write` and `actions: write` |
 | `gh-stats-deps-recheck.yml` | a daily cron, **Run workflow** | branch `data` | `deps-recheck.json.age` in `apps/` on branch `data` | `contents: read`; only its `collect` job has `contents: write` and `actions: write` |
 | `gh-stats-security.yml` | `gh-stats-measure.yml` and `gh-stats-deps-recheck.yml` after new results, a daily cron, **Run workflow** | branch `data`, the variable `SECURITY_STAGES` | `security-overdue.json` in release `security` | `contents: read`; its `overdue` job has `contents: write` and, in the environment `security`, the secret `SECURITY_AGE_IDENTITY` |
-| `gh-stats-site.yml` | `gh-stats-sampler.yml`, after every database upload | releases `catalogue`, `sampler-db` and `security`, branch `data` | GitHub Pages, the issue of the results left out, the issue of the site size, the labels `warn` and `alarm` | `contents: read`; only its `deploy` job has `pages: write` and `id-token: write`, its `report` job `issues: write`, and its `verify` job `pages: read` and `deployments: read` |
+| `gh-stats-site.yml` | `gh-stats-sampler.yml`, after every database upload | releases `catalogue`, `sampler-db` and `security`, branch `data` | GitHub Pages, the issue of the results left out, the issue of the site size, the labels `appsdiag`, `warn` and `alarm` | `contents: read`; only its `deploy` job has `pages: write` and `id-token: write`, its `report` job `issues: write`, and its `verify` job `pages: read` and `deployments: read` |
 | `gh-stats-watch.yml` | the cron, its `schedule` every 6 hours, **Run workflow** | the runs of the `gh-stats-*` workflows, the open issues | the issue of the workflows that stop passing, the labels `warn` and `alarm` | `contents: read`; its `watch` job has `actions: read`, `checks: read` and `issues: write` |
 
 ### The workflow pages
@@ -91,6 +91,21 @@ Each workflow has a page of its own with what it does, when it runs, its inputs,
 | `gh-stats-deps-recheck.yml` | [[Deps recheck workflow]] |
 | `gh-stats-site.yml` | [[Site workflow]] |
 | `gh-stats-watch.yml` | [[Warnings and alarms]] |
+
+### Labels
+
+The `gh-stats-*` workflows set five labels. Right before a step sets one, `gh-stats-label` creates it where the repository lacks it, so a new repository or a copy needs no setup for them. A label that exists already, in any case, is left as it is, with its colour and description.
+
+| Label | Colour | Description | Set by |
+|---|---|---|---|
+| `alarm` | `B60205` | Crossed an alarm threshold | `gh-stats-alert`, see [[Warnings and alarms]] |
+| `appsdiag` | `1D76DB` | gh-nc-appsdiag and the measurement of apps | `gh-stats-request.yml` on a request to measure or to remove a check, `gh-stats-measure.yml` and `gh-stats-site.yml` on their issues |
+| `approved` | `C2E0C6` | Approves a request of the site when a user with write access adds it | a user with write access, see [Who may ask](Request-workflow#who-may-ask); `gh-stats-request.yml` creates it as soon as a request waits |
+| `sampler` | `0E8A16` | gh-release-sampler and the download samples | `gh-stats-request.yml` on a request to remove a repository |
+| `warn` | `FF8C00` | Crossed a warn threshold | `gh-stats-alert`, see [[Warnings and alarms]] |
+
+* `gh-stats-label <label>...` takes only the labels of this list, and `gh-stats-label --help` prints it.
+* A step that only lists the issues of a label needs none: `gh issue list --label` finds nothing for a label the repository lacks.
 
 ### Repository variables
 

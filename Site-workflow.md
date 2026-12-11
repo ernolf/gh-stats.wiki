@@ -61,7 +61,7 @@ gh workflow run gh-stats-site.yml -R <owner>/gh-stats
 
 | Reads | Writes |
 |---|---|
-| releases `catalogue`, `sampler-db` and `security`, branch `data`, the variables `SITE_SIZE_WARN` and `SITE_SIZE_ALARM` | GitHub Pages, the issue of the results left out, the issue of the site size, the labels `warn` and `alarm` |
+| releases `catalogue`, `sampler-db` and `security`, branch `data`, the variables `SITE_SIZE_WARN` and `SITE_SIZE_ALARM` | GitHub Pages, the issue of the results left out, the issue of the site size, the labels `appsdiag`, `warn` and `alarm` where the repository lacks them |
 
 * Permissions: `contents: read`; only its `deploy` job has `pages: write` and `id-token: write`, its `report` job `issues: write`, and its `verify` job `pages: read` and `deployments: read`.
 * Each build puts its database under `db/<run id>/`, see [Architecture](Architecture#the-site-database-lives-under-a-directory-of-its-own-per-build).
