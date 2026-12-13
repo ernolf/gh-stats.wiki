@@ -53,6 +53,7 @@ Where the release is no release asset and [`gh-nc-sources`](Release-sources) fou
 * An app that is neither in the catalogue nor shipped by the server, as [`gh-nc-unlisted`](Unlisted-apps-list) finds it, and whose repository publishes no release tarball, has a row in **Apps** as well: the version of its newest tag, or, where the repository has no tag, the version its default branch declares, linked to its repository, with the Nextcloud versions its `info.xml` declares.
 * Nobody downloads it from a release gh-stats samples, so its download columns stay empty.
 * Such an app that is an ExApp has its row in **ExApps** instead, unmeasured, since gh-stats does not build ExApps.
+* An app whose id has a character other than a letter, a digit, `-` and `_`, as `{{app_id}}`, is the template of an app, whose id a generator fills in; it is not measured, and its row says **placeholder id**.
 
 ### Tools
 

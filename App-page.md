@@ -56,6 +56,7 @@ An app outside both has a page with its id, its kind where it is a template or d
 * A repository without tags has one line, its default branch, which only the regular runs measure.
 * A tool without tags has a line as well for each branch `stable<major>` of a major the server still ships, with the version its head declares.
 * ncmake does not build an ExApp, so the page says it is not measured, and its tags have no checks and no requests.
+* An app whose id is a placeholder, as `{{app_id}}`, is the template of an app, not an app, so the page says it is not measured, and its tags have no checks and no requests.
 
 The prefilled issues are handled by the [[Request workflow]].
 

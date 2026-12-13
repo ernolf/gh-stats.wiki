@@ -29,6 +29,7 @@
 | measurement | a build and check of an app version with ncmake through `gh-nc-appsdiag` | [[Measure workflow]] |
 | nightly | an App Store upload that is never stable and is replaced under the same version | [Start page](Start-page#release-lines) |
 | overdue | the stage of a reported finding whose deadline has passed and that is not fixed | [Security findings](Security-findings#the-stages-of-a-finding) |
+| placeholder id | an id with a character other than a letter, a digit, `-` and `_`, as `{{app_id}}` in the `info.xml` of a template, which a generator fills in; such an app is not measured | [Start page](Start-page#apps-outside-the-app-store) |
 | platform list | `platform/<version>/apps.json` of the App Store, every release that runs on one server version; names the releases `apps.json` leaves out | [[Platform lists]] |
 | pre-release | a release flagged as one by its host, or with a pre-release version or tag | [Start page](Start-page#release-lines) |
 | private copy | the copy of the whole site with the decrypted security results, which `gh-stats-security-site` keeps for the site maintainer | [[Private site copy]] |
