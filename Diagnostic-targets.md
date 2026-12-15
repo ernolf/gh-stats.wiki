@@ -11,8 +11,9 @@
 | `consistency-audit` | whether the files of the app agree with each other, for instance the version in `info.xml` and `package.json`, or the PHP and Node versions named in several places |
 | `reuse` | whether every file carries licence and copyright information, as the [REUSE](https://reuse.software/) specification asks |
 | `changelog-lint` | whether the App Store finds this release in the changelog: `CHANGELOG.md` under exactly that name, a section for the version, translated `CHANGELOG.<code>.md` with a code the store reads |
+| `lint-agents` | whether a coding agent can use the files written for it: each skill against the Agent Skills specification, the relative links, the Claude Code stubs, and the markdownlint rules that matter to an agent |
 | `lint-containerfiles` | what hadolint finds in the Containerfiles and Dockerfiles |
-| `lint-markdown` | what markdownlint finds in the Markdown files |
+| `lint-markdown` | what markdownlint finds in the Markdown files, without the files for coding agents |
 | `lint-php-syntax` | whether every PHP file passes `php -l`, once per PHP version: those of a `.php-version` in the checkout, else the default of ncmake |
 | `lint-shell` | what shellcheck finds in the shell scripts |
 | `lint-version` | whether `package.json`, `composer.json` and `package-lock.json` state the version of `appinfo/info.xml`, as the lint-version workflow of ncmake-workflows checks |
