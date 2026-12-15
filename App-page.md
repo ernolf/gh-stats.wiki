@@ -85,10 +85,11 @@ The findings are split into tabs, each with the number of its warnings. The titl
 | **Style** | the messages of the style lints |
 | **Security** | the findings of `secrets-audit` and, in the [private copy](Private-site-copy), those of the security targets |
 | **Licenses** | the licences of the shipped packages, the findings of `reuse`, the licence findings of `deps-audit` and `license-drift` of `consistency-audit` |
+| **Agents** | the findings of `lint-agents` in the files for coding agents: `AGENTS.md`, `CLAUDE.md`, the rules of Copilot, Cursor and other agents, and the skills |
 | **Checks** | everything else, see [the findings of a version](Checks-and-findings#the-findings-of-a-version) |
 
 * A version opens on the first tab with a warning, else on **Checks**.
-* A finding that fits several tabs is in the first of Security, Style, L10N, Endpoints and Licenses.
+* A finding that fits several tabs is in the first of Security, Style, L10N, Endpoints, Licenses and Agents.
 
 ### Endpoint table
 
