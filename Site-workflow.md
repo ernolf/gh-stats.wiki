@@ -34,19 +34,16 @@ The details are in [[Site build]].
 
 ### Retries of the deployment
 
-* The `deploy` job deploys through the REST API of GitHub Pages, with a build version unique for each try: `<commit>-<run id>-<run attempt>-<try>`.
-* `actions/deploy-pages` takes the commit as build version, so every build of one commit shared it. GitHub Pages then reported earlier deployments as done while it served none of the new ones ([#567](https://github.com/ernolf/gh-stats/issues/567)).
-* GitHub Pages sometimes keeps a deployment in `syncing_files` for long, while the same artifact goes through on a later try within minutes.
-* Each try therefore waits 4 minutes at most and cancels the deployment when the time runs out, or when GitHub Pages fails to answer 10 status requests. A status that ends the deployment ends the try at once.
-* The next try starts after a pause of 30 seconds. The job fails only when the third try fails.
+* GitHub Pages sometimes keeps a deployment in `syncing_files` until `deploy-pages` gives up, while the same artifact goes through on a later try within minutes.
+* `deploy-pages` waits 10 minutes at most and cancels the deployment when the time runs out.
+* The `deploy` job therefore gives each try 4 minutes and pauses 30 seconds before the next. It fails only when the third try fails.
 
 ### Check of the deployment
 
-* GitHub Pages has reported a deployment as done that it never served.
+* `deploy-pages` names a deployment after its commit, and every build of one commit shares that name. It can therefore report the success of an earlier deployment for one that GitHub Pages never serves.
 * The `verify` job asks the site itself: every 30 seconds it fetches `config.json` until it names the database of this run, then checks that the database answers.
 * If it does not within 15 minutes, the run fails. The cache of GitHub Pages keeps `config.json` for up to 10 minutes.
 * Each try is logged with what the site and its cache answered, and the job summary lists them as a table.
-* Before that it logs the status GitHub Pages reports for the build version of this run.
 
 ## When it runs
 
