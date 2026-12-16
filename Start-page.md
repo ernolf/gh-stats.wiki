@@ -118,7 +118,7 @@ In place of the download columns come four columns:
 * The category drop-down lists the categories of the App Store by their English names, after **All categories**. A category keeps the projects with an app that carries it and adds to the other filters.
 * The tab **Other** has no categories and no Nextcloud versions, so that row is hidden there; the tools carry no category, so **Tools** has no category drop-down.
 * A site built from a catalogue without the names of the categories has no category drop-down, and the app page then gives the ids.
-* The filter narrows the projects by app name, owner or repository; with **Invert** ticked beside it, it keeps the projects the text does not match instead.
+* The filter narrows the projects by app name, app id, owner or repository; with **Invert** ticked beside it, it keeps the projects the text does not match instead.
 
 ### Released since
 
