@@ -131,6 +131,8 @@ The workflows read their settings from the Actions variables of the repository. 
 |---|---|---|
 | sample the downloads of releases the App Store does not name | `SAMPLER_TARGETS` | `owner`, `[host/]owner/repo` |
 | read the catalogue and the platform lists from a mirror of the App Store | `APPSTORE_API_URL` | a base URL |
+| tell a changed platform list by the manifest of the mirror instead of its ETag | `CONDITIONAL_REQUEST_CHECK` | `header` or `manifest` |
+| ask `apps.nextcloud.com` for more platform lists per run, or let them take turns at another interval | `PLATFORM_APPSTORE_READS`, `PLATFORM_RUN_INTERVAL` | a number; seconds |
 | search further owners or repositories for unlisted apps | `UNLISTED_INCLUDE` | `[host/]owner[/repo]` |
 | search the members of an organisation for unlisted apps | `UNLISTED_ORGS` | `[host/]org` |
 | keep an owner, a repository or an app out of the unlisted apps | `UNLISTED_EXCLUDE` | `[host/]owner[/repo]`, `id:<app-id>` |
@@ -153,7 +155,10 @@ The workflows read their settings from the Actions variables of the repository. 
 | Variable | Read by | Without it | Details |
 |---|---|---|---|
 | `SAMPLER_TARGETS` | `gh-stats-sampler.yml` | only the App Store targets and the repositories of `UNLISTED_TOOLS` are sampled | an owner stands for all its repositories, on GitHub only |
-| `APPSTORE_API_URL` | `gh-stats-sampler.yml` | the catalogue comes from `apps.nextcloud.com` and no platform list is read | `<APPSTORE_API_URL>/apps.json` is the catalogue, `<APPSTORE_API_URL>/platform/<version>/apps.json` the list of one version, read when the mirror's `manifest.json` gives it another sha256, see [Platform lists](Platform-lists#which-lists-it-reads) |
+| `APPSTORE_API_URL` | `gh-stats-sampler.yml` | the catalogue and the platform lists come from `apps.nextcloud.com` | `<APPSTORE_API_URL>/apps.json` is the catalogue, `<APPSTORE_API_URL>/platform/<version>/apps.json` the list of one version, see [Platform lists](Platform-lists#which-lists-it-reads) |
+| `CONDITIONAL_REQUEST_CHECK` | `gh-stats-sampler.yml` | `header`: each platform list is asked for with `If-None-Match` and the ETag of its last answer | `manifest`: a list is read only when the `manifest.json` of the mirror gives it another sha256, since GitHub Pages answers with another ETag on each of its hosts; another value stops the run |
+| `PLATFORM_APPSTORE_READS` | `gh-stats-sampler.yml` | a run asks `apps.nextcloud.com` for one platform list | `header`: the lists a run asks `apps.nextcloud.com` for, in turn; a mirror is asked for every list |
+| `PLATFORM_RUN_INTERVAL` | `gh-stats-sampler.yml` | the lists take turns as if a run came every 1800 seconds | `header`: the seconds between two runs, by which the lists take turns |
 | `UNLISTED_INCLUDE` | `gh-stats-unlisted.yml` | only the owners the catalogue, the shipped apps and the code search of GitHub name are scanned | a repository it names is read even when it is a fork, a mirror or archived |
 | `UNLISTED_ORGS` | `gh-stats-unlisted.yml` | no member of an organisation is scanned | needs the secret `UNLISTED_TOKEN`, see [The members of organisations](Unlisted-workflow#the-members-of-organisations) |
 | `UNLISTED_EXCLUDE` | `gh-stats-unlisted.yml` | nothing is left out | `id:<app-id>` leaves out one app, whatever repository holds it |

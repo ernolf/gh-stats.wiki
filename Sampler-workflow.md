@@ -43,7 +43,7 @@ A runner keeps nothing between runs, so what has to survive lives as assets of p
 | `security` | `security-overdue.json` | `gh-stats-security.yml`, on its first run (see [Security findings](Security-findings#the-stages-of-a-finding)) |
 
 * Each file of the catalogue is fetched with the ETag of its last answer and uploaded again only when its content changed, since GitHub Pages answers with another ETag on each of its hosts.
-* `apps.json` is uploaded with the releases `gh-nc-platforms` added, also when only a platform list changed; `apps.json.etag` stays the ETag of the answer of the App Store.
+* `apps.json` is uploaded with the releases `gh-nc-platforms` added, also when only a platform list changed; `apps.json.etag` stays the ETag of the answer of `APPSTORE_API_URL`.
 * A run in which the platform lists cannot be read warns and samples with the catalogue as it is.
 * `bin/gh-stats-db` restores and stores the database, here and wherever a workflow reads or writes it (see [[Keeping the database]]).
 * A run that reported failed requests still uploads what it sampled.
@@ -72,7 +72,7 @@ progress: 1210 of 2950 repositories, 2468 requests (2101 answered 304), 0 failed
    * The token draws from the 5000 per hour of its account, shared with every other sampler of that account (see [The API budget](Scheduling#the-api-budget)).
    * Every request is conditional and a run starts only when the remaining budget covers it, so two runs per hour fit.
 2. Optionally, create the Actions variable `SAMPLER_TARGETS` (**Settings** → **Secrets and variables** → **Actions** → **Variables**) with the hand-curated targets, as owners or `[host/]owner/repo` slugs separated by spaces or line breaks. Without it, the sampler samples only the App Store targets.
-3. Create the Actions variable `APPSTORE_API_URL` with the base URL of a mirror of the App Store API, such as `https://ernolf.github.io/mirror/appstore/api/v1/`, from which the catalogue and the changed platform lists are read (see [Platform lists](Platform-lists#which-lists-it-reads)). Without it, the catalogue comes from `apps.nextcloud.com` and no platform list is read.
+3. Optionally, create the Actions variable `APPSTORE_API_URL` with the base URL of a mirror of the App Store API, such as `https://ernolf.github.io/mirror/appstore/api/v1/`, from which the catalogue and the platform lists are read. Without it, both come from `apps.nextcloud.com`. With a mirror that keeps a `manifest.json`, also create `CONDITIONAL_REQUEST_CHECK` with the value `manifest`; without it, `header` asks for each list with `If-None-Match` (see [Platform lists](Platform-lists#which-lists-it-reads)).
 4. Seed the database from an existing one. The workflow never starts an empty database: without an intact copy in either release the run stops with an error.
 
    ```sh
