@@ -130,7 +130,7 @@ The workflows read their settings from the Actions variables of the repository. 
 | To | Variable | Its entries |
 |---|---|---|
 | sample the downloads of releases the App Store does not name | `SAMPLER_TARGETS` | `owner`, `[host/]owner/repo` |
-| read the platform lists of the end-of-life server versions from a mirror | `PLATFORM_MIRROR` | a base URL |
+| read the catalogue and the platform lists from a mirror of the App Store | `APPSTORE_API_URL` | a base URL |
 | search further owners or repositories for unlisted apps | `UNLISTED_INCLUDE` | `[host/]owner[/repo]` |
 | search the members of an organisation for unlisted apps | `UNLISTED_ORGS` | `[host/]org` |
 | keep an owner, a repository or an app out of the unlisted apps | `UNLISTED_EXCLUDE` | `[host/]owner[/repo]`, `id:<app-id>` |
@@ -153,7 +153,7 @@ The workflows read their settings from the Actions variables of the repository. 
 | Variable | Read by | Without it | Details |
 |---|---|---|---|
 | `SAMPLER_TARGETS` | `gh-stats-sampler.yml` | only the App Store targets and the repositories of `UNLISTED_TOOLS` are sampled | an owner stands for all its repositories, on GitHub only |
-| `PLATFORM_MIRROR` | `gh-stats-sampler.yml` | every platform list is read from the App Store, one per run | `<PLATFORM_MIRROR>/<version>/apps.json` is the list of one version, see [Platform lists](Platform-lists#which-lists-it-reads) |
+| `APPSTORE_API_URL` | `gh-stats-sampler.yml` | the catalogue comes from `apps.nextcloud.com` and no platform list is read | `<APPSTORE_API_URL>/apps.json` is the catalogue, `<APPSTORE_API_URL>/platform/<version>/apps.json` the list of one version, read when the mirror's `manifest.json` gives it another sha256, see [Platform lists](Platform-lists#which-lists-it-reads) |
 | `UNLISTED_INCLUDE` | `gh-stats-unlisted.yml` | only the owners the catalogue, the shipped apps and the code search of GitHub name are scanned | a repository it names is read even when it is a fork, a mirror or archived |
 | `UNLISTED_ORGS` | `gh-stats-unlisted.yml` | no member of an organisation is scanned | needs the secret `UNLISTED_TOKEN`, see [The members of organisations](Unlisted-workflow#the-members-of-organisations) |
 | `UNLISTED_EXCLUDE` | `gh-stats-unlisted.yml` | nothing is left out | `id:<app-id>` leaves out one app, whatever repository holds it |
