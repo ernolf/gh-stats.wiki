@@ -45,6 +45,8 @@
 | `SERVER_BUILD_CANDIDATES` | `50` | for `master`, how many commits of an app with a repository of its own, newest first, are held against the archive |
 | `NC_APPSDIAG_STUB_URL` | the ncmake bootstrap stub on `main` | the stub that goes in as `GNUmakefile` |
 | `NC_APPSDIAG_TARBALL_MAX_BYTES` | `209715200` | the largest tarball of a release without a tag that is downloaded |
+| `RETRY_MAX` | `30` | how many tries a download gets; ncmake reads it as well |
+| `RETRY_MAX_TIME` | `600` | the seconds after which no further try of a download starts; ncmake reads it as well |
 | `NC_APPSDIAG_NCMAKE_REPO` | `https://github.com/ernolf/ncmake.git` | the repository whose main the run is compared with |
 | `TAG_MENU_MAX` | `12` | how many tags the menu offers |
 | `RUNTIME` | podman, else docker | the container runtime ncmake uses |
